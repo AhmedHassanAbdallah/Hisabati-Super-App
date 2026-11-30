@@ -290,7 +290,7 @@ function itemFormHTML(it, pid) {
 let itemDraft = null;
 function openItemSheet(pid, iid) {
   const p = byId('projects', pid);
-  const it = iid ? JSON.parse(JSON.stringify(p.items.find(x => x.id === iid) || {})) : { section: 'board', method: 'm2', unit: 'م²', scope: p.scope || DB().settings.defaultScope || 'labor', materials: [] };
+  const it = iid ? JSON.parse(JSON.stringify(p.items.find(x => x.id === iid) || {})) : { section: 'board', method: 'm2', unit: 'م²', scope: p.scope || DB().settings.defaultScope || 'labor', materials: [], laborRate: azGyp('board', 'm2') };
   itemDraft = { pid, it };
   openSheet(iid ? 'تعديل بند' : 'بند جديد', itemFormHTML(it, pid), { focus: iid ? null : '[data-k=name]' });
   bindItemLive();
@@ -306,7 +306,7 @@ function itemRead() {
 }
 function itemLive() { const a = HGf.itemAmounts(itemRead()); $('itemLive').textContent = money(a.client) + (a.cost ? ` (تكلفة ${fmt(a.cost)})` : ''); }
 function itemRebuild(keep) { if (!keep) itemDraft.it = itemRead(); $('sheetBody').innerHTML = itemFormHTML(itemDraft.it, itemDraft.pid); hydrateIcons($('sheetBody')); bindItemLive(); }
-function itemMethod(sel) { const it = itemRead(); it.unit = (HGf.METHODS[sel.value] || {}).unit || it.unit; itemDraft.it = it; itemRebuild(true); }
+function itemMethod(sel) { const it = itemRead(), om = itemDraft.it && itemDraft.it.method; if (!(Number(it.laborRate) > 0) || String(it.laborRate) === String(azGyp(it.section, om))) it.laborRate = azGyp(it.section, sel.value); it.unit = (HGf.METHODS[sel.value] || {}).unit || it.unit; itemDraft.it = it; itemRebuild(true); }
 function itemPickStock(sel) {
   const s = byId('stock', sel.value); if (!s) return;
   const it = itemRead();

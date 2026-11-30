@@ -288,7 +288,8 @@ function calcLive() {
   CS.result = res;
   // أسعار الخامات: من المخزون أول مرة، وبعدها اللي المستخدم كتبه
   res.materials.forEach(m => { if (!CS.mats[m.key + '|' + m.name]) CS.mats[m.key + '|' + m.name] = priceFromStock(m.key); });
-  res.work.forEach((w, i) => { if (!CS.work[i]) CS.work[i] = { rate: '', method: '', lump: '', days: '' }; });
+  // «أسعاري» من الإعدادات: سعر المصنعية بيبدأ بسعرك للقسم وطريقة الحساب دي (وبيتعدّل عادي)
+  res.work.forEach((w, i) => { if (!CS.work[i]) CS.work[i] = { rate: azGyp(CALCS[CS.id].section, UNIT_METHOD[w.unit] || 'count'), method: '', lump: '', days: '' }; });
   renderCalcResult();
   renderCalcPrice();
 }
@@ -304,6 +305,7 @@ function renderCalcResult() {
     ${(r.notes || []).map(n => `<div class="note" style="margin-top:8px">${esc(n)}</div>`).join('')}
   </div>`;
 }
+function azGyp(section, method) { const P = window.ArzoqiPrices; if (!P) return ''; return P.get('gypsum', (section || 'board') + '_' + method) || (method === 'day' ? P.get('gypsum', 'day') : null) || ''; }
 const UNIT_METHOD = { 'م²': 'm2', 'م.ط': 'lm', 'قطعة': 'piece', 'بانوه': 'piece', 'زاوية': 'count' };
 function workMethod(w, i) { const s = CS.work[i] || {}; return s.method || UNIT_METHOD[w.unit] || 'count'; }
 function calcAmounts() {
@@ -352,7 +354,10 @@ function renderCalcTotals() {
   </div><div class="sum-total"><span>إجمالي على العميل</span><strong>${money(t.client)}</strong></div>`;
 }
 function calcScope(s) { CS.scope = s; renderCalcPrice(); }
-function calcWork(i, f, v, rerender) { CS.work[i] = CS.work[i] || {}; CS.work[i][f] = v; if (rerender) renderCalcPrice(); else renderCalcTotals(); }
+function calcWork(i, f, v, rerender) {
+  CS.work[i] = CS.work[i] || {};
+  if (f === 'method' && CS.result && CS.result.work[i]) { const s = CS.work[i], w = CS.result.work[i], sec = CALCS[CS.id].section, om = workMethod(w, i); if (s.rate === '' || s.rate == null || String(s.rate) === String(azGyp(sec, om))) s.rate = azGyp(sec, v || UNIT_METHOD[w.unit] || 'count'); }
+  CS.work[i][f] = v; if (rerender) renderCalcPrice(); else renderCalcTotals(); }
 function calcMat(el) { const k = el.dataset.mk; CS.mats[k] = CS.mats[k] || {}; CS.mats[k][el.dataset.f] = el.value === '' ? '' : parseFloat(el.value); renderCalcTotals(); }
 
 /** تحويل نتيجة الحاسبة لبنود مشروع */

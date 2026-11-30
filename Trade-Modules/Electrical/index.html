@@ -1337,7 +1337,7 @@
      تصميم وتطوير: أحمد حسن عبدالله  |  واتساب: +201015421255
      © 2026 أحمد حسن عبدالله - جميع الحقوق محفوظة.
      ========================================================= */
-  const APP_VERSION = '2.4.6';
+  const APP_VERSION = '2.4.7';
   // النسخة التجريبية (/beta/) تعمل على نسخة مستقلة من البيانات ولا تلمس بيانات التطبيق الأصلي
   const IS_BETA = /\/beta\//.test(location.pathname);
   const KEY_PREFIX = IS_BETA ? 'beta_' : '';
@@ -1834,6 +1834,7 @@
     return appData.invoices.find(inv => inv.id === appData.currentId) || appData.invoices[0];
   }
 
+  function azPrice(k, d) { try { return window.ArzoqiPrices ? window.ArzoqiPrices.val('electrical', k, d) : d; } catch (e) { return d; } }
   function createNewInvoice(goPricing = true, mode = 'points') {
     const newInv = {
       billingMode: mode === 'items' ? 'items' : 'points',
@@ -1845,9 +1846,10 @@
       date: new Date().toLocaleDateString('ar-EG'),
       systemType: 'modern',
       oldPointPrice: 0,
-      newPointPrice: 70,
-      profileMeterPrice: 150,
-      plasterProfilePrice: Number(settings.plasterProfilePrice) || 0,
+      // أرزقي: «أسعاري» من الإعدادات هي البداية لأي فاتورة جديدة (وبتتعدّل من جوه الفاتورة عادي)
+      newPointPrice: azPrice('point', 70),
+      profileMeterPrice: azPrice('profileMeter', 150),
+      plasterProfilePrice: azPrice('plasterProfile', Number(settings.plasterProfilePrice) || 0),
       mainLines: 0,
       mainRisers: 0,
       linePoints: ptsPer(settings.linePoints),

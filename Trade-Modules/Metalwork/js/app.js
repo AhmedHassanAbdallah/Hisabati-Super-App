@@ -417,7 +417,8 @@
     var it = job && opts.itemId ? job.items.find(function (x) { return x.id === opts.itemId; }) : null;
     var kind = it ? it.kind : opts.kind;
     var K = C.KINDS[kind];
-    var d = it || { kind: kind, count: 1, dimUnit: settings.dimUnit || 'm', tasks: [{ desc: '', amount: '' }], date: today() };
+    // بند جديد: بيبدأ بسعرك من «أسعاري» في الإعدادات (لو حددته)، وتقدر تغيّره
+    var d = it || { kind: kind, count: 1, dimUnit: settings.dimUnit || 'm', tasks: [{ desc: '', amount: '' }], date: today(), price: (window.ArzoqiPrices && window.ArzoqiPrices.get('metalwork', kind)) || '' };
     var body = '';
     if (!job) {
       body += '<div class="cust-pick"><div class="field" style="margin-bottom:8px"><label for="f_cname">اسم العميل</label><input type="text" id="f_cname" autocomplete="off" placeholder="اكتب الاسم أو اختار عميل موجود">' + custSuggestHTML() + '</div>'

@@ -408,7 +408,13 @@
     else if (kind === 'stone') { it.stoneName = ''; it.unit = 'sqm'; it.pieces = ''; it.surfaces = [{ name: 'واجهة 1', kind: 'واجهة', L: '', H: '', count: '1', openings: [] }]; it.wastePct = ''; it.stonePrice = ''; it.mortarCost = ''; it.labor = { method: 'sqm', price: '' }; }
     else if (kind === 'demo') { it.title = ''; it.L = ''; it.H = ''; it.T = ''; it.count = '1'; it.repairCost = ''; it.labor = { method: 'sqm', price: '' }; }
     else { it.sqm = ''; it.m3 = ''; it.bricks = ''; it.lm = ''; it.pieces = ''; it.labor = { method: 'stages', stages: STAGES_INIT() }; }
+    if (it.labor && it.labor.price === '') it.labor.price = azp(kind, it.labor.method);
     return it;
+  }
+  // «أسعاري» من الإعدادات: سعر المصنعية الافتراضي لنوع الشغل وطريقة الحساب (وبيتعدّل من جوه البند)
+  function azp(kind, method) {
+    var P = window.ArzoqiPrices; if (!P) return '';
+    return P.get('masonry', kind + '_' + method) || (method === 'daily' ? P.get('masonry', 'daily') : null) || '';
   }
   function STAGES_INIT() { return [{ name: '', amount: '' }]; }
   function itemTitle(it) {
@@ -1282,7 +1288,11 @@
     target: function (b) { P().targetJob = b.dataset.id || null; renderTargetJobs(); },
     // ---- البند ----
     editItem: function (b) { openItem({ jobId: openJobId, itemId: b.dataset.id }); },
-    setK: function (b) { setPath(E.it, b.dataset.k, b.dataset.v); renderItemPage(); },
+    setK: function (b) {
+      var L = E.it.labor;
+      if (b.dataset.k === 'labor.method' && L && (L.price === '' || L.price == null || String(L.price) === String(azp(E.it.kind, L.method)))) L.price = azp(E.it.kind, b.dataset.v);
+      setPath(E.it, b.dataset.k, b.dataset.v); renderItemPage();
+    },
     addWall: function () { E.it.walls.push(newWall(E.it, E.it.walls.length + 1)); var last = E.it.walls[E.it.walls.length - 2]; if (last) { E.it.walls[E.it.walls.length - 1].brick = clone(last.brick); E.it.walls[E.it.walls.length - 1].layout = last.layout; } renderItemPage(); },
     addRoom: function () { openRoomSheet(); },
     saveRoom: saveRoom,

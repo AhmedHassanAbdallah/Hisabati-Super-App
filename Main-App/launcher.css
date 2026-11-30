@@ -489,3 +489,39 @@ body[data-view="app"] .home { display: none; }
 .dv-dua-ic svg { width: 22px; height: 22px; }
 .dv-dua p { margin: 0; font-size: 15px; line-height: 1.95; font-weight: 800; color: var(--text); }
 .dv-dua small { display: block; margin-top: 8px; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+
+/* ---------- مهنتي وأسعاري وبيانات الصنايعي (2.9.7) ---------- */
+.my-trade { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; box-shadow: var(--shadow-md); position: relative; overflow: hidden; }
+.my-trade:not(.empty)::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 5px; background: var(--c, var(--orange-500)); }
+.my-trade:empty { display: none; }
+.mt-row { display: flex; align-items: center; gap: 12px; }
+.mt-img { width: 52px; height: 52px; border-radius: 15px; flex: none; box-shadow: 0 6px 14px color-mix(in srgb, var(--c, #f17700) 35%, transparent); }
+.mt-icon { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; flex: none; background: color-mix(in srgb, var(--orange-500) 14%, transparent); color: var(--orange-500); }
+.mt-icon svg { width: 24px; height: 24px; }
+.my-trade .set-row-t strong { font-size: 17px; }
+.mt-btn { flex: none; padding-inline: 18px; }
+.mt-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.mt-actions .btn { min-width: 0; white-space: nowrap; }
+.set-link .mt-ic, .tp img { width: 40px; height: 40px; border-radius: 12px; flex: none; }
+.me-link .me-logo { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; flex: none; overflow: hidden; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+.me-link .me-logo img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.me-link .me-logo svg { width: 24px; height: 24px; }
+.tp-list { display: grid; gap: 8px; margin-top: 12px; }
+.tp { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border-radius: 16px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); font: inherit; text-align: start; cursor: pointer; }
+.tp.on { border-color: var(--c, var(--orange-500)); background: color-mix(in srgb, var(--c, var(--orange-500)) 8%, var(--surface)); }
+.tp-check { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; flex: none; font-weight: 900; color: #fff; }
+.tp.on .tp-check { background: var(--c, var(--orange-500)); }
+.tp-all { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--surface-2); color: var(--muted); flex: none; }
+.tp-all svg { width: 22px; height: 22px; }
+.pr-head { display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin-bottom: 12px; border-radius: 18px; background: var(--surface); border: 1px solid var(--border); border-inline-start: 5px solid var(--c, var(--orange-500)); }
+.pr-head img { border-radius: 13px; flex: none; }
+.pr-head .set-row-t strong { font-size: 17px; }
+.pr-change { flex: none; min-height: 38px; padding: 6px 12px; font-size: 13px; }
+.pr-group { margin-top: 12px; }
+.pr-row { display: flex; align-items: center; gap: 10px; padding: 8px 2px; border-top: 1px dashed var(--border); }
+.pr-group .set-sub + .pr-row { border-top: 0; }
+.pr-l { flex: 1; min-width: 0; font-size: 14px; font-weight: 800; line-height: 1.5; }
+.pr-in { display: flex; flex-direction: column; align-items: stretch; width: 118px; flex: none; }
+.pr-in input { height: 42px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); padding: 0 10px; font: inherit; font-size: 16px; font-weight: 800; text-align: center; }
+.pr-in input:focus { outline: none; border-color: var(--orange-500); }
+.pr-in small { font-size: 11px; font-weight: 700; color: var(--muted); text-align: center; margin-top: 2px; }

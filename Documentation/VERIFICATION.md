@@ -487,3 +487,28 @@ Requested fixes; app behaviour unchanged (backup/Drive/allowBackup/export, packa
   message), phone backup file contents (sections + photos + profile), warning text, typed confirmation, cancel keeps data, reset with
   pre-backup wipes all section keys/profile/theme/guide state and IndexedDB, post-reset message, invalid file rejected, restore from the
   file brings everything back, Android bridge receives the file.
+
+## 29. 2.9.7 — «بيانات الصنايعي» + «مهنتي» + «أسعاري»
+
+* **بيانات الصنايعي (first group in settings):** the shared profile (`arzaqi_profile_v1`) now has name, **المسمى الوظيفي**
+  (stored as `trade`), phone, **address** (new) and logo. `invoice.js` `bizInfo` takes the address field by field like name/phone
+  (section's own address first, else the profile's), so every printable/PDF document in all 14 sections shows it. The home greeting
+  uses the profile name («مساء الخير يا …»), falling back to the Google first name.
+* **مهنتي:** `arzaqi_my_trade_v1` (part of backups, cleared by factory reset). Picker in settings and a «مهنتك» card on the home screen
+  («افتح القسم» / «أسعاري» / change). On each app start (once per session — `sessionStorage` guard, so going back to «كل الأقسام»
+  stays home) the launcher opens that trade directly. «من غير مهنة محددة» restores the normal home.
+* **أسعاري:** `Main-App/prices.js` defines each trade's prices.
+  - Sections that already have their own default price list open it directly (`arzaqi_goto` in sessionStorage →
+    `invoice.js` runs the section's opener after load, with the usage guide suppressed once): Plumbing/HVAC «قوائم الأسعار»,
+    Painting «قوائم الأسعار», Flooring «أنواع الأرضيات والأعمال», LowCurrent/Aluminium/Marble «المصنعية», Automotive
+    «الأسعار والإعدادات».
+  - The others get a price page in settings saved to `arzaqi_prices_v1` (backed up), read in the sections through
+    `ArzoqiPrices.get(trade, key)`: Electrical (new invoice: point / profile meter / plaster profile), Metalwork (new item per kind),
+    Carpentry (new item per method + wardrobe parts + kitchen zones; switching method swaps an untouched default), Masonry (labor
+    price per kind+method, daily), Gypsum (manual item and calculator work lines per section+method, daily), Plastering (per work
+    type, read from the section's own catalog). Prices are only starting values — editable inside every invoice; empty = old
+    behaviour.
+* **Tests:** `tests/prices.e2e.js` (57) — profile fields + greeting + invoice header (name/title/phone/address), trade picker, auto-open on
+  a new session and not again after going home, clearing the trade, price page saving (Arabic digits, empty removes), Plastering catalog
+  fields, each of the 6 hooked sections starting new invoices/items with the saved prices, and each of the 8 linked sections opening its
+  own price screen without the guide on top.

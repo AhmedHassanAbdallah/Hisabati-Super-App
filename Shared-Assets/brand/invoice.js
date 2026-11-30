@@ -65,7 +65,8 @@
       trade: secName ? (b.trade || p.trade || '') : (p.name ? (p.trade || '') : (p.trade || b.trade || '')),
       phone: own(b.phone) || p.phone || '',
       logo: b.logo || p.logo || '',
-      address: useSec ? (b.address || '') : ''
+      // العنوان زي باقي الخانات: عنوان القسم لو مكتوب، وإلا عنوان «بيانات الصنايعي»
+      address: own(b.address) || p.address || ''
     };
   }
 
@@ -366,4 +367,55 @@
   }
 
   window.ArzoqiPdf = { arm: arm, save: save, button: button, icon: ICON, inApp: function () { return !!native(); } };
+})();
+
+
+/* ======================================================================
+   أرزقي | Arzoqi — «أسعاري»: الأسعار الافتراضية اللي الصنايعي حددها من الإعدادات (arzaqi_prices_v1).
+   القسم بيبدأ بيها أي فاتورة أو بند جديد، والسعر بيفضل يتعدّل عادي من جوه الفاتورة.
+   وكمان: فتح شاشة أسعار القسم مباشرة لما المستخدم يدوس «أسعاري» من الإعدادات (arzaqi_goto في sessionStorage).
+   ====================================================================== */
+(function () {
+  if (window.ArzoqiPrices) return;
+  var KEY = 'arzaqi_prices_v1';
+  function all() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
+  /** السعر الافتراضي (رقم أكبر من صفر) أو null لو مش متحدد */
+  function get(trade, key) {
+    var t = all()[trade] || {}, v = t[key];
+    if (v == null || v === '') return null;
+    v = Number(v);
+    return isFinite(v) && v > 0 ? v : null;
+  }
+  /** نفس get بس بيرجّع fallback لو مفيش سعر متحدد */
+  function val(trade, key, fallback) { var v = get(trade, key); return v == null ? fallback : v; }
+  window.ArzoqiPrices = { KEY: KEY, all: all, get: get, val: val };
+
+  // ---------- «أسعاري» من الإعدادات: افتح شاشة أسعار القسم ده على طول ----------
+  var OPENERS = {
+    Plumbing: function () { window.openPage('pricelists'); },
+    HVAC: function () { window.openPage('pricelists'); },
+    Painting: function () { window.openPriceLists(); },
+    Flooring: function () { window.Mods.openFloorTypes(); },
+    LowCurrent: function () { window.LowApp.openTool('labor'); },
+    Aluminium: function () { window.AluApp.openTool('labor'); },
+    Marble: function () { window.MarbleApp.openTool('labor'); },
+    Automotive: function () { window.AutoApp.openTool('settings'); }
+  };
+  var m = location.pathname.match(/\/Trade-Modules\/([^/]+)\//);
+  var dir = m && m[1];
+  var go = null;
+  try { go = JSON.parse(sessionStorage.getItem('arzaqi_goto') || 'null'); } catch (e) {}
+  if (!dir || !go || go.dir !== dir || !OPENERS[dir] || Date.now() - (go.at || 0) > 60000) return;
+  try { sessionStorage.removeItem('arzaqi_goto'); } catch (e) {}
+  // الشرح ما يظهرش فوق شاشة الأسعار المرة دي
+  var prevOff = null;
+  try { prevOff = localStorage.getItem('arzaqi_guide_off'); localStorage.setItem('arzaqi_guide_off', '1'); } catch (e) {}
+  function restoreGuide() { try { if (prevOff == null) localStorage.removeItem('arzaqi_guide_off'); else localStorage.setItem('arzaqi_guide_off', prevOff); } catch (e) {} }
+  function run() {
+    setTimeout(function () {
+      try { OPENERS[dir](); } catch (e) {}
+      setTimeout(restoreGuide, 1500);
+    }, 450);
+  }
+  if (document.readyState === 'complete') run(); else window.addEventListener('load', run);
 })();

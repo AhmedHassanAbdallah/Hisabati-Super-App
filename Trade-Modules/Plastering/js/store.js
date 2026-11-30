@@ -223,7 +223,8 @@
     const mm = wt.measureMode || (wt.unit === 'lump' || wt.unit === 'day' || wt.unit === 'piece' ? 'manual' : 'room');
     return Object.assign({
       id: uid(), workType: wt.key, section: wt.section, title: wt.name, location: '', phase: wt.phase,
-      unit: wt.unit, supply: 'labor', laborRate: '', matMarkup: '', qtySource: wt.qtySource || 'area', areaPct: '',
+      // «أسعاري» من الإعدادات: البند بيبدأ بسعر مصنعيتك لنوع الشغل ده (وبيتعدّل عادي)
+      unit: wt.unit, supply: 'labor', laborRate: (typeof window !== 'undefined' && window.ArzoqiPrices && window.ArzoqiPrices.get('plastering', wt.key)) || '', matMarkup: '', qtySource: wt.qtySource || 'area', areaPct: '',
       qtyManual: '', useManual: false, zoneId: '', measure: newMeasure(mm), calc: newCalc(wt),
       progress: '', notes: '', createdAt: today()
     }, opts);

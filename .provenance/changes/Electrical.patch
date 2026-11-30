@@ -146,7 +146,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
       © 2026 أحمد حسن عبدالله - جميع الحقوق محفوظة.
       ========================================================= */
 -  const APP_VERSION = '2.4.1';
-+  const APP_VERSION = '2.4.6';
++  const APP_VERSION = '2.4.7';
    // النسخة التجريبية (/beta/) تعمل على نسخة مستقلة من البيانات ولا تلمس بيانات التطبيق الأصلي
    const IS_BETA = /\/beta\//.test(location.pathname);
    const KEY_PREFIX = IS_BETA ? 'beta_' : '';
@@ -176,7 +176,29 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      document.getElementById('addRoomFab').classList.toggle('hidden', key !== 'rooms');
      if (isEd) renderEditorBar();
      if (key === 'home') renderHome();
-@@ -2616,11 +2618,39 @@
+@@ -1832,6 +1834,7 @@
+     return appData.invoices.find(inv => inv.id === appData.currentId) || appData.invoices[0];
+   }
+ 
++  function azPrice(k, d) { try { return window.ArzoqiPrices ? window.ArzoqiPrices.val('electrical', k, d) : d; } catch (e) { return d; } }
+   function createNewInvoice(goPricing = true, mode = 'points') {
+     const newInv = {
+       billingMode: mode === 'items' ? 'items' : 'points',
+@@ -1843,9 +1846,10 @@
+       date: new Date().toLocaleDateString('ar-EG'),
+       systemType: 'modern',
+       oldPointPrice: 0,
+-      newPointPrice: 70,
+-      profileMeterPrice: 150,
+-      plasterProfilePrice: Number(settings.plasterProfilePrice) || 0,
++      // أرزقي: «أسعاري» من الإعدادات هي البداية لأي فاتورة جديدة (وبتتعدّل من جوه الفاتورة عادي)
++      newPointPrice: azPrice('point', 70),
++      profileMeterPrice: azPrice('profileMeter', 150),
++      plasterProfilePrice: azPrice('plasterProfile', Number(settings.plasterProfilePrice) || 0),
+       mainLines: 0,
+       mainRisers: 0,
+       linePoints: ptsPer(settings.linePoints),
+@@ -2616,11 +2620,39 @@
      return `
        <footer class="inv-foot">
          <span ${CE}>شكراً لثقتكم — <b>${esc(appData.techName || '')}</b>${appData.techPhone ? ` · <span dir="ltr">${esc(appData.techPhone)}</span>` : ''}</span>
@@ -217,7 +239,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
    function buildItemsInvoiceHTML(inv) {
      autoFitTypographyForRoomCount(Math.round(inv.items.length * 0.8));
      const t = computeInvoice(inv);
-@@ -2679,6 +2709,7 @@
+@@ -2679,6 +2711,7 @@
          </div>
        </div>
        ${printFooterHTML()}`;
@@ -225,7 +247,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
    }
  
    function buildSinglePageHTML() {
-@@ -2850,8 +2881,9 @@
+@@ -2850,8 +2883,9 @@
  
        <footer class="inv-foot">
          <span ${ce}>شكراً لثقتكم — <b>${esc(appData.techName || '')}</b>${appData.techPhone ? ` · <span dir="ltr">${esc(appData.techPhone)}</span>` : ''}</span>
@@ -236,7 +258,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
    }
  
    function openSinglePagePreview(autoPrint = false) {
-@@ -3113,6 +3145,8 @@
+@@ -3113,6 +3147,8 @@
        </section>`;
  
      if (c.note) html += `<div class="note" style="margin-bottom:14px"><strong>ملاحظات:</strong> ${esc(c.note)}</div>`;
@@ -245,7 +267,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
  
      // صفحتان منفصلتان: حساب الشغل / حساب الخامات
      html += `
-@@ -3957,6 +3991,8 @@
+@@ -3957,6 +3993,8 @@
      if (!l) return;
      if (!l.items.length) { showAppToast('⚠️ ضيف الخامات الأول قبل الطباعة'); return; }
      buildMatListHTML(l);
@@ -254,7 +276,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      printJobName = 'كشف خامات ' + matListName(l);
      openOverlay('preview');
      const modal = document.getElementById('printPreviewModal');
-@@ -4087,7 +4123,7 @@
+@@ -4087,7 +4125,7 @@
    function exportBackupJSON() {
      syncLinkedInvoices();
      downloadJSON(Object.assign({}, appData, { app: 'hesabaty', backupVersion: 3, exportedAt: new Date().toISOString(), customers, settings, matLists }),
@@ -263,7 +285,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      showAppToast('✔️ تم تنزيل النسخة الكاملة (الفواتير + النوتة + كشوفات الخامات)');
    }
    // نسخة النوتة فقط
-@@ -4390,7 +4426,7 @@
+@@ -4390,7 +4428,7 @@
      if (state === 'start') txt.textContent = 'بيبدأ التحميل...';
      else if (state === 'progress') txt.textContent = `جاري التحميل ${Math.round(pct)}%`;
      else if (state === 'install') { txt.textContent = 'تم التحميل ✓ — اضغط «تثبيت» في الشاشة اللي ظهرت'; btn.disabled = false; btn.innerHTML = `${icon('download')} تثبيت التحديث`; }
@@ -272,7 +294,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      else if (state === 'failed') { txt.textContent = 'التحميل وقف — تأكد من الإنترنت وجرب تاني'; btn.disabled = false; }
    };
    // يستدعيها التطبيق كل ما ترجع له
-@@ -4419,5 +4455,6 @@
+@@ -4419,5 +4457,6 @@
    initApp();
    initServiceWorker();
  </script>
@@ -336,7 +358,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
   * (أو شغّل: node tools/bump-version.js 2.1.0 "ملاحظة 1" "ملاحظة 2").
   */
 -const SW_VERSION = "2.4.1";
-+const SW_VERSION = "2.4.6";
++const SW_VERSION = "2.4.7";
  
  const APP_PREFIX = "hesabaty-app-";
  const META_CACHE = "hesabaty-meta";
@@ -403,17 +425,19 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
 +});
 --- Electrical/version.json
 +++ Trade-Modules/Electrical/version.json
-@@ -1,10 +1,13 @@
+@@ -1,10 +1,15 @@
  {
 -  "version": "2.4.1",
 -  "date": "2026-11-15",
-+  "version": "2.4.6",
-+  "date": "2026-11-29",
++  "version": "2.4.7",
++  "date": "2026-12-01",
    "notes": [
 -    "زرار حذف جنب كل فاتورة في قايمة الفواتير وفي الرئيسية",
 -    "زرار حذف جنب كل كشف خامات",
 -    "بيسألك قبل الحذف عشان مفيش حاجة تتمسح بالغلط",
 -    "لو الفاتورة أو الكشف مربوط بعميل، بيتشال من نوتته تلقائي"
++    "«أسعاري» من الإعدادات: أي فاتورة جديدة بتبدأ بسعر النقطة ومتر البروفايل وبروفايل المحارة اللي حددتهم (وبيتعدّلوا من جوه الفاتورة)",
++    "بيانات الصنايعي من الإعدادات (الاسم والمسمى الوظيفي والتليفون والعنوان واللوجو) بتظهر في كل المستندات، والعنوان بقى بيتاخد منها لو القسم ما كتبش عنوان",
 +    "زرار «حفظ PDF» جديد جنب «طباعة» في كل المستندات: بيحفظ نفس المستند PDF على موبايلك (التنزيلات ← Arzoqi) ومنه «مشاركة» تبعته واتساب أو ماسنجر على طول",
 +    "حركة أنعم في «طريقة الاستخدام»: التعتيم والإطار والكارت بيتحركوا بسلاسة من غير تهنيج أو تقطيع",
 +    "«طريقة الاستخدام»: شرح خطوة بخطوة على الشاشة نفسها من أول القسم لحد الفاتورة PDF (بيظهر أول مرة بس، وموجود دايماً في «المزيد») — والمثال مش بيغيّر بياناتك",

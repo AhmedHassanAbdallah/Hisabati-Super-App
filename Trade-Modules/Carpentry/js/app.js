@@ -381,10 +381,13 @@
   // (الحفظ متاح من أي خطوة: لو عايز تحسب المصنعية بس مش لازم تعدّي على الخامات)
   // ====================================================================
   var STEPS = ['النوع', 'المقاسات', 'الخامات', 'المصنعية', 'الإضافات', 'الإجمالي'];
+  // «أسعاري» من الإعدادات: البند الجديد بيبدأ بسعرك لطريقة الحساب دي (وتقدر تغيّره)
+  function azp(k) { return (window.ArzoqiPrices && window.ArzoqiPrices.get('carpentry', k)) || ''; }
   function blankItem(catId) {
     var cat = K.cat(catId);
-    return { cat: cat.id, type: '', desc: '', method: cat.method, unitLabel: '', dimUnit: settings.dimUnit || 'cm', w: '', h: '', d: '', qty: '1', price: '',
-      parts: {}, zones: { unit: 'm' }, rows: [], amount: '', boards: '', days: '', workers: '1', perWorker: true, hours: '',
+    return { cat: cat.id, type: '', desc: '', method: cat.method, unitLabel: '', dimUnit: settings.dimUnit || 'cm', w: '', h: '', d: '', qty: '1', price: azp(cat.method),
+      parts: { unitsPrice: azp('parts_units'), doorsPrice: azp('parts_doors'), drawersPrice: azp('parts_drawers'), shelvesPrice: azp('parts_shelves') },
+      zones: { unit: 'm', basePrice: azp('zone_base'), wallPrice: azp('zone_wall'), tallPrice: azp('zone_tall') }, rows: [], amount: '', boards: '', days: '', workers: '1', perWorker: true, hours: '',
       install: '', inc: {}, extras: [], cutParts: [], details: {}, notes: '' };
   }
   function applyTemplate(it, t) {
@@ -1331,7 +1334,7 @@
     setType: function (b) { S.it.type = b.dataset.v; var el = sheet.querySelector('[data-k="type"]'); if (el) el.value = b.dataset.v; },
     useTpl: function (b) { var t = settings.types.find(function (x) { return x.id === b.dataset.id; }); if (!t) return; S.lines = S.lines.concat(applyTemplate(S.it, t)); S.keepScroll = true; renderItem(); toast('اتملى من «' + t.name + '»'); },
     setField: function (b) { setPath(S.it, b.dataset.k, b.dataset.v); var el = sheet.querySelector('[data-k="' + b.dataset.k + '"]'); if (el) el.value = b.dataset.v; },
-    setMethod: function (b) { S.it.method = b.dataset.v; if (b.dataset.v === 'list' && !S.it.rows.length) S.it.rows.push({ name: '', qty: '1', price: '' }); S.keepScroll = true; renderItem(); },
+    setMethod: function (b) { var om = S.it.method; if (S.it.price === '' || S.it.price == null || String(S.it.price) === String(azp(om))) S.it.price = azp(b.dataset.v); S.it.method = b.dataset.v; if (b.dataset.v === 'list' && !S.it.rows.length) S.it.rows.push({ name: '', qty: '1', price: '' }); S.keepScroll = true; renderItem(); },
     dimUnit: function (b) { if (S.it.dimUnit === b.dataset.u) return; convertDims(S.it.dimUnit, b.dataset.u); S.it.dimUnit = b.dataset.u; S.keepScroll = true; renderItem(); },
     zoneUnit: function (b) {
       var z = S.it.zones, from = z.unit || 'm', to = b.dataset.u; if (from === to) return;
