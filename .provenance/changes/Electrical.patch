@@ -1,6 +1,6 @@
 --- /dev/null
 +++ Trade-Modules/Electrical/guide-steps.js
-@@ -0,0 +1,36 @@
+@@ -0,0 +1,37 @@
 +/* أرزقي | Arzoqi — الكهرباء: خطوات «طريقة الاستخدام» (المحرك في Shared-Assets/brand/guide.js) */
 +(function () {
 +  if (!window.ArzoqiGuide) return;
@@ -23,7 +23,8 @@
 +      { t: 'المدفوع والخصم', d: 'اكتب اللي اندفع والخصم لو فيه، والمتبقي بيتحسب لوحده.', el: '#paidAmount' },
 +      { t: 'طلّع الفاتورة PDF', d: 'من الزرار ده بتفتح الفاتورة.', el: '#view-summary button[onclick="openSinglePagePreview(false)"]', act: [['click', '#view-summary button[onclick="openSinglePagePreview(false)"]'], ['wait', 800]] },
 +      { t: 'ده شكل الفاتورة', d: 'بياناتك واللوجو والعميل والغرف والحساب. تقدر تعدّل أي كلمة بالضغط عليها، وتكبّر أو تصغّر الخط.', el: '#printViewport' },
-+      { t: 'اطبع أو احفظ PDF', d: 'من هنا بتطبع أو بتحفظ PDF وتبعته للعميل. كده عرفت تطلّع الفاتورة 🎉', el: '#printPreviewModal .tb-print' },
++      { t: 'طباعة', d: 'الزرار ده بيطبع المستند على الطابعة.', el: '#printPreviewModal .tb-print' },
++      { t: 'حفظ PDF', d: 'وده بيحفظ نفس المستند PDF على موبايلك (في التنزيلات ← Arzoqi)، ومنه «مشاركة» تبعته واتساب أو ماسنجر على طول. كده عرفت تطلّع الفاتورة 🎉', el: '#printPreviewModal .tb-pdf' },
 +      { part: 2, t: 'واتساب', d: 'ابعت الفاتورة كرسالة واتساب أو انسخ نصها.', el: '#view-summary .btn-wa', pre: [['back'], wait] },
 +      { part: 2, t: 'حفظ', d: '«تم ✓ حفظ» والفاتورة بتتسجل في النوتة على حساب العميل.', el: '#ebNext' },
 +      { part: 2, t: 'فاتورة بنود', d: 'كل شغلانة بسعرها: تقفيل لوحة، سحب خط، تركيب نجفة…', el: '#qItems', pre: home },
@@ -115,7 +116,27 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
          © <span id="copyYear">2026</span> <b>أحمد حسن عبدالله</b>. جميع الحقوق محفوظة.<br>
          التصميم والفكرة والكود البرمجي ملكية فكرية خاصة بالمطور، ويُمنع نسخها أو تعديلها أو إعادة نشرها دون إذن كتابي.<br>
          <a href="./privacy.html" style="color:var(--primary)">سياسة الخصوصية</a>
-@@ -1331,18 +1331,18 @@
+@@ -1246,7 +1246,8 @@
+   <div class="sheet-head"><h3>الفاتورة والمشاركة</h3><button type="button" class="close-x" onclick="closeOverlay()" aria-label="إغلاق"><i data-icon="x"></i></button></div>
+   <div class="menu-list">
+     <button type="button" class="action-item" onclick="runAction(() => openSinglePagePreview(false))"><span class="a-ic orange"><i data-icon="eye"></i></span><span>معاينة وتعديل الفاتورة<small>عدّل أي كلمة أو رقم قبل الطباعة</small></span></button>
+-    <button type="button" class="action-item" onclick="runAction(() => openSinglePagePreview(true))"><span class="a-ic"><i data-icon="printer"></i></span><span>طباعة / حفظ PDF فوري</span></button>
++    <button type="button" class="action-item" onclick="runAction(() => openSinglePagePreview(true))"><span class="a-ic"><i data-icon="printer"></i></span><span>طباعة فورية</span></button>
++    <button type="button" class="action-item" onclick="runAction(() => { if (window.ArzoqiPdf) ArzoqiPdf.arm(); openSinglePagePreview(true); })"><span class="a-ic"><i data-icon="file"></i></span><span>حفظ PDF فوري<small>على موبايلك وتقدر تبعته واتساب</small></span></button>
+     <button type="button" class="action-item" onclick="runAction(sendInvoiceWhatsApp)"><span class="a-ic green"><i data-icon="send"></i></span><span>إرسال الفاتورة عبر واتساب</span></button>
+     <button type="button" class="action-item" onclick="runAction(copyInvoiceForWhatsApp)"><span class="a-ic"><i data-icon="copy"></i></span><span>نسخ الفاتورة كنص</span></button>
+     <button type="button" class="action-item" onclick="runAction(manualSaveToast)"><span class="a-ic green"><i data-icon="check"></i></span><span>حفظ الفاتورة الحالية</span></button>
+@@ -1260,7 +1261,8 @@
+   <div class="preview-toolbar">
+     <div class="toolbar-row">
+       <button type="button" class="tb-btn close" onclick="closeOverlay()" aria-label="إغلاق"><i data-icon="x"></i></button>
+-      <button type="button" class="tb-print" onclick="triggerSystemPrint()"><i data-icon="printer"></i> طباعة / PDF</button>
++      <button type="button" class="tb-print" onclick="triggerSystemPrint()"><i data-icon="printer"></i> طباعة</button>
++      <button type="button" class="tb-print tb-pdf" data-az-pdf=""><svg class="ic az-pdf-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6"/><path d="m9 14 3 3 3-3"/></svg> حفظ PDF</button>
+       <span class="grow"></span>
+       <button type="button" class="tb-btn" onclick="adjustPrintSize(1)" aria-label="تكبير الخط">A+</button>
+       <button type="button" class="tb-btn" onclick="adjustPrintSize(-1)" aria-label="تصغير الخط">A−</button>
+@@ -1331,18 +1333,18 @@
  
  <script>
    /* =========================================================
@@ -125,7 +146,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
       © 2026 أحمد حسن عبدالله - جميع الحقوق محفوظة.
       ========================================================= */
 -  const APP_VERSION = '2.4.1';
-+  const APP_VERSION = '2.4.5';
++  const APP_VERSION = '2.4.6';
    // النسخة التجريبية (/beta/) تعمل على نسخة مستقلة من البيانات ولا تلمس بيانات التطبيق الأصلي
    const IS_BETA = /\/beta\//.test(location.pathname);
    const KEY_PREFIX = IS_BETA ? 'beta_' : '';
@@ -137,7 +158,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
    if (IN_APP) {
      // روابط واتساب وفيسبوك تفتح في تطبيقاتها، والطباعة عن طريق أندرويد (حفظ PDF أو طابعة)
      window.open = function (u) { try { window.HesabatyApp.openExternal(String(u)); } catch (e) {} return null; };
-@@ -1357,7 +1357,7 @@
+@@ -1357,7 +1359,7 @@
    const DEFAULT_TITLE = 'كشف حساب ومستخلص أعمال كهرباء';
    const DEFAULT_TECH = 'م/ أحمد حسن - للأعمال والتشطيبات الكهربائية';
    const ROOM_PRESETS = ['الريسبشن', 'الصالة', 'غرفة النوم الرئيسية', 'غرفة الأطفال', 'غرفة المعيشة', 'المطبخ', 'الحمام', 'الطرقة والمدخل', 'البلكونة'];
@@ -146,7 +167,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
    const EDITOR_VIEWS = ['pricing', 'rooms', 'summary'];
    // نظام البنود المنفصلة
    const WORK_PRESETS = ['تقفيل لوحة', 'تركيب لوحة', 'سحب خط', 'تأسيس نقطة', 'تركيب نجفة', 'تركيب إسبوتات', 'تركيب سخان', 'تركيب شفاط', 'تغيير بريزة / مفتاح', 'صيانة وكشف أعطال'];
-@@ -1659,7 +1659,7 @@
+@@ -1659,7 +1661,7 @@
      const order = EDITOR_VIEWS.indexOf(key);
      EDITOR_VIEWS.forEach((v, i) => { const b = document.getElementById('stepBtn-' + v); b.classList.toggle('on', i === order); b.classList.toggle('done', order > i); });
      document.getElementById('headerTitle').textContent = (key === 'rooms' && isItemsMode(getCurrentInvoice())) ? 'بنود الفاتورة' : VIEW_TITLES[key];
@@ -155,7 +176,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      document.getElementById('addRoomFab').classList.toggle('hidden', key !== 'rooms');
      if (isEd) renderEditorBar();
      if (key === 'home') renderHome();
-@@ -2616,11 +2616,39 @@
+@@ -2616,11 +2618,39 @@
      return `
        <footer class="inv-foot">
          <span ${CE}>شكراً لثقتكم — <b>${esc(appData.techName || '')}</b>${appData.techPhone ? ` · <span dir="ltr">${esc(appData.techPhone)}</span>` : ''}</span>
@@ -196,7 +217,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
    function buildItemsInvoiceHTML(inv) {
      autoFitTypographyForRoomCount(Math.round(inv.items.length * 0.8));
      const t = computeInvoice(inv);
-@@ -2679,6 +2707,7 @@
+@@ -2679,6 +2709,7 @@
          </div>
        </div>
        ${printFooterHTML()}`;
@@ -204,7 +225,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
    }
  
    function buildSinglePageHTML() {
-@@ -2850,8 +2879,9 @@
+@@ -2850,8 +2881,9 @@
  
        <footer class="inv-foot">
          <span ${ce}>شكراً لثقتكم — <b>${esc(appData.techName || '')}</b>${appData.techPhone ? ` · <span dir="ltr">${esc(appData.techPhone)}</span>` : ''}</span>
@@ -215,7 +236,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
    }
  
    function openSinglePagePreview(autoPrint = false) {
-@@ -3113,6 +3143,8 @@
+@@ -3113,6 +3145,8 @@
        </section>`;
  
      if (c.note) html += `<div class="note" style="margin-bottom:14px"><strong>ملاحظات:</strong> ${esc(c.note)}</div>`;
@@ -224,7 +245,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
  
      // صفحتان منفصلتان: حساب الشغل / حساب الخامات
      html += `
-@@ -3957,6 +3989,8 @@
+@@ -3957,6 +3991,8 @@
      if (!l) return;
      if (!l.items.length) { showAppToast('⚠️ ضيف الخامات الأول قبل الطباعة'); return; }
      buildMatListHTML(l);
@@ -233,7 +254,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      printJobName = 'كشف خامات ' + matListName(l);
      openOverlay('preview');
      const modal = document.getElementById('printPreviewModal');
-@@ -4087,7 +4121,7 @@
+@@ -4087,7 +4123,7 @@
    function exportBackupJSON() {
      syncLinkedInvoices();
      downloadJSON(Object.assign({}, appData, { app: 'hesabaty', backupVersion: 3, exportedAt: new Date().toISOString(), customers, settings, matLists }),
@@ -242,7 +263,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      showAppToast('✔️ تم تنزيل النسخة الكاملة (الفواتير + النوتة + كشوفات الخامات)');
    }
    // نسخة النوتة فقط
-@@ -4390,7 +4424,7 @@
+@@ -4390,7 +4426,7 @@
      if (state === 'start') txt.textContent = 'بيبدأ التحميل...';
      else if (state === 'progress') txt.textContent = `جاري التحميل ${Math.round(pct)}%`;
      else if (state === 'install') { txt.textContent = 'تم التحميل ✓ — اضغط «تثبيت» في الشاشة اللي ظهرت'; btn.disabled = false; btn.innerHTML = `${icon('download')} تثبيت التحديث`; }
@@ -251,7 +272,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      else if (state === 'failed') { txt.textContent = 'التحميل وقف — تأكد من الإنترنت وجرب تاني'; btn.disabled = false; }
    };
    // يستدعيها التطبيق كل ما ترجع له
-@@ -4419,5 +4453,6 @@
+@@ -4419,5 +4455,6 @@
    initApp();
    initServiceWorker();
  </script>
@@ -315,7 +336,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
   * (أو شغّل: node tools/bump-version.js 2.1.0 "ملاحظة 1" "ملاحظة 2").
   */
 -const SW_VERSION = "2.4.1";
-+const SW_VERSION = "2.4.5";
++const SW_VERSION = "2.4.6";
  
  const APP_PREFIX = "hesabaty-app-";
  const META_CACHE = "hesabaty-meta";
@@ -382,17 +403,18 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
 +});
 --- Electrical/version.json
 +++ Trade-Modules/Electrical/version.json
-@@ -1,10 +1,12 @@
+@@ -1,10 +1,13 @@
  {
 -  "version": "2.4.1",
 -  "date": "2026-11-15",
-+  "version": "2.4.5",
-+  "date": "2026-11-24",
++  "version": "2.4.6",
++  "date": "2026-11-29",
    "notes": [
 -    "زرار حذف جنب كل فاتورة في قايمة الفواتير وفي الرئيسية",
 -    "زرار حذف جنب كل كشف خامات",
 -    "بيسألك قبل الحذف عشان مفيش حاجة تتمسح بالغلط",
 -    "لو الفاتورة أو الكشف مربوط بعميل، بيتشال من نوتته تلقائي"
++    "زرار «حفظ PDF» جديد جنب «طباعة» في كل المستندات: بيحفظ نفس المستند PDF على موبايلك (التنزيلات ← Arzoqi) ومنه «مشاركة» تبعته واتساب أو ماسنجر على طول",
 +    "حركة أنعم في «طريقة الاستخدام»: التعتيم والإطار والكارت بيتحركوا بسلاسة من غير تهنيج أو تقطيع",
 +    "«طريقة الاستخدام»: شرح خطوة بخطوة على الشاشة نفسها من أول القسم لحد الفاتورة PDF (بيظهر أول مرة بس، وموجود دايماً في «المزيد») — والمثال مش بيغيّر بياناتك",
 +    "بياناتك في «المزيد» جوه القسم (الاسم والتليفون واللوجو) هي اللي بتظهر في فواتيره، واللي فاضي بيتاخد من «بياناتي» في الصفحة الرئيسية",

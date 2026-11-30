@@ -80,6 +80,25 @@ adb shell input keyevent KEYCODE_BACK; sleep 2
 adb shell input keyevent KEYCODE_BACK; sleep 2
 adb shell dumpsys activity activities | grep -q "mResumedActivity.*$PKG" || adb shell am start -W -n "$ACT" >/dev/null
 
+# «حفظ PDF» (2.9.5): نفس مستند الطباعة بيتحفظ PDF مباشرة في التنزيلات ← Arzoqi، وبتظهر «مشاركة / فتح»
+adb logcat -c || true
+adb shell am start -W -n "$ACT" -e path "Shared-Assets/brand/pdf-check.html" >/dev/null
+if wait_for "HISABATI_PDF saved="; then
+  echo "✔ حفظ PDF: $(grep -o 'HISABATI_PDF ok.*' logcat.txt | tail -1) · $(grep -o 'HISABATI_PDF saved=.*' logcat.txt | tail -1)"
+  grep -q "HISABATI_PDF ok pages=1 " logcat.txt || { echo "::error::ملف الـ PDF مش صفحة واحدة"; fail=1; }
+  grep -q "HISABATI_PDF saved=true" logcat.txt || { echo "::error::ملف الـ PDF ما اتحفظش في التنزيلات"; fail=1; }
+  sleep 2; adb exec-out screencap -p > shots/pdf-saved.png || true
+  f="$(adb shell ls /sdcard/Download/Arzoqi/ 2>/dev/null | tr -d '\r' | grep 'Arzoqi pdf check' | tail -1)"
+  if [ -n "$f" ] && adb pull "/sdcard/Download/Arzoqi/$f" shots/pdf-check.pdf >/dev/null && head -c 5 shots/pdf-check.pdf | grep -q '%PDF-'; then
+    echo "✔ الملف في التنزيلات ← Arzoqi: $f ($(stat -c %s shots/pdf-check.pdf) بايت)"
+  else echo "::error::ملف الـ PDF مش موجود في التنزيلات ← Arzoqi"; adb shell ls -l /sdcard/Download/Arzoqi/ || true; fail=1; fi
+else
+  echo "::error::«حفظ PDF» ما اشتغلش"; grep -E "HISABATI_PDF|AndroidRuntime" logcat.txt | tail -10; fail=1
+fi
+adb logcat -d > logcat-pdf.txt || true
+adb shell input keyevent KEYCODE_BACK; sleep 2
+adb shell dumpsys activity activities | grep -q "mResumedActivity.*$PKG" || adb shell am start -W -n "$ACT" >/dev/null
+
 # الوضع الليلي والفاتح لازم يمشوا مع وضع الموبايل (2.9.1): الصفحة بتشوف prefers-color-scheme زي الموبايل بالظبط،
 # وكمان لو الموبايل اتغير والتطبيق مفتوح
 theme_check() { # $1 = dark|light ، $2 = وصف

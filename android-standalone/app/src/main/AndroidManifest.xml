@@ -26,5 +26,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- مشاركة ملفات PDF اللي التطبيق عملها (واتساب، ماسنجر…) — مش متاح لأي تطبيق تاني غير وقت المشاركة -->
+        <provider
+            android:name=".PdfShareProvider"
+            android:authorities="com.ahmedhassan.arzaqi.pdf"
+            android:exported="false"
+            android:grantUriPermissions="true" />
     </application>
 </manifest>

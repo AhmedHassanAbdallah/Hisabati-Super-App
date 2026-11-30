@@ -1028,7 +1028,7 @@ function openDocActions() {
   const t = computeDoc(d);
   const item = (ic, cls, title, sub, fn) => `<button type="button" class="action-item" data-fn="${fn}"><span class="a-ic ${cls}">${icon(ic)}</span><span>${title}${sub ? `<small>${sub}</small>` : ''}</span></button>`;
   const acts = {
-    prev: () => openDocPreview(false), print: () => openDocPreview(true), wa: sendDocWhatsApp, copy: copyDocText,
+    prev: () => openDocPreview(false), print: () => openDocPreview(true), pdf: () => { if (window.ArzoqiPdf) ArzoqiPdf.arm(); openDocPreview(true); }, wa: sendDocWhatsApp, copy: copyDocText,
     pay: () => openPaymentForm(null, { docId: d.id, kind: t.payments.length ? 'payment' : 'deposit' }),
     rcpt: () => t.payments.length && openReceiptPreview(t.payments[t.payments.length - 1].id),
     conv: () => convertCurrentDoc('invoice'), fin: () => convertCurrentDoc('final'), dup: duplicateCurrentDoc,
@@ -1038,7 +1038,8 @@ function openDocActions() {
   const box = document.getElementById('actionsList');
   box.innerHTML = [
     item('eye', 'orange', `معاينة ${esc(info.label)}`, 'عدّل أي كلمة أو رقم قبل الطباعة', 'prev'),
-    item('printer', '', 'طباعة / حفظ PDF فوري', '', 'print'),
+    item('printer', '', 'طباعة فورية', '', 'print'),
+    item('file', '', 'حفظ PDF فوري', 'على موبايلك وتقدر تبعته واتساب', 'pdf'),
     item('send', 'green', 'إرسال عبر واتساب', '', 'wa'),
     item('copy', '', 'نسخ كنص', '', 'copy'),
     info.billable ? item('cash', 'green', t.payments.length ? 'تسجيل دفعة' : 'تسجيل عربون', `المتبقي ${money(t.remaining)}`, 'pay') : item('swap', 'orange', 'تحويل لفاتورة أعمال', 'بنفس البنود', 'conv'),

@@ -200,7 +200,8 @@
 
     ov.innerHTML = '<div class="azc-bar"><button type="button" class="azc-ib light" data-act="close" aria-label="رجوع">' + ICON.back + '</button>'
       + '<div class="azc-bar-t"><b>نوتة العمال واليوميات</b><small>' + esc(C.name) + (C.sec ? ' · ' + esc(C.sec) : '') + '</small></div>'
-      + '<button type="button" class="azc-ib light" data-act="print" aria-label="طباعة PDF">' + ICON.print + '</button></div>'
+      + '<button type="button" class="azc-ib light" data-act="print" aria-label="طباعة">' + ICON.print + '</button>'
+      + '<button type="button" class="azc-ib light azc-pdf" data-act="pdf" aria-label="حفظ PDF">' + (window.ArzoqiPdf ? window.ArzoqiPdf.icon : ICON.print) + '</button></div>'
       + '<div class="azc-body">'
       + '<section class="azc-hero ' + (s.profit < 0 ? 'loss' : '') + '"><span>صافي ربحك من الشغلانة</span><strong>' + fmt(s.profit) + ' <small>' + cur + '</small></strong>'
       + '<div class="azc-hero-grid">'
@@ -365,6 +366,7 @@
     else if (act === 'value') valueForm();
     else if (act === 'editWorker') workerForm(id);
     else if (act === 'print') print();
+    else if (act === 'pdf') { if (window.ArzoqiPdf) window.ArzoqiPdf.arm(); print(); }
     else if (act === 'del') {
       if (!confirm('تحذف القيد ده؟')) return;
       var d = load(), k = { e: 'entries', p: 'pays', x: 'exps' }[b.getAttribute('data-k')];

@@ -1,6 +1,6 @@
 --- /dev/null
 +++ Trade-Modules/Flooring/guide-steps.js
-@@ -0,0 +1,42 @@
+@@ -0,0 +1,43 @@
 +/* أرزقي | Arzoqi — الأرضيات: خطوات «طريقة الاستخدام» (المحرك في Shared-Assets/brand/guide.js) */
 +(function () {
 +  if (!window.ArzoqiGuide) return;
@@ -28,7 +28,8 @@
 +      { t: 'الفاتورة', d: 'البنود نازلة من المشروع، وتقدر تضيف بند أو خصم أو مبلغ وتكتب ملاحظات.', el: pg('[data-k="discount"]') },
 +      { t: 'طلّع الفاتورة PDF', d: 'من الزرار ده بتفتح المعاينة.', el: pg('.btn-accent[data-act="print"]'), act: [['click', pg('.btn-accent[data-act="print"]')], ['wait', 800]] },
 +      { t: 'ده شكل الفاتورة', d: 'بياناتك واللوجو والعميل والبنود والحساب. تقدر تعدّل أي نص بالضغط عليه، وتكبّر أو تصغّر الخط من فوق.', el: '#printViewport' },
-+      { t: 'اطبع أو احفظ PDF', d: 'من هنا بتطبع أو بتحفظ PDF وتبعته للعميل. كده عرفت تطلّع الفاتورة 🎉', el: pg('[data-print]') },
++      { t: 'طباعة', d: 'الزرار ده بيطبع المستند على الطابعة.', el: pg('[data-print]') },
++      { t: 'حفظ PDF', d: 'وده بيحفظ نفس المستند PDF على موبايلك (في التنزيلات ← Arzoqi)، ومنه «مشاركة» تبعته واتساب أو ماسنجر على طول. كده عرفت تطلّع الفاتورة 🎉', el: pg('[data-pdf]') },
 +      { part: 2, t: 'واتساب', d: 'ابعت الفاتورة كرسالة أو انسخها كنص، أو اعمل نسخة جديدة منها.', el: pg('[data-act="wa"]'), pre: [['back'], wait] },
 +      { part: 2, t: 'المساحات والخامات والمصروفات والدفعات', d: 'جوه المشروع: حاسبة المساحات، والخامات المصروفة، والمصروفات، ودفعات العميل — وكله بيدخل في صافي الربح.', el: pg('[data-tab="areas"]'), pre: [['back'], wait] },
 +      { part: 2, t: 'الخصم والإضافات', d: 'خصم أو مبالغ إضافية على المشروع.', el: pg('[data-act="adj"]') },
@@ -105,7 +106,7 @@ Binary files Flooring/icons/icon-maskable-512.png and Trade-Modules/Flooring/ico
  <div id="appToast" class="toast" role="status" aria-live="polite"></div>
  
 -<script>window.APP_VERSION = '1.0.0';</script>
-+<script>window.APP_VERSION = '1.0.4';</script>
++<script>window.APP_VERSION = '1.0.5';</script>
  <script src="./js/calc.js"></script>
  <script src="./js/finance.js"></script>
  <script src="./js/store.js"></script>
@@ -169,7 +170,7 @@ Binary files Flooring/icons/icon-maskable-512.png and Trade-Modules/Flooring/ico
   * © 2026 أحمد حسن عبدالله - جميع الحقوق محفوظة.
   */
  (function (root) {
-@@ -283,12 +283,14 @@
+@@ -283,28 +283,32 @@
    }
    function footerHTML() {
      const s = db().settings;
@@ -185,7 +186,28 @@ Binary files Flooring/icons/icon-maskable-512.png and Trade-Modules/Flooring/ico
      let pageRef = null;
      UI.openPage({
        title: 'معاينة قبل الطباعة', sub: 'A4 · اضغط على أي نص لتعديله قبل الطباعة',
-@@ -323,7 +325,7 @@
+       actions: [
+         { icon: 'minus', label: 'تصغير الخط', onClick: () => { printFont = Math.max(9, printFont - 0.6); printPad = Math.max(1.5, printPad - 0.5); applyPrintVars(); fit(); } },
+         { icon: 'plus', label: 'تكبير الخط', onClick: () => { printFont = Math.min(16, printFont + 0.6); printPad = Math.min(10, printPad + 0.5); applyPrintVars(); fit(); } },
+-        { icon: 'printer', label: 'طباعة / حفظ PDF', accent: true, onClick: () => doPrint(jobName) }
++        { icon: 'printer', label: 'طباعة', accent: true, onClick: () => doPrint(jobName) },
++        { icon: 'file', label: 'حفظ PDF', accent: true, onClick: () => { if (root.ArzoqiPdf) root.ArzoqiPdf.arm(); doPrint(jobName); } }
+       ],
+       onClose: () => window.removeEventListener('resize', fit),
+       render(body, page) {
+         pageRef = page;
+         page.el.classList.add('print-page');
+-        body.innerHTML = `<button type="button" class="btn btn-accent" style="margin-bottom:10px" data-print>${icon('printer')} طباعة / حفظ PDF</button>
+-          <div class="page-label">في نافذة الطباعة اختار «حفظ كـ PDF» علشان تحفظ الملف أو تبعته واتساب</div>
++        body.innerHTML = `<div class="btn-row" style="margin-bottom:10px"><button type="button" class="btn btn-accent" data-print>${icon('printer')} طباعة</button><button type="button" class="btn btn-accent tb-pdf" data-pdf>${root.ArzoqiPdf ? root.ArzoqiPdf.icon : ''} حفظ PDF</button></div>
++          <div class="page-label">«حفظ PDF» بيحفظ الملف على موبايلك وتقدر تبعته واتساب</div>
+           <div id="printViewport"><div id="printSheet" class="show-edit-borders">${html}</div></div>`;
+         body.querySelector('[data-print]').onclick = () => doPrint(jobName);
++        body.querySelector('[data-pdf]').onclick = () => { if (root.ArzoqiPdf) root.ArzoqiPdf.arm(); doPrint(jobName); };
+         setTimeout(fit, 30);
+         if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+       }
+@@ -323,7 +327,7 @@
    }
    function doPrint(jobName) {
      const old = document.title;
@@ -194,7 +216,7 @@ Binary files Flooring/icons/icon-maskable-512.png and Trade-Modules/Flooring/ico
      if (root.HFloorApp && typeof root.HFloorApp.print === 'function') { try { root.HFloorApp.print(document.title); } catch (e) { UI.toast('⚠️ تعذرت الطباعة', 'err'); } }
      else { try { window.print(); } catch (e) { UI.toast('⚠️ الطباعة مش متاحة في المتصفح ده', 'err'); } }
      setTimeout(() => { document.title = old; }, 1500);
-@@ -363,6 +365,30 @@
+@@ -363,6 +367,30 @@
          <div class="inv-totals"><table class="p-totals-table">${totals.map(([l, v, c]) => `<tr${c ? ` class="${c}"` : ''}><td ${CE}>${l}</td><td ${CE}>${v} ${esc(UI.curSym())}</td></tr>`).join('')}</table>
          <div class="inv-net"><span ${CE}>${netLabel}</span><strong ${CE}>${money(netVal)}</strong></div></div></div>
        ${footerHTML()}`;
@@ -366,7 +388,7 @@ Binary files Flooring/icons/icon-maskable-512.png and Trade-Modules/Flooring/ico
   * (أو شغّل: node tools/bump-version.js 1.0.1 "ملاحظة")
   */
 -const VERSION = '1.0.0';
-+const VERSION = '1.0.4';
++const VERSION = '1.0.5';
  const PREFIX = 'hflooring-';
  const CACHE = PREFIX + 'app-' + VERSION;
  const SCOPE_PATH = new URL('./', self.location).pathname;
@@ -413,12 +435,12 @@ Binary files Flooring/icons/icon-maskable-512.png and Trade-Modules/Flooring/ico
    event.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))));
 --- Flooring/version.json
 +++ Trade-Modules/Flooring/version.json
-@@ -1,12 +1,12 @@
+@@ -1,12 +1,13 @@
  {
 -  "version": "1.0.0",
 -  "date": "2026-11-17",
-+  "version": "1.0.4",
-+  "date": "2026-11-24",
++  "version": "1.0.5",
++  "date": "2026-11-29",
    "notes": [
 -    "أول إصدار من حساباتي للأرضيات والتشطيبات",
 -    "7 حاسبات: المساحات، البلاط، الباركيه، الإنترلوك، الرخام، السلالم، اللاصق والترويبة",
@@ -426,6 +448,7 @@ Binary files Flooring/icons/icon-maskable-512.png and Trade-Modules/Flooring/ico
 -    "المشروعات والعملاء والخامات والمخزون والعمال والمصروفات والأرباح والنوتة",
 -    "فواتير ومقايسات وعروض أسعار ومستخلصات وإيصالات وكشوف حساب PDF",
 -    "يعمل بدون إنترنت مع نسخ احتياطي واستعادة"
++    "زرار «حفظ PDF» جديد جنب «طباعة» في كل المستندات: بيحفظ نفس المستند PDF على موبايلك (التنزيلات ← Arzoqi) ومنه «مشاركة» تبعته واتساب أو ماسنجر على طول",
 +    "حركة أنعم في «طريقة الاستخدام»: التعتيم والإطار والكارت بيتحركوا بسلاسة من غير تهنيج أو تقطيع",
 +    "«طريقة الاستخدام»: شرح خطوة بخطوة على الشاشة نفسها من أول القسم لحد الفاتورة PDF (بيظهر أول مرة بس، وموجود دايماً في «المزيد») — والمثال مش بيغيّر بياناتك",
 +    "بياناتك في «المزيد» جوه القسم (الاسم والتليفون واللوجو) هي اللي بتظهر في فواتيره، واللي فاضي بيتاخد من «بياناتي» في الصفحة الرئيسية",

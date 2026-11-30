@@ -1,6 +1,6 @@
 --- /dev/null
 +++ Trade-Modules/Gypsum/guide-steps.js
-@@ -0,0 +1,43 @@
+@@ -0,0 +1,44 @@
 +/* أرزقي | Arzoqi — الجبس والجبسون بورد: خطوات «طريقة الاستخدام» (المحرك في Shared-Assets/brand/guide.js) */
 +(function () {
 +  if (!window.ArzoqiGuide) return;
@@ -31,7 +31,8 @@
 +      { t: 'الخصم والمدفوع', d: 'خصم أو إضافات أو مبلغ مدفوع على الفاتورة، وملاحظات.', el: '#sheet [data-k="discount"]' },
 +      { t: 'طلّع الفاتورة PDF', d: 'دوس «معاينة وحفظ».', el: '#sheet button[onclick^="createDoc"]', act: [['click', '#sheet button[onclick^="createDoc"]'], ['wait', 900]] },
 +      { t: 'ده شكل الفاتورة', d: 'بياناتك واللوجو والعميل والبنود والحساب. تقدر تعدّل أي كلمة بالضغط عليها.', el: '#printViewport' },
-+      { t: 'اطبع أو احفظ PDF', d: 'من هنا بتطبع أو بتحفظ PDF، ومن فوق تبعتها واتساب أو تنسخها. كده عرفت تطلّع الفاتورة 🎉', el: '#printPreviewModal .tb-print' },
++      { t: 'طباعة', d: 'الزرار ده بيطبع المستند على الطابعة. ومن فوق تبعتها واتساب أو تنسخها.', el: '#printPreviewModal .tb-print' },
++      { t: 'حفظ PDF', d: 'وده بيحفظ نفس المستند PDF على موبايلك (في التنزيلات ← Arzoqi)، ومنه «مشاركة» تبعته واتساب أو ماسنجر على طول. كده عرفت تطلّع الفاتورة 🎉', el: '#printPreviewModal .tb-pdf' },
 +      { part: 2, t: 'الحسابات والمدفوعات والتكاليف', d: 'جوه المشروع: الحسابات، ودفعات العميل، وتكاليف العمال والمصروفات — وكله في صافي الربح.', el: pg('button[onclick*="\'acc\'"]'), pre: [['back'], wait] },
 +      { part: 2, t: 'فاتورة / مقايسة', d: 'من أي مشروع موجود.', el: '#view-home button[onclick="quickInvoice()"]', pre: home },
 +      { part: 2, t: 'المخزون', d: 'الخامات بأسعار الشراء والبيع، والناقص منها.', el: '#view-home button[onclick="openStockEdit(null)"]' },
@@ -115,7 +116,20 @@ Binary files Gypsum/icons/icon-maskable-512.png and Trade-Modules/Gypsum/icons/i
          © <span id="copyYear">2026</span> <b>أحمد حسن عبدالله</b>. جميع الحقوق محفوظة.<br>
          <a href="./privacy.html" style="color:var(--primary)">سياسة الخصوصية</a>
        </div>
-@@ -198,5 +198,6 @@
+@@ -175,9 +175,10 @@
+       <span class="grow"></span>
+       <button type="button" class="tb-btn" onclick="printCopy()" aria-label="نسخ"><i data-icon="copy"></i></button>
+       <button type="button" class="tb-btn" onclick="printWhatsApp()" aria-label="واتساب"><i data-icon="send"></i></button>
+-      <button type="button" class="tb-print" onclick="doPrint()"><i data-icon="printer"></i> طباعة / PDF</button>
++      <button type="button" class="tb-print" onclick="doPrint()"><i data-icon="printer"></i> طباعة</button>
++      <button type="button" class="tb-print tb-pdf" data-az-pdf=""><svg class="ic az-pdf-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6"/><path d="m9 14 3 3 3-3"/></svg> حفظ PDF</button>
+     </div>
+-    <div class="edit-hint">تقدر تعدّل أي نص على الورقة قبل الطباعة · اختار «حفظ PDF» من نافذة الطباعة عشان تبعته واتساب</div>
++    <div class="edit-hint">تقدر تعدّل أي نص على الورقة قبل الطباعة · «حفظ PDF» بيحفظ الملف على موبايلك وتقدر تبعته واتساب</div>
+   </div>
+   <div class="page-label">ورقة A4</div>
+   <div id="printViewport"><div id="printSheet"></div></div>
+@@ -198,5 +199,6 @@
  <script src="./js/ui/manage.js"></script>
  <script src="./js/ui/docs.js"></script>
  <script src="./js/app.js"></script>
@@ -133,7 +147,7 @@ Binary files Gypsum/icons/icon-maskable-512.png and Trade-Modules/Gypsum/icons/i
  'use strict';
 -const APP_VERSION = '1.0.0';
 -const VIEW_TITLES = { home: 'حساباتي للجبس', projects: 'المشروعات', calc: 'الحاسبات', more: 'المزيد' };
-+const APP_VERSION = '1.0.4';
++const APP_VERSION = '1.0.5';
 +const VIEW_TITLES = { home: 'أرزقي | Arzoqi', projects: 'المشروعات', calc: 'الحاسبات', more: 'المزيد' };
  let currentView = 'home';
  
@@ -398,7 +412,7 @@ Binary files Gypsum/icons/icon-maskable-512.png and Trade-Modules/Gypsum/icons/i
   * عند إصدار تحديث: غيّر SW_VERSION هنا + APP_VERSION في js/app.js + version.json
   */
 -const SW_VERSION = "1.0.0";
-+const SW_VERSION = "1.0.4";
++const SW_VERSION = "1.0.5";
  const APP_CACHE = "hgyp-app-" + SW_VERSION;
  const RUNTIME_CACHE = "hgyp-runtime";
  const APP_FILES = [
@@ -460,18 +474,19 @@ Binary files Gypsum/icons/icon-maskable-512.png and Trade-Modules/Gypsum/icons/i
      event.respondWith(fetch(req).catch(() => caches.match(req)));
 --- Gypsum/version.json
 +++ Trade-Modules/Gypsum/version.json
-@@ -1,11 +1,12 @@
+@@ -1,11 +1,13 @@
  {
 -  "version": "1.0.0",
 -  "date": "2026-11-17",
-+  "version": "1.0.4",
-+  "date": "2026-11-24",
++  "version": "1.0.5",
++  "date": "2026-11-29",
    "notes": [
 -    "الإصدار الأول من حساباتي للجبس والديكورات",
 -    "حاسبات الجبسون بورد: أسقف، قواطيع، بيت نور، تكسية حوائط وأعمدة",
 -    "حاسبات الجبس البلدي والكرانيش والبانوهات والروزتات",
 -    "مشروعات وعملاء ومخزون وعمال ومصروفات ونوتة",
 -    "فواتير ومقايسات وعروض أسعار ومستخلصات وتقارير أرباح PDF"
++    "زرار «حفظ PDF» جديد جنب «طباعة» في كل المستندات: بيحفظ نفس المستند PDF على موبايلك (التنزيلات ← Arzoqi) ومنه «مشاركة» تبعته واتساب أو ماسنجر على طول",
 +    "حركة أنعم في «طريقة الاستخدام»: التعتيم والإطار والكارت بيتحركوا بسلاسة من غير تهنيج أو تقطيع",
 +    "«طريقة الاستخدام»: شرح خطوة بخطوة على الشاشة نفسها من أول القسم لحد الفاتورة PDF (بيظهر أول مرة بس، وموجود دايماً في «المزيد») — والمثال مش بيغيّر بياناتك",
 +    "بياناتك في «المزيد» جوه القسم (الاسم والتليفون واللوجو) هي اللي بتظهر في فواتيره، واللي فاضي بيتاخد من «بياناتي» في الصفحة الرئيسية",

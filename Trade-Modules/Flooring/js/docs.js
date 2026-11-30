@@ -297,16 +297,18 @@
       actions: [
         { icon: 'minus', label: 'تصغير الخط', onClick: () => { printFont = Math.max(9, printFont - 0.6); printPad = Math.max(1.5, printPad - 0.5); applyPrintVars(); fit(); } },
         { icon: 'plus', label: 'تكبير الخط', onClick: () => { printFont = Math.min(16, printFont + 0.6); printPad = Math.min(10, printPad + 0.5); applyPrintVars(); fit(); } },
-        { icon: 'printer', label: 'طباعة / حفظ PDF', accent: true, onClick: () => doPrint(jobName) }
+        { icon: 'printer', label: 'طباعة', accent: true, onClick: () => doPrint(jobName) },
+        { icon: 'file', label: 'حفظ PDF', accent: true, onClick: () => { if (root.ArzoqiPdf) root.ArzoqiPdf.arm(); doPrint(jobName); } }
       ],
       onClose: () => window.removeEventListener('resize', fit),
       render(body, page) {
         pageRef = page;
         page.el.classList.add('print-page');
-        body.innerHTML = `<button type="button" class="btn btn-accent" style="margin-bottom:10px" data-print>${icon('printer')} طباعة / حفظ PDF</button>
-          <div class="page-label">في نافذة الطباعة اختار «حفظ كـ PDF» علشان تحفظ الملف أو تبعته واتساب</div>
+        body.innerHTML = `<div class="btn-row" style="margin-bottom:10px"><button type="button" class="btn btn-accent" data-print>${icon('printer')} طباعة</button><button type="button" class="btn btn-accent tb-pdf" data-pdf>${root.ArzoqiPdf ? root.ArzoqiPdf.icon : ''} حفظ PDF</button></div>
+          <div class="page-label">«حفظ PDF» بيحفظ الملف على موبايلك وتقدر تبعته واتساب</div>
           <div id="printViewport"><div id="printSheet" class="show-edit-borders">${html}</div></div>`;
         body.querySelector('[data-print]').onclick = () => doPrint(jobName);
+        body.querySelector('[data-pdf]').onclick = () => { if (root.ArzoqiPdf) root.ArzoqiPdf.arm(); doPrint(jobName); };
         setTimeout(fit, 30);
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
       }

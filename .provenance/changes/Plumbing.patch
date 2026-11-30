@@ -1,6 +1,6 @@
 --- /dev/null
 +++ Trade-Modules/Plumbing/guide-steps.js
-@@ -0,0 +1,39 @@
+@@ -0,0 +1,40 @@
 +/* أرزقي | Arzoqi — السباكة: خطوات «طريقة الاستخدام» (المحرك في Shared-Assets/brand/guide.js) */
 +(function () {
 +  if (!window.ArzoqiGuide) return;
@@ -24,7 +24,8 @@
 +      { t: 'إضافات وخصم', d: 'أعمال إضافية أو خصم، وتسجيل عربون أو سداد المتبقي من هنا.', el: '#docDisc' },
 +      { t: 'طلّع الفاتورة PDF', d: 'من الزرار ده بتفتح الفاتورة.', el: '#view-summary button[onclick="openDocPreview(false)"]', act: [['click', '#view-summary button[onclick="openDocPreview(false)"]'], ['wait', 800]] },
 +      { t: 'ده شكل الفاتورة', d: 'بياناتك واللوجو والعميل والبنود والحساب. تقدر تعدّل أي كلمة بالضغط عليها، وتكبّر أو تصغّر الخط.', el: '#printViewport' },
-+      { t: 'اطبع أو احفظ PDF', d: 'من هنا بتطبع أو بتحفظ PDF وتبعته للعميل. كده عرفت تطلّع الفاتورة 🎉', el: '#printPreviewModal .tb-print' },
++      { t: 'طباعة', d: 'الزرار ده بيطبع المستند على الطابعة.', el: '#printPreviewModal .tb-print' },
++      { t: 'حفظ PDF', d: 'وده بيحفظ نفس المستند PDF على موبايلك (في التنزيلات ← Arzoqi)، ومنه «مشاركة» تبعته واتساب أو ماسنجر على طول. كده عرفت تطلّع الفاتورة 🎉', el: '#printPreviewModal .tb-pdf' },
 +      { part: 2, t: 'العربون والدفعات', d: 'سجّل عربون أو سداد على الفاتورة دي.', el: '#view-summary .btn-accent[onclick^="openPaymentForm"]', pre: [['back'], wait] },
 +      { part: 2, t: 'مصروف على الشغلانة', d: 'أي مصروف بيتخصم من ربح الفاتورة.', el: '#view-summary [onclick^="openExpenseForm"]' },
 +      { part: 2, t: 'واتساب', d: 'ابعت الفاتورة كرسالة أو انسخ نصها.', el: '#view-summary .btn-wa' },
@@ -146,7 +147,25 @@ Binary files Plumbing/icons/icon-maskable-512.png and Trade-Modules/Plumbing/ico
          PLUMBING &amp; SANITARY WORK ACCOUNTING<br>
          © <span id="copyYear">2026</span> <b>أحمد حسن عبدالله</b>. جميع الحقوق محفوظة.<br>
          التصميم والفكرة والكود البرمجي ملكية فكرية خاصة بالمطور، ويُمنع نسخها أو تعديلها أو إعادة نشرها دون إذن كتابي.<br>
-@@ -1138,5 +1138,6 @@
+@@ -1070,14 +1070,15 @@
+   <div class="preview-toolbar">
+     <div class="toolbar-row">
+       <button type="button" class="tb-btn close" onclick="closeOverlay()" aria-label="إغلاق"><i data-icon="x"></i></button>
+-      <button type="button" class="tb-print" onclick="triggerSystemPrint()"><i data-icon="printer"></i> طباعة / PDF</button>
++      <button type="button" class="tb-print" onclick="triggerSystemPrint()"><i data-icon="printer"></i> طباعة</button>
++      <button type="button" class="tb-print tb-pdf" data-az-pdf=""><svg class="ic az-pdf-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6"/><path d="m9 14 3 3 3-3"/></svg> حفظ PDF</button>
+       <span class="grow"></span>
+       <button type="button" class="tb-btn" onclick="adjustPrintSize(1)" aria-label="تكبير الخط">A+</button>
+       <button type="button" class="tb-btn" onclick="adjustPrintSize(-1)" aria-label="تصغير الخط">A−</button>
+       <button type="button" class="tb-btn" onclick="toggleLogoFromPreview()" aria-label="إظهار/إخفاء اللوجو"><i data-icon="image"></i></button>
+       <button type="button" class="tb-btn on" id="editHlBtn" onclick="toggleEditHighlights()" aria-label="إظهار أماكن التعديل"><i data-icon="edit"></i></button>
+     </div>
+-    <div class="edit-hint">ورقة A4 بنفس مقاس الطباعة · اضغط على أي نص لتعديله · «طباعة / PDF» ثم «حفظ كـ PDF» وشاركه على واتساب</div>
++    <div class="edit-hint">ورقة A4 بنفس مقاس الطباعة · اضغط على أي نص لتعديله · «حفظ PDF» ← مشاركة ← واتساب</div>
+   </div>
+   <div class="page-label">صفحة A4 · 210 × 297 مم</div>
+   <div id="printViewport"><div id="printSheet" class="show-edit-borders"></div></div>
+@@ -1138,5 +1139,6 @@
  <script src="./js/calc.js"></script>
  <script src="./js/print.js"></script>
  <script src="./js/app.js"></script>
@@ -241,7 +260,7 @@ Binary files Plumbing/icons/icon-maskable-512.png and Trade-Modules/Plumbing/ico
     ========================================================= */
 -const APP_VERSION = '1.0.0';
 -const APP_NAME = 'حساباتي السباكة';
-+const APP_VERSION = '1.0.3';
++const APP_VERSION = '1.0.4';
 +const APP_NAME = 'أرزقي السباكة';
  const IS_BETA = /\/beta\//.test(location.pathname);
 -// كل مفاتيح التخزين تبدأ بهذا البادئ: لا تختلط أبداً ببيانات حساباتي الكهرباء أو النقاشة أو التكييف
@@ -302,6 +321,25 @@ Binary files Plumbing/icons/icon-maskable-512.png and Trade-Modules/Plumbing/ico
     محرك المحاسبة: المقايسات والفواتير وعروض الأسعار، البنود بطرق
     الحساب المختلفة (نقطة، حمام، مطبخ، متر، قطعة، يومية، مقاولة، زيارة،
     متر مكعب، مراحل، توريد وتركيب)، منع تكرار البنود، المدفوعات، والمخزون.
+@@ -1028,7 +1028,7 @@
+   const t = computeDoc(d);
+   const item = (ic, cls, title, sub, fn) => `<button type="button" class="action-item" data-fn="${fn}"><span class="a-ic ${cls}">${icon(ic)}</span><span>${title}${sub ? `<small>${sub}</small>` : ''}</span></button>`;
+   const acts = {
+-    prev: () => openDocPreview(false), print: () => openDocPreview(true), wa: sendDocWhatsApp, copy: copyDocText,
++    prev: () => openDocPreview(false), print: () => openDocPreview(true), pdf: () => { if (window.ArzoqiPdf) ArzoqiPdf.arm(); openDocPreview(true); }, wa: sendDocWhatsApp, copy: copyDocText,
+     pay: () => openPaymentForm(null, { docId: d.id, kind: t.payments.length ? 'payment' : 'deposit' }),
+     rcpt: () => t.payments.length && openReceiptPreview(t.payments[t.payments.length - 1].id),
+     conv: () => convertCurrentDoc('invoice'), fin: () => convertCurrentDoc('final'), dup: duplicateCurrentDoc,
+@@ -1038,7 +1038,8 @@
+   const box = document.getElementById('actionsList');
+   box.innerHTML = [
+     item('eye', 'orange', `معاينة ${esc(info.label)}`, 'عدّل أي كلمة أو رقم قبل الطباعة', 'prev'),
+-    item('printer', '', 'طباعة / حفظ PDF فوري', '', 'print'),
++    item('printer', '', 'طباعة فورية', '', 'print'),
++    item('file', '', 'حفظ PDF فوري', 'على موبايلك وتقدر تبعته واتساب', 'pdf'),
+     item('send', 'green', 'إرسال عبر واتساب', '', 'wa'),
+     item('copy', '', 'نسخ كنص', '', 'copy'),
+     info.billable ? item('cash', 'green', t.payments.length ? 'تسجيل دفعة' : 'تسجيل عربون', `المتبقي ${money(t.remaining)}`, 'pay') : item('swap', 'orange', 'تحويل لفاتورة أعمال', 'بنفس البنود', 'conv'),
 --- Plumbing/js/modules.js
 +++ Trade-Modules/Plumbing/js/modules.js
 @@ -1,5 +1,5 @@
@@ -460,7 +498,7 @@ Binary files Plumbing/icons/icon-maskable-512.png and Trade-Modules/Plumbing/ico
   * (أو شغّل: node tools/bump-version.js 2.1.0 "ملاحظة 1" "ملاحظة 2").
   */
 -const SW_VERSION = "1.0.0";
-+const SW_VERSION = "1.0.3";
++const SW_VERSION = "1.0.4";
  
  const APP_PREFIX = "hesabati-plumbing-app-";
  const META_CACHE = "hesabati-plumbing-meta";
@@ -557,17 +595,18 @@ Binary files Plumbing/icons/icon-maskable-512.png and Trade-Modules/Plumbing/ico
    /* ---------- العملاء والمشروعات ---------- */
 --- Plumbing/version.json
 +++ Trade-Modules/Plumbing/version.json
-@@ -1,10 +1,12 @@
+@@ -1,10 +1,13 @@
  {
 -  "version": "1.0.0",
 -  "date": "2026-11-15",
-+  "version": "1.0.3",
-+  "date": "2026-11-24",
++  "version": "1.0.4",
++  "date": "2026-11-29",
    "notes": [
 -    "الإصدار الأول من حساباتي السباكة: مقايسات وفواتير السباكة والصحي",
 -    "الحساب بالنقطة والحمام والمطبخ والمتر والقطعة واليومية والمقاولة والزيارة والمتر المكعب والمراحل",
 -    "حاسبات النقاط والحمامات والمطابخ والمواسير والوصلات والخزانات والحفر",
 -    "العملاء والمشروعات وسجل الصيانة والخامات والعمال والمصروفات والأرباح"
++    "زرار «حفظ PDF» جديد جنب «طباعة» في كل المستندات: بيحفظ نفس المستند PDF على موبايلك (التنزيلات ← Arzoqi) ومنه «مشاركة» تبعته واتساب أو ماسنجر على طول",
 +    "حركة أنعم في «طريقة الاستخدام»: التعتيم والإطار والكارت بيتحركوا بسلاسة من غير تهنيج أو تقطيع",
 +    "«طريقة الاستخدام»: شرح خطوة بخطوة على الشاشة نفسها من أول القسم لحد الفاتورة PDF (بيظهر أول مرة بس، وموجود دايماً في «المزيد») — والمثال مش بيغيّر بياناتك",
 +    "بياناتك في «المزيد» جوه القسم (الاسم والتليفون واللوجو) هي اللي بتظهر في فواتيره، واللي فاضي بيتاخد من «بياناتي» في الصفحة الرئيسية",

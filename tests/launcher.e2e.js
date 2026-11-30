@@ -245,14 +245,14 @@ const openPlus = async f => {
       const log = [];
       window.addEventListener('beforeprint', () => log.push('frame'), { once: true });
       window.parent.addEventListener('beforeprint', () => log.push('launcher'), { once: true });
-      const b = [...document.querySelectorAll('button')].find(x => /طباعة \/ PDF/.test(x.textContent) && x.offsetParent !== null);
+      const b = [...document.querySelectorAll('button')].find(x => x.textContent.trim() === 'طباعة' && x.offsetParent !== null);
       if (!b) return res(['no-button']);
       b.click();
       setTimeout(() => res(log), 900);
     }));
     await shot(L.page, '20-electrical-preview');
     check('معاينة الفاتورة اتعرضت جوه اللانشر', printable.length > 50, printable.length);
-    check('زرار "طباعة / PDF" بيطبع مستند التطبيق بس (مش اللانشر)', JSON.stringify(tPrint) === '["frame"]', tPrint);
+    check('زرار "طباعة" بيطبع مستند التطبيق بس (مش اللانشر)', JSON.stringify(tPrint) === '["frame"]', tPrint);
 
     // لوحده
     const S = await newCtx(browser);

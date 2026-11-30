@@ -1246,7 +1246,8 @@
   <div class="sheet-head"><h3>الفاتورة والمشاركة</h3><button type="button" class="close-x" onclick="closeOverlay()" aria-label="إغلاق"><i data-icon="x"></i></button></div>
   <div class="menu-list">
     <button type="button" class="action-item" onclick="runAction(() => openSinglePagePreview(false))"><span class="a-ic orange"><i data-icon="eye"></i></span><span>معاينة وتعديل الفاتورة<small>عدّل أي كلمة أو رقم قبل الطباعة</small></span></button>
-    <button type="button" class="action-item" onclick="runAction(() => openSinglePagePreview(true))"><span class="a-ic"><i data-icon="printer"></i></span><span>طباعة / حفظ PDF فوري</span></button>
+    <button type="button" class="action-item" onclick="runAction(() => openSinglePagePreview(true))"><span class="a-ic"><i data-icon="printer"></i></span><span>طباعة فورية</span></button>
+    <button type="button" class="action-item" onclick="runAction(() => { if (window.ArzoqiPdf) ArzoqiPdf.arm(); openSinglePagePreview(true); })"><span class="a-ic"><i data-icon="file"></i></span><span>حفظ PDF فوري<small>على موبايلك وتقدر تبعته واتساب</small></span></button>
     <button type="button" class="action-item" onclick="runAction(sendInvoiceWhatsApp)"><span class="a-ic green"><i data-icon="send"></i></span><span>إرسال الفاتورة عبر واتساب</span></button>
     <button type="button" class="action-item" onclick="runAction(copyInvoiceForWhatsApp)"><span class="a-ic"><i data-icon="copy"></i></span><span>نسخ الفاتورة كنص</span></button>
     <button type="button" class="action-item" onclick="runAction(manualSaveToast)"><span class="a-ic green"><i data-icon="check"></i></span><span>حفظ الفاتورة الحالية</span></button>
@@ -1260,7 +1261,8 @@
   <div class="preview-toolbar">
     <div class="toolbar-row">
       <button type="button" class="tb-btn close" onclick="closeOverlay()" aria-label="إغلاق"><i data-icon="x"></i></button>
-      <button type="button" class="tb-print" onclick="triggerSystemPrint()"><i data-icon="printer"></i> طباعة / PDF</button>
+      <button type="button" class="tb-print" onclick="triggerSystemPrint()"><i data-icon="printer"></i> طباعة</button>
+      <button type="button" class="tb-print tb-pdf" data-az-pdf=""><svg class="ic az-pdf-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6"/><path d="m9 14 3 3 3-3"/></svg> حفظ PDF</button>
       <span class="grow"></span>
       <button type="button" class="tb-btn" onclick="adjustPrintSize(1)" aria-label="تكبير الخط">A+</button>
       <button type="button" class="tb-btn" onclick="adjustPrintSize(-1)" aria-label="تصغير الخط">A−</button>
@@ -1335,7 +1337,7 @@
      تصميم وتطوير: أحمد حسن عبدالله  |  واتساب: +201015421255
      © 2026 أحمد حسن عبدالله - جميع الحقوق محفوظة.
      ========================================================= */
-  const APP_VERSION = '2.4.5';
+  const APP_VERSION = '2.4.6';
   // النسخة التجريبية (/beta/) تعمل على نسخة مستقلة من البيانات ولا تلمس بيانات التطبيق الأصلي
   const IS_BETA = /\/beta\//.test(location.pathname);
   const KEY_PREFIX = IS_BETA ? 'beta_' : '';

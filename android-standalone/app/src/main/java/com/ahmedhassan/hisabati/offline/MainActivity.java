@@ -17,6 +17,7 @@ package com.ahmedhassan.hisabati.offline;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.ContentResolver;
 import android.content.ContentValues;
@@ -38,6 +39,8 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
+import android.print.ArzoqiPdfWriter;
 import android.print.PrintAttributes;
 import android.print.PrintDocumentAdapter;
 import android.print.PrintManager;
@@ -100,6 +103,7 @@ public class MainActivity extends Activity {
     private static final int REQ_FILE_CHOOSER = 1001;
     private static final int REQ_STORAGE = 1002;
     private static final int REQ_AUTH = 1003;
+    private static final int REQ_PDF_STORAGE = 1004;
 
     /** فولدرات الأقسام وأسماؤها (لشريط "كل المهن") */
     private static final String[][] SECTIONS = {
@@ -128,6 +132,9 @@ public class MainActivity extends Activity {
     private boolean clearHistoryOnLoad;
     private String pendingAuthId;
     private String[] pendingSave; // {name, mime, text}
+    /** زرار «حفظ PDF»: الصفحة بتطلبه قبل ما تنده نفس دالة الطباعة بتاعة القسم بالظبط */
+    private volatile long pdfArmedAt;
+    private File pendingPdf; // مستني صلاحية التخزين (أندرويد 9 وأقدم)
 
     /* ================================================================
        الواجهة
@@ -634,7 +641,19 @@ public class MainActivity extends Activity {
     }
 
     /* ---------- الطباعة / حفظ PDF ---------- */
+    private static final PrintAttributes PAGE = new PrintAttributes.Builder()
+            .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+            .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
+            .build();
+
     private void doPrint(String title) {
+        long armed = pdfArmedAt;
+        pdfArmedAt = 0;
+        if (armed > 0 && SystemClock.uptimeMillis() - armed < 8000) { doSavePdf(title); return; }
+        showPrintDialog(title);
+    }
+
+    private void showPrintDialog(String title) {
         try {
             PrintManager pm = (PrintManager) getSystemService(Context.PRINT_SERVICE);
             String job = (title == null || title.trim().isEmpty()) ? "أرزقي" : title.trim();
@@ -654,14 +673,153 @@ public class MainActivity extends Activity {
                     handler.post(() -> webView.setBackgroundColor(NAVY));
                 }
             };
-            PrintAttributes attrs = new PrintAttributes.Builder()
-                    .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
-                    .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
-                    .build();
-            pm.print(job, adapter, attrs);
+            pm.print(job, adapter, PAGE);
         } catch (Exception e) {
             webView.setBackgroundColor(NAVY);
             toast("تعذر فتح الطباعة على هذا الجهاز");
+        }
+    }
+
+    /* ---------- «حفظ PDF»: نفس مستند الطباعة بالظبط، بيتحفظ في التنزيلات ويتشارك ---------- */
+    private static String pdfName(String title) {
+        String t = title == null ? "" : title.replaceAll("[\\\\/:*?\"<>|\\r\\n\\t]+", " ").replaceAll("\\s+", " ").trim();
+        if (t.isEmpty()) t = "أرزقي";
+        if (t.length() > 80) t = t.substring(0, 80).trim();
+        String stamp = new java.text.SimpleDateFormat("yyyy-MM-dd HH.mm", java.util.Locale.US).format(new java.util.Date());
+        return t + " " + stamp + ".pdf";
+    }
+
+    private void doSavePdf(String title) {
+        final String job = (title == null || title.trim().isEmpty()) ? "أرزقي" : title.trim();
+        final File dir = PdfShareProvider.dir(this);
+        // ملفات المشاركة القديمة (أكتر من يوم) ملهاش لازمة
+        File[] old = dir.listFiles();
+        if (old != null) for (File f : old) if (System.currentTimeMillis() - f.lastModified() > 86400000L) f.delete();
+        final File out = new File(dir, pdfName(job));
+        try {
+            webView.setBackgroundColor(Color.WHITE); // زي الطباعة بالظبط: الهوامش بيضا
+            PrintDocumentAdapter adapter = webView.createPrintDocumentAdapter(job);
+            PrintAttributes attrs = new PrintAttributes.Builder()
+                    .setMediaSize(PAGE.getMediaSize())
+                    .setMinMargins(PAGE.getMinMargins())
+                    .setResolution(new PrintAttributes.Resolution("arzoqi", "PDF", 300, 300))
+                    .setColorMode(PrintAttributes.COLOR_MODE_COLOR)
+                    .build();
+            ArzoqiPdfWriter.write(adapter, attrs, out, new ArzoqiPdfWriter.Done() {
+                @Override public void onDone(File file, int pages) {
+                    handler.post(() -> {
+                        webView.setBackgroundColor(NAVY);
+                        Log.i(TAG, "HISABATI_PDF ok pages=" + pdfPages(file, pages) + " bytes=" + file.length() + " name=" + file.getName());
+                        publishPdf(file);
+                    });
+                }
+                @Override public void onFail(String why) {
+                    handler.post(() -> pdfFallback(job, why));
+                }
+            });
+        } catch (Throwable e) {
+            pdfFallback(job, String.valueOf(e));
+        }
+    }
+
+    /** عدد صفحات الملف اللي اتكتب فعلاً (للسجل والاختبار) */
+    private static int pdfPages(File f, int reported) {
+        try (android.os.ParcelFileDescriptor pfd = android.os.ParcelFileDescriptor.open(f, android.os.ParcelFileDescriptor.MODE_READ_ONLY);
+             android.graphics.pdf.PdfRenderer r = new android.graphics.pdf.PdfRenderer(pfd)) {
+            return r.getPageCount();
+        } catch (Throwable e) {
+            return reported;
+        }
+    }
+
+    /** لو الجهاز ما سمحش بالحفظ المباشر: نافذة الطباعة العادية وفيها «حفظ كـ PDF» */
+    private void pdfFallback(String job, String why) {
+        Log.w(TAG, "HISABATI_PDF fallback " + why);
+        webView.setBackgroundColor(NAVY);
+        toast("اختار «حفظ كـ PDF» من نافذة الطباعة");
+        showPrintDialog(job);
+    }
+
+    /** بيحط نسخة في التنزيلات ← Arzoqi، وبعدها بيعرض «مشاركة» و«فتح» */
+    private void publishPdf(File file) {
+        String where = null;
+        try {
+            if (Build.VERSION.SDK_INT >= 29) {
+                ContentResolver cr = getContentResolver();
+                ContentValues v = new ContentValues();
+                v.put(MediaStore.MediaColumns.DISPLAY_NAME, file.getName());
+                v.put(MediaStore.MediaColumns.MIME_TYPE, "application/pdf");
+                v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Arzoqi");
+                v.put(MediaStore.MediaColumns.IS_PENDING, 1);
+                Uri uri = cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                if (uri == null) throw new IOException("insert failed");
+                try (OutputStream o = cr.openOutputStream(uri); InputStream in = new java.io.FileInputStream(file)) {
+                    if (o == null) throw new IOException("stream failed");
+                    copy(in, o);
+                }
+                v.clear();
+                v.put(MediaStore.MediaColumns.IS_PENDING, 0);
+                cr.update(uri, v, null, null);
+                where = "التنزيلات ← Arzoqi";
+            } else if (checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED) {
+                File d = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Arzoqi");
+                if (!d.exists() && !d.mkdirs()) throw new IOException("mkdir failed");
+                try (InputStream in = new java.io.FileInputStream(file); OutputStream o = new FileOutputStream(new File(d, file.getName()))) { copy(in, o); }
+                where = "التنزيلات ← Arzoqi";
+            } else {
+                pendingPdf = file;
+                requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, REQ_PDF_STORAGE);
+                return;
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "HISABATI_PDF save " + e);
+        }
+        Log.i(TAG, "HISABATI_PDF saved=" + (where != null));
+        showPdfDone(file, where);
+    }
+
+    private static void copy(InputStream in, OutputStream o) throws IOException {
+        byte[] buf = new byte[16384];
+        int n;
+        while ((n = in.read(buf)) > 0) o.write(buf, 0, n);
+    }
+
+    private void showPdfDone(final File file, String where) {
+        if (isFinishing()) return;
+        String msg = (where != null ? "اتحفظ في: " + where : "الملف جاهز للمشاركة") + "\n\n" + file.getName();
+        new AlertDialog.Builder(this)
+                .setTitle(where != null ? "✔ اتحفظ ملف PDF" : "ملف PDF جاهز")
+                .setMessage(msg)
+                .setPositiveButton("مشاركة", (d, w) -> sharePdf(file))
+                .setNeutralButton("فتح", (d, w) -> openPdf(file))
+                .setNegativeButton("تمام", null)
+                .show();
+    }
+
+    private void sharePdf(File file) {
+        try {
+            Uri uri = PdfShareProvider.uriFor(file);
+            Intent send = new Intent(Intent.ACTION_SEND);
+            send.setType("application/pdf");
+            send.putExtra(Intent.EXTRA_STREAM, uri);
+            send.setClipData(android.content.ClipData.newRawUri(file.getName(), uri));
+            send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            Intent chooser = Intent.createChooser(send, "ابعت الـ PDF عن طريق");
+            chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(chooser);
+        } catch (Exception e) {
+            toast("⚠ تعذرت المشاركة");
+        }
+    }
+
+    private void openPdf(File file) {
+        try {
+            Intent view = new Intent(Intent.ACTION_VIEW);
+            view.setDataAndType(PdfShareProvider.uriFor(file), "application/pdf");
+            view.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(view);
+        } catch (ActivityNotFoundException e) {
+            toast("مفيش تطبيق لفتح ملفات PDF — تقدر تبعته بـ «مشاركة»");
         }
     }
 
@@ -707,6 +865,13 @@ public class MainActivity extends Activity {
 
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        if (requestCode == REQ_PDF_STORAGE && pendingPdf != null) {
+            File f = pendingPdf;
+            pendingPdf = null;
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) publishPdf(f);
+            else showPdfDone(f, null);
+            return;
+        }
         if (requestCode == REQ_STORAGE && pendingSave != null) {
             String[] p = pendingSave;
             pendingSave = null;
@@ -724,6 +889,13 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String appVersion() { return MainActivity.this.appVersion(); }
+
+        /** زرار «حفظ PDF»: الطباعة الجاية (خلال ثواني) تتحفظ PDF مباشرة بدل نافذة الطباعة */
+        @JavascriptInterface
+        public void armPdf() { pdfArmedAt = SystemClock.uptimeMillis(); }
+
+        @JavascriptInterface
+        public boolean canSavePdf() { return true; }
 
         /** بيرجّع التوكن للصفحة عن طريق window.__hisabatiAuthResult(id, token, scopes, error) */
         @JavascriptInterface

@@ -302,3 +302,68 @@
 
   window.ArzaqiInvoice = { bizInfo: bizInfo, skinHTML: skinHTML, render: render, profile: profile, esc: esc, kindLines: kindLines, harvest: harvest, wrapSheet: wrapSheet, fieldsFromHTML: fieldsFromHTML, skin: skin };
 })();
+
+/* ======================================================================
+   أرزقي | Arzoqi — زرار «حفظ PDF» جنب زرار «طباعة» في كل المستندات.
+   الزرار بينده نفس دالة الطباعة بتاعة القسم بالظبط (فالمستند هو هو)، بس قبلها بيقول لتطبيق أندرويد
+   إن الطباعة دي تتحفظ PDF مباشرة في الموبايل (التنزيلات ← Arzoqi) مع «مشاركة» لواتساب وماسنجر وغيرهم.
+   في المتصفح: بتفتح نافذة الطباعة واختار منها «حفظ كـ PDF».
+   ====================================================================== */
+(function () {
+  if (window.ArzoqiPdf) return;
+  var ICON = '<svg class="ic az-pdf-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    + '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6"/><path d="m9 14 3 3 3-3"/></svg>';
+
+  function native() {
+    var n = window.HisabatiNative;
+    return n && typeof n.armPdf === 'function' ? n : null;
+  }
+  /** الطباعة الجاية تتحفظ PDF (جوه التطبيق). بيرجّع false في المتصفح. */
+  function arm() {
+    var n = native();
+    if (n) { try { n.armPdf(); return true; } catch (e) {} }
+    hint('اختار «حفظ كـ PDF» من نافذة الطباعة');
+    return false;
+  }
+  function hint(msg) {
+    var t = document.getElementById('azPdfHint');
+    if (!t) { t = document.createElement('div'); t.id = 'azPdfHint'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+    t.textContent = msg; t.classList.add('on');
+    clearTimeout(hint._t); hint._t = setTimeout(function () { t.classList.remove('on'); }, 3200);
+  }
+  /** «حفظ PDF» = نفس زرار الطباعة اللي جنبه بالظبط */
+  function save(printBtn) {
+    if (!printBtn) return;
+    arm();
+    printBtn.click();
+  }
+  function button(cls, extra) {
+    return '<button type="button" class="' + (cls || 'tb-print') + ' tb-pdf" data-az-pdf' + (extra || '') + '>' + ICON + ' حفظ PDF</button>';
+  }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-az-pdf]') : null;
+    if (!b || b.hasAttribute('data-az-pdf-own')) return;
+    e.preventDefault(); e.stopPropagation();
+    var sel = b.getAttribute('data-az-pdf');
+    var p = sel ? document.querySelector(sel) : null;
+    if (!p && b.parentNode) p = b.parentNode.querySelector('.tb-print:not([data-az-pdf])');
+    save(p);
+  }, true);
+
+  if (!document.getElementById('azPdfStyle')) {
+    var st = document.createElement('style'); st.id = 'azPdfStyle';
+    st.textContent = '.tb-print.tb-pdf,.btn.tb-pdf{background:linear-gradient(135deg,#14b8a6,#0f766e)!important;color:#fff!important}'
+      + '.tb-pdf .az-pdf-ic{width:18px;height:18px;flex-shrink:0}'
+      + '#azPdfHint{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);z-index:2147483000;'
+      + 'background:#0f2b29;color:#fff;font:700 14px/1.5 Cairo,system-ui,sans-serif;padding:10px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);'
+      + 'opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100vw - 32px);text-align:center}'
+      + '#azPdfHint.on{opacity:1;transform:translate(-50%,0)}'
+      // الشاشات الضيقة: «طباعة» و«حفظ PDF» يفضلوا في أول سطر، وباقي أدوات المعاينة تنزل سطر تاني بدل ما تخرج برّه الشاشة
+      + '@media (max-width:560px){.preview-toolbar .toolbar-row{flex-wrap:wrap;row-gap:6px}.preview-toolbar .toolbar-row .pv-docs{order:9;flex:1 1 100%;min-width:0}.preview-toolbar .toolbar-row>.tb-btn:not(.close){order:10}}'
+      + '@media print{.tb-pdf,#azPdfHint{display:none!important}}';
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  window.ArzoqiPdf = { arm: arm, save: save, button: button, icon: ICON, inApp: function () { return !!native(); } };
+})();

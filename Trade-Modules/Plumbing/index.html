@@ -1070,14 +1070,15 @@
   <div class="preview-toolbar">
     <div class="toolbar-row">
       <button type="button" class="tb-btn close" onclick="closeOverlay()" aria-label="إغلاق"><i data-icon="x"></i></button>
-      <button type="button" class="tb-print" onclick="triggerSystemPrint()"><i data-icon="printer"></i> طباعة / PDF</button>
+      <button type="button" class="tb-print" onclick="triggerSystemPrint()"><i data-icon="printer"></i> طباعة</button>
+      <button type="button" class="tb-print tb-pdf" data-az-pdf=""><svg class="ic az-pdf-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6"/><path d="m9 14 3 3 3-3"/></svg> حفظ PDF</button>
       <span class="grow"></span>
       <button type="button" class="tb-btn" onclick="adjustPrintSize(1)" aria-label="تكبير الخط">A+</button>
       <button type="button" class="tb-btn" onclick="adjustPrintSize(-1)" aria-label="تصغير الخط">A−</button>
       <button type="button" class="tb-btn" onclick="toggleLogoFromPreview()" aria-label="إظهار/إخفاء اللوجو"><i data-icon="image"></i></button>
       <button type="button" class="tb-btn on" id="editHlBtn" onclick="toggleEditHighlights()" aria-label="إظهار أماكن التعديل"><i data-icon="edit"></i></button>
     </div>
-    <div class="edit-hint">ورقة A4 بنفس مقاس الطباعة · اضغط على أي نص لتعديله · «طباعة / PDF» ثم «حفظ كـ PDF» وشاركه على واتساب</div>
+    <div class="edit-hint">ورقة A4 بنفس مقاس الطباعة · اضغط على أي نص لتعديله · «حفظ PDF» ← مشاركة ← واتساب</div>
   </div>
   <div class="page-label">صفحة A4 · 210 × 297 مم</div>
   <div id="printViewport"><div id="printSheet" class="show-edit-borders"></div></div>

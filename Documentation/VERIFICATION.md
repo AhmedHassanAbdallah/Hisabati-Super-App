@@ -444,3 +444,23 @@ Requested fixes; app behaviour unchanged (backup/Drive/allowBackup/export, packa
   Section web code is unchanged.
 * Emulator check added to CI: on the Electrical page a GitHub fetch must return `tag=0 assets=0` (`HISABATI_GH` log line).
 * Privacy policy text for publishing outside GitHub (Google Sites): `Documentation/play-store/privacy-policy.txt`.
+
+## 27. 2.9.5 — «حفظ PDF» next to «طباعة» on every printable document
+
+* **What the user sees:** in the preview of every printable document in the 14 sections (invoices, quotes, estimates, statements,
+  receipts, reports, contracts, material lists…) the print button is now labelled «طباعة» only, and a new «حفظ PDF» button sits right
+  next to it. Same in the workers' log (نوتة العمال) header, the Flooring preview page, and the «فوري» menus (Electrical, Painting,
+  HVAC, Plumbing: «طباعة فورية» + «حفظ PDF فوري»). On narrow phones the preview toolbar wraps so both buttons stay on the first row.
+* **Documents are untouched:** «حفظ PDF» calls `HisabatiNative.armPdf()` and then clicks the very same print button / print function,
+  so the document HTML, print CSS, paper size (A4) and margins are exactly those of «طباعة». In the app, `MainActivity.doPrint` sees the
+  armed flag (valid 8 s) and, instead of opening the print dialog, writes the **same** `WebView.createPrintDocumentAdapter` output to a
+  file (`android.print.ArzoqiPdfWriter`), copies it to **Downloads/Arzoqi** (MediaStore on Android 10+, no permission; on 9 and older
+  the existing storage permission), and shows «✔ اتحفظ ملف PDF» with **مشاركة** (Android share sheet → WhatsApp, Messenger, Gmail…),
+  **فتح** and **تمام**. Sharing uses a non-exported `PdfShareProvider` with a one-time read grant — no new permission.
+  If a device refuses the direct write, it falls back to the normal print dialog («حفظ كـ PDF»).
+  In a browser (web version) «حفظ PDF» opens the print dialog with a hint to choose «حفظ كـ PDF».
+* **Tests:** `tests/pdf-button.e2e.js` (128 checks, all 14 sections + workers' log): label «طباعة», «حفظ PDF» beside it in the same row
+  and inside a 360 px screen, no «طباعة / PDF» left, «حفظ PDF» → `arm` then `print`, «طباعة» → `print` only, document HTML identical
+  before/after, button hidden in print media, no JS errors. Emulator (CI): `Shared-Assets/brand/pdf-check.html` saves a 1-page PDF to
+  `/sdcard/Download/Arzoqi/` (pulled and checked for `%PDF-`), screenshot `shots/pdf-saved.png`.
+* Guide («طريقة الاستخدام»): the last step is now two steps — «طباعة» and «حفظ PDF».

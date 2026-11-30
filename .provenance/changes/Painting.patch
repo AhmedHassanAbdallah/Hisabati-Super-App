@@ -1,6 +1,6 @@
 --- /dev/null
 +++ Trade-Modules/Painting/guide-steps.js
-@@ -0,0 +1,38 @@
+@@ -0,0 +1,39 @@
 +/* أرزقي | Arzoqi — النقاشة والدهانات: خطوات «طريقة الاستخدام» (المحرك في Shared-Assets/brand/guide.js) */
 +(function () {
 +  if (!window.ArzoqiGuide) return;
@@ -26,7 +26,8 @@
 +      { t: 'المدفوع والخصم', d: 'اللي اندفع والخصم، وأعمال إضافية خارج الاتفاق — والمتبقي بيتحسب لوحده.', el: '#paidAmount' },
 +      { t: 'طلّع الفاتورة PDF', d: 'من الزرار ده بتفتح فاتورة الأعمال.', el: '#view-summary button[onclick="openProjectDoc(\'invoice\')"]', act: [['click', '#view-summary button[onclick="openProjectDoc(\'invoice\')"]'], ['wait', 800]] },
 +      { t: 'ده شكل الفاتورة', d: 'بياناتك واللوجو والعميل والغرف والحساب. تقدر تعدّل أي كلمة بالضغط عليها، وتكبّر أو تصغّر الخط.', el: '#printViewport' },
-+      { t: 'اطبع أو احفظ PDF', d: 'من هنا بتطبع أو بتحفظ PDF وتبعته للعميل. كده عرفت تطلّع الفاتورة 🎉', el: '#printPreviewModal .tb-print' },
++      { t: 'طباعة', d: 'الزرار ده بيطبع المستند على الطابعة.', el: '#printPreviewModal .tb-print' },
++      { t: 'حفظ PDF', d: 'وده بيحفظ نفس المستند PDF على موبايلك (في التنزيلات ← Arzoqi)، ومنه «مشاركة» تبعته واتساب أو ماسنجر على طول. كده عرفت تطلّع الفاتورة 🎉', el: '#printPreviewModal .tb-pdf' },
 +      { part: 2, t: 'كل المستندات', d: 'مقايسة، عرض سعر، فاتورة ختامية، كشف حساب… من هنا.', el: '#view-summary button.btn-primary[onclick="openActions()"]', pre: [['back'], wait] },
 +      { part: 2, t: 'واتساب', d: 'ابعت الفاتورة كرسالة أو انسخ نصها.', el: '#view-summary .btn-wa' },
 +      { part: 2, t: 'مقاولة إجمالية', d: 'مبلغ متفق عليه + عربون ودفعات.', el: '#qContract', pre: home },
@@ -126,7 +127,36 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
          © <span id="copyYear">2026</span> <b>أحمد حسن عبدالله</b>. جميع الحقوق محفوظة.<br>
          التصميم والفكرة والكود البرمجي ملكية فكرية خاصة بالمطور، ويُمنع نسخها أو تعديلها أو إعادة نشرها دون إذن كتابي.<br>
          <a href="./privacy.html" style="color:var(--primary)">سياسة الخصوصية</a>
-@@ -1501,12 +1501,12 @@
+@@ -1415,7 +1415,8 @@
+     <button type="button" class="action-item" onclick="runAction(() => openProjectDoc('final'))"><span class="a-ic green"><i data-icon="check"></i></span><span>فاتورة ختامية<small>بسجل كل الدفعات والتسوية النهائية</small></span></button>
+     <button type="button" class="action-item" onclick="runAction(() => openProjectDoc('report'))"><span class="a-ic"><i data-icon="chart"></i></span><span>تقرير مالي للمشروع<small>داخلي: الإيرادات والتكاليف وصافي الربح</small></span></button>
+     <button type="button" class="action-item" id="actStatement" onclick="runAction(openStatementForCurrent)"><span class="a-ic"><i data-icon="book"></i></span><span>كشف حساب العميل<small>كل الحركات بالرصيد</small></span></button>
+-    <button type="button" class="action-item" onclick="runAction(() => openProjectDoc('invoice', true))"><span class="a-ic"><i data-icon="printer"></i></span><span>طباعة / حفظ فاتورة الأعمال PDF فوراً</span></button>
++    <button type="button" class="action-item" onclick="runAction(() => openProjectDoc('invoice', true))"><span class="a-ic"><i data-icon="printer"></i></span><span>طباعة فاتورة الأعمال فوراً</span></button>
++    <button type="button" class="action-item" onclick="runAction(() => { if (window.ArzoqiPdf) ArzoqiPdf.arm(); openProjectDoc('invoice', true); })"><span class="a-ic"><i data-icon="file"></i></span><span>حفظ فاتورة الأعمال PDF فوراً<small>على موبايلك وتقدر تبعته واتساب</small></span></button>
+     <button type="button" class="action-item" onclick="runAction(sendInvoiceWhatsApp)"><span class="a-ic green"><i data-icon="send"></i></span><span>إرسال عبر واتساب</span></button>
+     <button type="button" class="action-item" onclick="runAction(copyInvoiceForWhatsApp)"><span class="a-ic"><i data-icon="copy"></i></span><span>نسخ كنص</span></button>
+     <button type="button" class="action-item" onclick="runAction(manualSaveToast)"><span class="a-ic green"><i data-icon="check"></i></span><span>حفظ المشروع الحالي</span></button>
+@@ -1429,7 +1430,8 @@
+   <div class="preview-toolbar">
+     <div class="toolbar-row">
+       <button type="button" class="tb-btn close" onclick="closeOverlay()" aria-label="إغلاق"><i data-icon="x"></i></button>
+-      <button type="button" class="tb-print" onclick="triggerSystemPrint()"><i data-icon="printer"></i> طباعة / PDF</button>
++      <button type="button" class="tb-print" onclick="triggerSystemPrint()"><i data-icon="printer"></i> طباعة</button>
++      <button type="button" class="tb-print tb-pdf" data-az-pdf=""><svg class="ic az-pdf-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6"/><path d="m9 14 3 3 3-3"/></svg> حفظ PDF</button>
+       <span class="grow"></span>
+       <button type="button" class="tb-btn" onclick="sharePreviewWhatsApp()" aria-label="مشاركة على واتساب"><i data-icon="send"></i></button>
+       <button type="button" class="tb-btn" onclick="adjustPrintSize(1)" aria-label="تكبير الخط">A+</button>
+@@ -1437,7 +1439,7 @@
+       <button type="button" class="tb-btn" onclick="toggleLogoFromPreview()" aria-label="إظهار/إخفاء اللوجو"><i data-icon="image"></i></button>
+       <button type="button" class="tb-btn on" id="editHlBtn" onclick="toggleEditHighlights()" aria-label="إظهار أماكن التعديل"><i data-icon="edit"></i></button>
+     </div>
+-    <div class="edit-hint" id="previewHint">ورقة A4 بنفس مقاس الطباعة · اضغط على أي نص لتعديله · لمشاركة PDF على واتساب: «طباعة / PDF» ← حفظ PDF ← مشاركة</div>
++    <div class="edit-hint" id="previewHint">ورقة A4 بنفس مقاس الطباعة · اضغط على أي نص لتعديله · لمشاركة PDF على واتساب: «حفظ PDF» ← مشاركة</div>
+   </div>
+   <div class="page-label">صفحة A4 · 210 × 297 مم</div>
+   <div id="printViewport"><div id="printSheet" class="show-edit-borders"></div></div>
+@@ -1501,12 +1503,12 @@
  
  <script>
    /* =========================================================
@@ -138,11 +168,11 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
 +     تطبيق مستقل تماماً عن «أرزقي» للكهرباء: مفاتيح تخزين وذاكرة وتحديثات منفصلة.
       ========================================================= */
 -  const APP_VERSION = '1.1.0';
-+  const APP_VERSION = '1.1.4';
++  const APP_VERSION = '1.1.5';
    // النسخة التجريبية (/beta/) تعمل على نسخة مستقلة من البيانات ولا تلمس بيانات التطبيق الأصلي
    const IS_BETA = /\/beta\//.test(location.pathname);
    const KEY_PREFIX = IS_BETA ? 'beta_' : '';
-@@ -1514,7 +1514,7 @@
+@@ -1514,7 +1516,7 @@
    const IN_APP = !!(window.HesabatyApp && typeof window.HesabatyApp.versionName === 'function');
    const RELEASES_API = 'https://api.github.com/repos/AhmedHassanAbdallah/Hesabaty-painting/releases/latest';
    const APK_ASSET = 'hesabaty-painting.apk';
@@ -151,7 +181,7 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
    if (IN_APP) {
      // روابط واتساب وفيسبوك تفتح في تطبيقاتها، والطباعة عن طريق أندرويد (حفظ PDF أو طابعة)
      window.open = function (u) { try { window.HesabatyApp.openExternal(String(u)); } catch (e) {} return null; };
-@@ -1531,7 +1531,7 @@
+@@ -1531,7 +1533,7 @@
    const BACKUP_APP_ID = 'hesabaty-painting';
    const DEFAULT_TITLE = 'كشف حساب ومستخلص أعمال نقاشة ودهانات';
    const DEFAULT_TECH = 'للنقاشة والدهانات والديكورات';
@@ -160,7 +190,7 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
    const EDITOR_VIEWS = ['pricing', 'rooms', 'costs', 'summary'];
  
    /* ---------------- محرك النقاشة: الأنواع والقوائم الجاهزة ---------------- */
-@@ -1571,7 +1571,9 @@
+@@ -1571,7 +1573,9 @@
    const LINEAR_DECOR_PRESETS = ['كورنيشة', 'كرانيش', 'وزرة', 'بانوهات', 'فواصل', 'زوايا', 'حلية'];
    // إضافات داخل الغرفة بالمقطوعية
    const ROOM_EXTRA_PRESETS = ['جنب ديكوري', 'سقف ديكوري (جبس بورد)', 'بانوه', 'نيش', 'كرانيش', 'ورق حائط', 'حائط ديكور (استوكو / قطيفة)'];
@@ -171,7 +201,7 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
    const NOTE_KINDS = {
      color: { label: 'لون دهان', icon: 'palette' }, agreement: { label: 'تفاصيل الاتفاق', icon: 'file' },
      client: { label: 'ملاحظات العميل', icon: 'user' }, exec: { label: 'تعليمات التنفيذ', icon: 'list' },
-@@ -1596,7 +1598,7 @@
+@@ -1596,7 +1600,7 @@
    // بنود القائمة الافتراضية بدون أي أسعار إجبارية — المستخدم يكتب أسعاره
    const DEFAULT_PRICE_ITEMS = [['المعجون', 'م²'], ['الصنفرة', 'م²'], ['البطانة', 'م²'], ['الدهان', 'م²'], ['المتر الطولي (كرانيش ووزرات)', 'م.ط'], ['اليومية', 'يومية'], ['الساعة الإضافية', 'ساعة']];
  
@@ -180,7 +210,7 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
    const CURRENCIES = [
      { code: 'EGP', country: 'مصر', name: 'جنيه مصري', sym: 'ج.م', short: 'ج', dec: 2 },
      { code: 'SAR', country: 'السعودية', name: 'ريال سعودي', sym: 'ر.س', dec: 2 },
-@@ -1950,7 +1952,7 @@
+@@ -1950,7 +1954,7 @@
      const order = EDITOR_VIEWS.indexOf(key);
      EDITOR_VIEWS.forEach((v, i) => { const b = document.getElementById('stepBtn-' + v); b.classList.toggle('on', i === order); b.classList.toggle('done', order > i); });
      document.getElementById('headerTitle').textContent = VIEW_TITLES[key] || '';
@@ -189,7 +219,7 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
      document.getElementById('addRoomFab').classList.toggle('hidden', key !== 'rooms');
      if (isEd) renderEditorBar();
      if (key === 'home') renderHome();
-@@ -2058,10 +2060,10 @@
+@@ -2058,10 +2062,10 @@
      const unitArea = r4(o.w * o.h);
      const area = r4(unitArea * o.count);
      let deduct = 0, skipped = false;
@@ -202,7 +232,7 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
      deduct = r4(deduct * faces);
      // جوانب الفتحة (عمق الحلق): الباب = جنبين + علوي، الشباك = 4 جوانب
      const perim = o.kind === 'door' ? (2 * o.h + o.w) : 2 * (o.w + o.h);
-@@ -2069,11 +2071,11 @@
+@@ -2069,11 +2073,11 @@
      return { unitArea, area, deduct, skipped, reveal };
    }
    function openingText(o, c) {
@@ -217,7 +247,7 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
      return t;
    }
    // حساب بند واحد: يرجع المساحة والإجمالي وسطور الفاتورة وتفصيل طريقة الحساب
-@@ -2112,7 +2114,7 @@
+@@ -2112,7 +2116,7 @@
        let deduct = 0, reveal = 0;
        const ops = [];
        w.openings.forEach(o => {
@@ -226,7 +256,7 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
          const c = computeOpening(o, faces, w.minArea);
          deduct += c.deduct; reveal += c.reveal;
          ops.push(openingText(o, c));
-@@ -2405,7 +2407,7 @@
+@@ -2405,7 +2409,7 @@
      document.getElementById('verCurrent').textContent = IN_APP ? appVersion() : APP_VERSION;
      document.getElementById('copyYear').textContent = Math.max(2026, new Date().getFullYear());
      document.getElementById('storageNote').textContent = canStore
@@ -235,7 +265,7 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
        : '⚠️ التخزين على الجهاز غير متاح في الوضع ده (مثلاً تصفح خفي) — البيانات مش هتتحفظ بعد قفل الصفحة.';
  
      document.getElementById('invFilter').addEventListener('click', e => {
-@@ -2739,6 +2741,7 @@
+@@ -2739,6 +2743,7 @@
        renderWorkSheetBody();
      }
      else if (act === 'delOpening') { wf.openings.splice(i, 1); renderWorkSheetBody(); }
@@ -243,7 +273,7 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
      else if (act === 'addGyp') { wf.gypsum.push({ name: 'جبسون بورد', width: 0, length: 0, factor: 2, own: false, price: 0 }); renderWorkSheetBody(); }
      else if (act === 'delGyp') { wf.gypsum.splice(i, 1); renderWorkSheetBody(); }
      else if (act === 'addLin') { wf.linears.push({ name: 'كورنيشة', length: 0, price: linearListPrice('كورنيشة') }); renderWorkSheetBody(); }
-@@ -2873,8 +2876,10 @@
+@@ -2873,8 +2878,10 @@
            <div class="grid-2">
              <div class="mini"><span class="mini-lbl">الخصم من الحائط</span><select ${a} data-k="policy" data-rr="1">${optList(POLICIES, op.policy)}</select></div>
              ${op.policy === 'percent' ? mInput('النسبة %', `${a} data-k="value" data-t="n"`, op.value, '50')
@@ -255,7 +285,7 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
            ${wf.reveals && (op.policy === 'percent' || op.policy === 'fixed') ? `<div class="grid-2" style="margin-top:6px">${mInput('عمق الجنب (م)', `${a} data-k="depth" data-t="n"`, op.depth, '0.2')}<div></div></div>` : ''}
          </div>`;
        }).join('');
-@@ -3061,7 +3066,7 @@
+@@ -3061,7 +3068,7 @@
      if (!wf) return;
      if (!wfStagesOn) wf.stages = [];
      else wf.stages = wf.stages.filter(s => s.name.trim() || s.price > 0);
@@ -264,7 +294,7 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
      wf.extras = wf.extras.filter(x => String(x.name || '').trim() || x.price > 0);
      wf.gypsum = wf.gypsum.filter(g => g.width > 0 && g.length > 0);
      wf.linears = wf.linears.filter(x => x.length > 0);
-@@ -3855,6 +3860,8 @@
+@@ -3855,6 +3862,8 @@
        </section>`;
  
      if (c.note) html += `<div class="note" style="margin-bottom:14px"><strong>ملاحظات:</strong> ${esc(c.note)}</div>`;
@@ -273,7 +303,7 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
  
      html += `
        <div class="segmented" style="margin-bottom:12px">
-@@ -5036,7 +5043,7 @@
+@@ -5036,7 +5045,7 @@
      return `
        <footer class="inv-foot">
          <span ${CE}>شكراً لثقتكم — <b>${esc(appData.techName || '')}</b>${appData.techPhone ? ` · <span dir="ltr">${esc(appData.techPhone)}</span>` : ''}</span>
@@ -282,7 +312,7 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
        </footer>`;
    }
    const signHTML = (a, b) => `<div class="inv-sign"><div ${CE}>${a}</div><div ${CE}>${b}</div></div>`;
-@@ -5155,6 +5162,29 @@
+@@ -5155,6 +5164,29 @@
      } else {
        noteItems = termsList(inv);
        if (!noteItems.length) noteItems = contract ? ['الحساب بنظام المقاولة الإجمالية حسب الاتفاق.'] : ['الحساب حسب المقاسات الفعلية بعد خصم الفتحات.', 'إجمالي كل بند = الكمية × سعر الوحدة.'];
@@ -312,7 +342,7 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
      }
      const settled = DOC_TYPES[type].billing && round2(t.netRemaining) <= 0 && t.grandTotal > 0;
      html += `<div class="inv-bottom"><div class="inv-side">${settled ? `<div style="text-align:center"><span class="paid-stamp" ${CE}>تم السداد بالكامل ✓</span></div>` : ''}${notesBoxHTML(type === 'quote' ? 'شروط العرض' : type === 'estimate' ? 'طريقة الحساب' : 'ملاحظات وشروط', noteItems)}${signHTML('توقيع القائم بالأعمال', type === 'quote' ? 'موافقة العميل' : 'اعتماد العميل')}</div>${totalsBoxHTML(inv, t, type)}</div>`;
-@@ -5259,6 +5289,8 @@
+@@ -5259,6 +5291,8 @@
      return html;
    }
    function showPreview(html, jobName, shareFn, autoPrint) {
@@ -321,7 +351,16 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
      document.getElementById('printSheet').innerHTML = html;
      printJobName = jobName;
      previewShare = shareFn || null;
-@@ -5457,7 +5489,7 @@
+@@ -5294,7 +5328,7 @@
+   }
+   function sharePreviewWhatsApp() {
+     if (previewShare) previewShare();
+-    showAppToast('لمشاركة ملف PDF: «طباعة / PDF» ← حفظ PDF ← شاركه على واتساب');
++    showAppToast('لمشاركة ملف PDF: «حفظ PDF» ← مشاركة ← واتساب');
+   }
+   function triggerSystemPrint() { window.print(); }
+ 
+@@ -5457,7 +5491,7 @@
    function exportBackupJSON() {
      syncLinkedInvoices();
      downloadJSON(Object.assign({}, appData, { app: BACKUP_APP_ID, backupVersion: 1, appVersion: APP_VERSION, exportedAt: new Date().toISOString(), customers, settings, matLists, notes }),
@@ -330,7 +369,7 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
      showAppToast('✔️ تم تنزيل النسخة الكاملة (المشاريع + النوتة + الخامات + الملاحظات)');
    }
    function exportLedgerJSON() {
-@@ -5480,7 +5512,7 @@
+@@ -5480,7 +5514,7 @@
      });
      return { added, updated };
    }
@@ -339,7 +378,7 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
    function isElectricalBackup(o) {
      if (!o || typeof o !== 'object') return false;
      if (o.app === BACKUP_APP_ID) return false;
-@@ -5493,7 +5525,7 @@
+@@ -5493,7 +5527,7 @@
      reader.onload = function (e) {
        let imported;
        try { imported = JSON.parse(e.target.result); } catch (err) { showAppToast('⚠️ ملف النسخة الاحتياطية غير صالح.'); return; }
@@ -348,7 +387,7 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
        if (imported && imported.type === 'hesabaty-painting-ledger' && Array.isArray(imported.customers)) {
          showAppConfirm(`استعادة نوتة بها ${imported.customers.length} عميل؟ سيتم دمجها مع النوتة الحالية دون حذف أي سجل.`, () => {
            const r = mergeCustomers(imported.customers);
-@@ -5752,7 +5784,7 @@
+@@ -5752,7 +5786,7 @@
      if (state === 'start') txt.textContent = 'بيبدأ التحميل...';
      else if (state === 'progress') txt.textContent = `جاري التحميل ${Math.round(pct)}%`;
      else if (state === 'install') { txt.textContent = 'تم التحميل ✓ — اضغط «تثبيت» في الشاشة اللي ظهرت'; btn.disabled = false; btn.innerHTML = `${icon('download')} تثبيت التحديث`; }
@@ -357,7 +396,7 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
      else if (state === 'failed') { txt.textContent = 'التحميل وقف — تأكد من الإنترنت وجرب تاني'; btn.disabled = false; }
    };
    // يستدعيها التطبيق كل ما ترجع له
-@@ -5780,5 +5812,6 @@
+@@ -5780,5 +5814,6 @@
    initApp();
    initServiceWorker();
  </script>
@@ -429,7 +468,7 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
   * (أو شغّل: node tools/bump-version.js 1.1.0 "ملاحظة 1" "ملاحظة 2").
   */
 -const SW_VERSION = "1.1.0";
-+const SW_VERSION = "1.1.4";
++const SW_VERSION = "1.1.5";
  
  const APP_PREFIX = "hpaint-app-";
  const META_CACHE = "hpaint-meta";
@@ -517,18 +556,19 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
    check('عدد الأجزاء 3: 45 م²', near(pol.parts, 45), pol.parts);
 --- Painting/version.json
 +++ Trade-Modules/Painting/version.json
-@@ -1,11 +1,12 @@
+@@ -1,11 +1,13 @@
  {
 -  "version": "1.1.0",
 -  "date": "2026-11-14",
-+  "version": "1.1.4",
-+  "date": "2026-11-24",
++  "version": "1.1.5",
++  "date": "2026-11-29",
    "notes": [
 -    "دهان الأبواب والشبابيك: لاكيه · دوكو · أوستور بالقطعة أو مقطوعية لباب كبير",
 -    "إضافات بالمقطوعية جوه الغرفة (جنب ديكوري وغيره)",
 -    "سقف عادي أو سقف ديكوري بسعره، ومقاس سقف مختلف اختياري",
 -    "جبسون بورد بالمتر المربع مع المضاعفة، وديكور بالمتر الطولي (كورنيشة)",
 -    "قوائم منسدلة أسهل، وكود درجة اللون في الملاحظات والفواتير"
++    "زرار «حفظ PDF» جديد جنب «طباعة» في كل المستندات: بيحفظ نفس المستند PDF على موبايلك (التنزيلات ← Arzoqi) ومنه «مشاركة» تبعته واتساب أو ماسنجر على طول",
 +    "حركة أنعم في «طريقة الاستخدام»: التعتيم والإطار والكارت بيتحركوا بسلاسة من غير تهنيج أو تقطيع",
 +    "«طريقة الاستخدام»: شرح خطوة بخطوة على الشاشة نفسها من أول القسم لحد الفاتورة PDF (بيظهر أول مرة بس، وموجود دايماً في «المزيد») — والمثال مش بيغيّر بياناتك",
 +    "بياناتك في «المزيد» جوه القسم (الاسم والتليفون واللوجو) هي اللي بتظهر في فواتيره، واللي فاضي بيتاخد من «بياناتي» في الصفحة الرئيسية",
