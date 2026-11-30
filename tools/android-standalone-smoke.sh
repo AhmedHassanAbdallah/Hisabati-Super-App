@@ -38,8 +38,9 @@ else
 fi
 adb logcat -d > logcat-00-home.txt || true
 # شاشة الافتتاح في كل فتحة (2.9.9): فتح التطبيق من الأيقونة لازم يعرضها
-if grep -o 'HISABATI_CHECK https://appassets.androidplatform.net/Main-App/[^ ]* .*' logcat-00-home.txt | grep -q 'splash\\\?"\?:true'; then echo "✔ شاشة الافتتاح ظهرت مع فتح التطبيق";
-else echo "::error::شاشة الافتتاح ما ظهرتش مع فتح التطبيق"; grep -o 'HISABATI_CHECK https://appassets.androidplatform.net/Main-App/.*' logcat-00-home.txt | tail -2; fail=1; fi
+# (الشاشة بنفسها بتكتب HISABATI_SPLASH أول ما تظهر — في وضع تقليل الحركة بتختفي بسرعة قبل ما الصفحة تخلص تحميل)
+if grep -q "HISABATI_SPLASH shown" logcat-00-home.txt; then echo "✔ شاشة الافتتاح ظهرت مع فتح التطبيق";
+else echo "::error::شاشة الافتتاح ما ظهرتش مع فتح التطبيق"; grep -E "HISABATI_SPLASH|HisabatiWeb" logcat-00-home.txt | tail -5; fail=1; fi
 echo "::group::سجل فتح الرئيسية"
 grep -E "Hisabati|AndroidRuntime|FATAL|ActivityTaskManager.*$PKG|cr_|chromium" logcat-00-home.txt | tail -120
 echo "::endgroup::"

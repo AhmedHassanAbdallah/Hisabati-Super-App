@@ -22,6 +22,7 @@
     var nb = window.HisabatiNative;
     if (nb && typeof nb.takeSplash === 'function') { try { if (!nb.takeSplash()) return; } catch (e) { return; } }
   }
+  try { console.log('HISABATI_SPLASH shown'); } catch (e) {} // للتأكد على المحاكي إن الشاشة ظهرت مع فتح التطبيق
 
   // أماكن الأجزاء جوه اللوجو الأصلي (بكسل): [x, y, عرض, ارتفاع]
   var GEO = {

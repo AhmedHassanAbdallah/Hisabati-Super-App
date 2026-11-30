@@ -532,7 +532,7 @@ Requested fixes; app behaviour unchanged (backup/Drive/allowBackup/export, packa
   card opens it), launcher.offline / native-mode (open via the launcher API, no grid), settings.e2e (settings from the shortcuts),
   prices.e2e (dropdown instead of the old picker card).
 
-## 31. 2.9.9 — Home every time + splash every open
+## 31. 2.9.9 → 3.0.0 — Home every time + splash every open
 
 * **Home every time:** the automatic jump into «مهنتي» on launch is removed. Every open shows the home screen (trade card +
   shortcuts); one tap on the trade card opens the section. Texts updated accordingly (no «بيفتح على قسمها على طول»).
@@ -543,3 +543,6 @@ Requested fixes; app behaviour unchanged (backup/Drive/allowBackup/export, packa
   count as a new open (`awayForTask`). In the browser the splash shows on every load of the home page.
 * Emulator check: the first home load must report `splash:true` in `HISABATI_CHECK`. `tests/prices.e2e.js` now expects the home
   screen (not the section) on a new launch, and the trade card to open the section.
+* The emulator check reads `HISABATI_SPLASH shown`, logged by `splash.js` the moment it appears (with Android's animations off the
+  page is in reduced-motion mode and the splash is already gone when `onPageFinished` runs, so the DOM check alone was unreliable).
+  Released as **3.0.0** (first build of the new UI series).
