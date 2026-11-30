@@ -42,6 +42,13 @@
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
     <symbol id="i-offline" viewBox="0 0 24 24"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01"/></symbol>
     <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+    <symbol id="i-device" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3M10.5 18h3"/></symbol>
+    <symbol id="i-file-up" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 17v-6M9 14l3-3 3 3"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9-9.1C1.7 7.6 4 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.2 0 5.5 3.1 4.2 6.4C19 15.6 12 20 12 20z"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
     <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
     <symbol id="i-undo" viewBox="0 0 24 24"><path d="M4 9h11a5 5 0 0 1 0 10H8"/><path d="M8 5L4 9l4 4"/></symbol>
@@ -60,6 +67,7 @@
         <button id="menuBtn" class="glass-btn" type="button" aria-label="القائمة" aria-controls="drawer" aria-expanded="false"><svg><use href="#i-menu"/></svg></button>
         <div class="hero-top-end">
           <button id="accountBtn" class="glass-btn avatar-btn" type="button" aria-label="حسابي والنسخ الاحتياطي"><svg><use href="#i-user"/></svg></button>
+          <button id="settingsBtn" class="glass-btn" type="button" aria-label="الإعدادات"><svg><use href="#i-gear"/></svg></button>
           <button id="themeBtn" class="glass-btn" type="button" aria-label="تبديل الوضع الليلي"><svg><use href="#i-moon"/></svg></button>
         </div>
       </div>
@@ -134,6 +142,7 @@
           </ul>
         </section>
         <div class="menu-links">
+          <button class="menu-link" type="button" data-goto="settings"><svg><use href="#i-gear"/></svg><span>الإعدادات</span></button>
           <button class="menu-link" type="button" data-goto="profile"><svg><use href="#i-doc"/></svg><span>بياناتي في الفاتورة</span></button>
           <button class="menu-link" type="button" data-goto="account"><svg><use href="#i-cloud-up"/></svg><span>حسابي والنسخ الاحتياطي</span></button>
           <a class="menu-link" href="./privacy.html"><svg><use href="#i-shield"/></svg><span>سياسة الخصوصية</span></a>
@@ -185,6 +194,57 @@
         <div class="sheet-actions"><button class="btn primary" type="submit">حفظ البيانات</button></div>
       </form>
     </section>
+  </div>
+
+  <!-- ======== الإعدادات ======== -->
+  <div id="settingsSheet" class="layer sheet sheet-tall" aria-hidden="true">
+    <div class="layer-backdrop" data-close></div>
+    <section class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="sheet-grip" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h2 id="settingsTitle">الإعدادات</h2>
+        <button class="icon-plain" type="button" data-close aria-label="قفل"><svg><use href="#i-x"/></svg></button>
+      </div>
+      <div id="settingsBody" class="sheet-body"></div>
+    </section>
+  </div>
+  <input id="restoreFile" type="file" accept=".json,application/json" hidden>
+
+  <!-- ======== عن المطوّر ======== -->
+  <div id="devSheet" class="layer sheet sheet-tall" aria-hidden="true">
+    <div class="layer-backdrop" data-close></div>
+    <section class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="devSheetTitle">
+      <div class="sheet-grip" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h2 id="devSheetTitle">عن المطوّر</h2>
+        <button class="icon-plain" type="button" data-close aria-label="قفل"><svg><use href="#i-x"/></svg></button>
+      </div>
+      <div id="devBody" class="sheet-body"></div>
+    </section>
+  </div>
+
+  <!-- ======== ضبط المصنع (تحذير) ======== -->
+  <div id="resetDlg" class="confirm reset-dlg" hidden>
+    <div class="confirm-box reset-box" role="alertdialog" aria-modal="true" aria-labelledby="resetTitle" aria-describedby="resetText">
+      <div class="reset-ic" aria-hidden="true"><svg><use href="#i-alert"/></svg></div>
+      <strong id="resetTitle">تحذير مهم جداً قبل ضبط المصنع</strong>
+      <div id="resetText" class="reset-text">
+        <p>الخطوة دي <b>هتمسح كل بيانات التطبيق من على الموبايل ده نهائياً</b>، وهيرجع زي أول مرة نزّلته بالظبط:</p>
+        <ul>
+          <li>كل الفواتير وعروض الأسعار والمقايسات والمشروعات في الأقسام الـ 14</li>
+          <li>العملاء والدفعات والعمال واليوميات والمصروفات والمخزن والصور</li>
+          <li>«بياناتي في الفاتورة» واللوجو، وكل الإعدادات والأسعار اللي حفظتها</li>
+          <li>وهيتسجل خروجك من حساب جوجل على الموبايل ده</li>
+        </ul>
+        <p class="reset-keep">اللي <b>مش</b> هيتمسح: النسخ الاحتياطية اللي على جوجل درايف، وملفات النسخ والـ PDF اللي في «التنزيلات ← Arzoqi». ومن الإعدادات تقدر ترجّع أي نسخة منهم بعدين.</p>
+      </div>
+      <label class="reset-opt"><input id="resetBackup" type="checkbox" checked> <span>احفظ نسخة احتياطية على الموبايل الأول قبل المسح (مستحسن جداً)</span></label>
+      <label class="reset-type"><span>علشان تأكد، اكتب كلمة <b>مسح</b> هنا:</span><input id="resetWord" type="text" autocomplete="off" inputmode="text" placeholder="مسح"></label>
+      <div class="confirm-actions">
+        <button id="resetNo" type="button" class="btn ghost">إلغاء</button>
+        <button id="resetYes" type="button" class="btn danger" disabled>امسح كل حاجة</button>
+      </div>
+    </div>
   </div>
 
   <!-- ======== تأكيد ======== -->

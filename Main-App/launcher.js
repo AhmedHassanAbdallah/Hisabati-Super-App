@@ -147,6 +147,7 @@
           <span>سجّل بحساب جوجل وخد نسخة احتياطية من كل الأقسام، ورجّعها في أي وقت أو على أي موبايل.</span></div>
         </div>
         <div class="cloud-actions"><button class="btn-google" type="button" data-act="signin">${icon('google')} تسجيل الدخول بحساب جوجل</button></div>`;
+      if (openLayerName() === 'settings') renderSettings();
       return;
     }
     const last = Cloud.lastBackupAt();
@@ -169,6 +170,7 @@
         <button class="btn primary" type="button" data-act="backup">${icon('cloud-up')} نسخة دلوقتي</button>
         <button class="btn ghost" type="button" data-act="open-account">${icon('cloud-down')} النسخ المحفوظة</button>
       </div>`;
+    if (openLayerName() === 'settings') renderSettings();
   }
 
   /* ================= فتح القسم ================= */
@@ -274,7 +276,7 @@
   function finishHoming() { if (homing) { clearTimeout(homing.timer); homing = null; } }
 
   /* ================= الطبقات: القائمة والحساب ================= */
-  const LAYERS = { menu: 'drawer', account: 'accountSheet', profile: 'profileSheet' };
+  const LAYERS = { menu: 'drawer', account: 'accountSheet', profile: 'profileSheet', settings: 'settingsSheet', dev: 'devSheet' };
   let layerReturnFocus = null;
   function openLayerName() { for (const [n, id] of Object.entries(LAYERS)) if ($(id).classList.contains('open')) return n; return null; }
   function showLayer(name) {
@@ -287,6 +289,8 @@
     if (name === 'menu') $('menuBtn').setAttribute('aria-expanded', 'true');
     if (name === 'account') renderAccountSheet();
     if (name === 'profile') fillProfileForm();
+    if (name === 'settings') renderSettings();
+    if (name === 'dev') renderDev();
     setTimeout(() => { const b = el.querySelector('[data-close]:not(.layer-backdrop)'); if (b) b.focus(); }, 60);
   }
   function hideLayers(keepFocus) {
@@ -297,9 +301,10 @@
     if (had && !keepFocus && layerReturnFocus && layerReturnFocus.focus) { layerReturnFocus.focus(); layerReturnFocus = null; }
   }
   // فتح طبقة بيضيف خطوة في سجل الرجوع علشان زرار الرجوع في الموبايل يقفلها
-  function openLayer(name) {
+  // (stack: طبقة فوق الإعدادات — الرجوع منها بيرجّع للإعدادات مش للرئيسية)
+  function openLayer(name, stack) {
     if (current) return;
-    if (history.state && history.state.hs === 'layer') history.replaceState({ hs: 'layer', layer: name }, '', location.pathname + location.search);
+    if (history.state && history.state.hs === 'layer' && !stack) history.replaceState({ hs: 'layer', layer: name }, '', location.pathname + location.search);
     else history.pushState({ hs: 'layer', layer: name }, '', location.pathname + location.search);
     showLayer(name);
   }
@@ -307,11 +312,12 @@
     if (history.state && history.state.hs === 'layer') history.back();
     else hideLayers();
   }
-  ['drawer', 'accountSheet', 'profileSheet'].forEach(id => $(id).addEventListener('click', e => { if (e.target.closest('[data-close]')) closeLayer(); }));
+  ['drawer', 'accountSheet', 'profileSheet', 'settingsSheet', 'devSheet'].forEach(id => $(id).addEventListener('click', e => { if (e.target.closest('[data-close]')) closeLayer(); }));
 
   window.addEventListener('popstate', e => {
     const s = e.state;
     if (confirmResolve) answer(false);
+    if (resetResolve) resetAnswer(false);
     if (s && s.hs === 'layer') { if (!current && LAYERS[s.layer]) showLayer(s.layer); return; }
     hideLayers();
     if (s && s.hs === 'app') {
@@ -365,6 +371,7 @@
     if (go) {
       if (go.dataset.goto === 'account') { openLayer('account'); return; }
       if (go.dataset.goto === 'profile') { openLayer('profile'); return; }
+      if (go.dataset.goto === 'settings') { openLayer('settings'); return; }
       if (go.dataset.goto === 'dev') {
         closeLayer();
         setTimeout(() => { const d = document.querySelector('.dev-card'); d.scrollIntoView({ behavior: 'smooth', block: 'center' }); d.classList.remove('flash'); void d.offsetWidth; d.classList.add('flash'); }, 300);
@@ -604,8 +611,13 @@
       case 'signin': doSignIn(); break;
       case 'backup': doBackup(); break;
       case 'auto-toggle': saveAuto({ on: !!a.checked }); renderCloudCard(); toast(a.checked ? 'النسخ التلقائي اشتغل — نسخة كل يوم لو فيه تغيير' : 'النسخ التلقائي اتقفل'); if (a.checked) autoBackup(); break;
-      case 'open-account': openLayer('account'); if (Cloud.hasToken()) loadBackups(); break;
-      case 'open-profile': openLayer('profile'); break;
+      case 'open-account': openLayer('account', openLayerName() === 'settings'); if (Cloud.hasToken()) loadBackups(); break;
+      case 'open-profile': openLayer('profile', openLayerName() === 'settings'); break;
+      case 'open-settings': openLayer('settings'); break;
+      case 'open-dev': openLayer('dev', openLayerName() === 'settings'); break;
+      case 'phone-backup': doPhoneBackup(); break;
+      case 'phone-restore': $('restoreFile').click(); break;
+      case 'factory-reset': doFactoryReset(); break;
       case 'load': loadBackups(true); break;
       case 'undo': doUndo(); break;
       case 'signout': doSignOut(); break;
@@ -672,6 +684,218 @@
     closeLayer();
   });
 
+  /* ================= الإعدادات ================= */
+  const PHONE_KEY = 'hisabati_super_phone_v1'; // آخر نسخة على الموبايل (مش جزء من النسخة نفسها)
+  const RESET_FLAG = 'arzaqi_factory_reset_done';
+  const BRIDGES = ['HesabatyApp', 'HesabatiPlumbingApp', 'HesabatiHvacApp', 'HFloorApp', 'PlasterApp'];
+  const fileBridge = () => { for (const n of BRIDGES) { const b = window[n]; if (b && typeof b.saveFile === 'function') return b; } return null; };
+  function appVersion() {
+    try { if (window.HisabatiNative && typeof window.HisabatiNative.appVersion === 'function') return String(window.HisabatiNative.appVersion()); } catch (e) {}
+    return appVersion.web || '';
+  }
+  fetch('../version.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => { if (j && j.version) { appVersion.web = j.version; if (openLayerName() === 'settings') renderSettings(); } }).catch(() => {});
+
+  async function renderSettings() {
+    const body = $('settingsBody');
+    const acc = Cloud.account();
+    const phoneAt = lsGet(PHONE_KEY);
+    const last = acc ? Cloud.lastBackupAt() : null;
+    const on = autoState().on !== false;
+    const p = getProfile();
+    let undo = '';
+    try { if (await Backup.loadSafety()) undo = `<div class="undo-box">${icon('undo')}<span>عندك نسخة من بياناتك قبل آخر استرجاع.</span><button class="bk-btn" type="button" data-act="undo">تراجع</button></div>`; } catch (e) {}
+    const ver = appVersion();
+    body.innerHTML = `
+      <section class="set-group" aria-labelledby="setLang">
+        <h3 id="setLang" class="set-title">${icon('globe')} اللغة</h3>
+        <div class="set-card">
+          <div class="set-row on" role="radio" aria-checked="true"><span class="set-row-t"><strong>العربية</strong><small>لغة التطبيق والفواتير</small></span><span class="set-check" aria-hidden="true">✓</span></div>
+          <p class="set-note">لغات تانية (زي الإنجليزي) هتتضاف في تحديث جاي إن شاء الله.</p>
+        </div>
+      </section>
+
+      <section class="set-group" aria-labelledby="setAcc">
+        <h3 id="setAcc" class="set-title">${icon('user')} الحساب</h3>
+        <div class="set-card">
+          ${acc ? `<div class="profile">
+              ${acc.picture ? `<img src="${esc(acc.picture)}" alt="" referrerpolicy="no-referrer">` : `<div class="ph">${esc(String(acc.name || '?').slice(0, 1))}</div>`}
+              <div class="profile-text"><strong>${esc(acc.name)}</strong><span>${esc(acc.email)}</span></div>
+            </div>
+            <div class="set-actions"><button class="btn ghost" type="button" data-act="signout">${icon('logout')} تسجيل الخروج</button></div>`
+          : `<p class="set-note first">سجّل بحساب جوجل علشان تحفظ نسخ احتياطية من شغلك على جوجل درايف وترجّعها في أي وقت أو على موبايل جديد.</p>
+            <div class="set-actions"><button class="btn-google" type="button" data-act="signin">${icon('google')} تسجيل الدخول بحساب جوجل</button></div>`}
+          <button class="set-link" type="button" data-act="open-profile">${icon('doc')}<span class="set-row-t"><strong>بياناتي في الفاتورة</strong><small>${esc(p.name || p.phone ? [p.name, p.phone].filter(Boolean).join(' · ') : 'اسمك ولوجو ورقمك في كل الفواتير')}</small></span>${icon('chev', 'set-chev')}</button>
+        </div>
+      </section>
+
+      <section class="set-group" aria-labelledby="setBk">
+        <h3 id="setBk" class="set-title">${icon('cloud-up')} النسخ الاحتياطي</h3>
+        <div class="set-card">
+          <div class="set-sub">${icon('cloud-up')} على جوجل درايف</div>
+          ${acc ? `<p class="set-note first">${last ? 'آخر نسخة ' + esc(ago(last)) + ' · ' + esc(fmtDate(last)) : 'لسه ما عملتش نسخة على درايف من الجهاز ده'}</p>
+            <label class="auto-row"><span class="auto-text"><strong>${icon('cloud-up')} نسخ احتياطي تلقائي</strong><small>${on ? 'نسخة كل يوم لوحدها لو فيه تغيير' : 'مقفول — النسخ بإيدك بس'}</small></span>
+              <input type="checkbox" data-act="auto-toggle"${on ? ' checked' : ''} aria-label="نسخ احتياطي تلقائي كل يوم"></label>
+            <div class="set-actions two">
+              <button class="btn primary" type="button" data-act="backup">${icon('cloud-up')} نسخة دلوقتي</button>
+              <button class="btn ghost" type="button" data-act="open-account">${icon('cloud-down')} النسخ واسترجاعها</button>
+            </div>`
+          : `<p class="set-note first">سجّل دخول بحساب جوجل (فوق) علشان تحفظ نسخ على درايف.</p>`}
+          <div class="set-sep"></div>
+          <div class="set-sub">${icon('device')} على الموبايل</div>
+          <p class="set-note first">${phoneAt ? 'آخر نسخة على الموبايل ' + esc(ago(phoneAt)) + ' · ' + esc(fmtDate(phoneAt)) : 'ملف واحد فيه بيانات كل الأقسام، بيتحفظ في «التنزيلات ← Arzoqi» وتقدر تنقله لأي موبايل.'}</p>
+          <div class="set-actions two">
+            <button class="btn navy" type="button" data-act="phone-backup">${icon('device')} احفظ نسخة</button>
+            <button class="btn ghost" type="button" data-act="phone-restore">${icon('file-up')} رجّع من ملف</button>
+          </div>
+          ${undo}
+        </div>
+      </section>
+
+      <section class="set-group" aria-labelledby="setDanger">
+        <h3 id="setDanger" class="set-title danger">${icon('alert')} منطقة الخطر</h3>
+        <div class="set-card danger">
+          <p class="set-note first"><b>استعادة ضبط المصنع</b>: بتمسح كل بيانات التطبيق من على الموبايل ده ويرجع زي أول مرة نزّلته — مفيدة لو كنت بتجرّب وعايز تبدأ من جديد. وبعدها تقدر ترجّع بياناتك من أي نسخة احتياطية.</p>
+          <div class="set-actions"><button class="btn danger" type="button" data-act="factory-reset">${icon('reset')} استعادة ضبط المصنع</button></div>
+        </div>
+      </section>
+
+      <section class="set-group" aria-labelledby="setAbout">
+        <h3 id="setAbout" class="set-title">${icon('heart')} عن التطبيق</h3>
+        <div class="set-card">
+          <button class="set-link dev-link" type="button" data-act="open-dev">
+            <img src="${esc((CFG.developer || {}).photo || '../Shared-Assets/images/developer.jpg')}" alt="" width="44" height="44">
+            <span class="set-row-t"><strong>عن المطوّر</strong><small>${esc((CFG.developer || {}).name || '')} · واتساب وفيسبوك</small></span>${icon('chev', 'set-chev')}</button>
+          <a class="set-link" href="./privacy.html">${icon('shield')}<span class="set-row-t"><strong>سياسة الخصوصية</strong><small>بياناتك على جهازك وبس</small></span>${icon('chev', 'set-chev')}</a>
+          <p class="set-ver">أرزقي | Arzoqi${ver ? ' · الإصدار ' + esc(ver) : ''}</p>
+        </div>
+      </section>`;
+  }
+
+  function renderDev() {
+    const d = CFG.developer || {};
+    const wa = (n, label, disp) => n ? `<a class="dv-btn wa" href="https://wa.me/${esc(n)}" target="_blank" rel="noopener">${icon('wa')}<span><strong>${label}</strong><small dir="ltr">${esc(disp || '+' + n)}</small></span></a>` : '';
+    $('devBody').innerHTML = `
+      <div class="dv-hero">
+        <img class="dv-photo" src="${esc(d.photo || '../Shared-Assets/images/developer.jpg')}" alt="${esc(d.name || '')}" width="96" height="96">
+        <span class="dev-kicker">صمّمه وطوّره</span>
+        <strong class="dv-name">${esc(d.name || '')}</strong>
+        <span class="dv-role">${esc(d.role || '')}</span>
+      </div>
+      <div class="dv-links">
+        ${wa(d.whatsapp, 'واتساب', d.phoneDisplay)}
+        ${wa(d.whatsapp2, 'واتساب (رقم تاني)', d.phoneDisplay2)}
+        ${d.facebook ? `<a class="dv-btn fb" href="${esc(d.facebook)}" target="_blank" rel="noopener">${icon('fb')}<span><strong>صفحة فيسبوك الرسمية</strong><small>تابع الجديد واسأل عن أي حاجة</small></span></a>` : ''}
+      </div>
+      <div class="dv-dua">
+        <div class="dv-dua-ic" aria-hidden="true">${icon('heart')}</div>
+        <p>لو «أرزقي» نفعك في شغلك وسهّل عليك حساباتك، متنساش تدعيلي ولأسرتي بالخير والستر والبركة وراحة البال، بظهر الغيب 🤍</p>
+        <small>فضلاً لا أمراً — وربنا يرزقك ويبارك لك في شغلك ورزقك.</small>
+      </div>
+      <p class="set-ver">أرزقي | Arzoqi © 2026 — ${esc(d.name || '')}</p>`;
+  }
+
+  // ---------- نسخة على الموبايل (ملف) ----------
+  const stampName = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}.${z(d.getMinutes())}`; };
+  let phoneBusy = false;
+  async function doPhoneBackup(opts) {
+    opts = opts || {};
+    if (phoneBusy) return false;
+    phoneBusy = true;
+    try {
+      if (!opts.quiet) toast('بنجهز النسخة…', 8000);
+      const snap = await Backup.collect();
+      if (!Backup.totalItems(snap)) { if (!opts.quiet) toast('لسه مفيش بيانات في أي قسم علشان نحفظها.'); return 'empty'; }
+      const text = JSON.stringify(snap);
+      const b = fileBridge();
+      // كروم بيرفض الأسماء العربي في التنزيل من المتصفح، فالاسم هناك إنجليزي
+      const name = b ? `أرزقي - نسخة احتياطية ${stampName()}.json` : `Arzoqi-backup ${stampName()}.json`;
+      if (b) b.saveFile(name, 'application/json', text); // تطبيق أندرويد: التنزيلات ← Arzoqi
+      else {
+        const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+        const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click();
+        setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 4000);
+        if (!opts.quiet) toast('✓ اتحفظت النسخة في التنزيلات: ' + name, 4500);
+      }
+      lsSet(PHONE_KEY, snap.createdAt);
+      if (openLayerName() === 'settings') renderSettings();
+      return true;
+    } catch (e) { toast(cloudError(e)); return false; }
+    finally { phoneBusy = false; }
+  }
+
+  $('restoreFile').addEventListener('change', async e => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    let snap;
+    try { snap = JSON.parse(await f.text()); Backup.validate(snap); }
+    catch (err) { toast(err instanceof SyntaxError ? 'الملف ده مش نسخة احتياطية سليمة من أرزقي.' : cloudError(err), 4000); return; }
+    const items = Backup.totalItems(snap);
+    const ok = await ask('ترجّع النسخة دي؟', `نسخة يوم ${fmtDate(snap.createdAt)}${items ? ' · ' + items + ' عنصر' : ''}.\nهترجع بيانات كل الأقسام زي ما كانت وقتها، وبياناتك الحالية هتتحفظ على الجهاز الأول وتقدر تتراجع.`, 'استرجاع');
+    if (!ok) return;
+    try {
+      if (current) closeTrade();
+      await Backup.restore(snap);
+      toast('اترجعت بياناتك ✓ — بنعيد التشغيل…', 4000);
+      setTimeout(() => location.reload(), 900);
+    } catch (err) { toast(cloudError(err), 4000); }
+  });
+
+  // ---------- استعادة ضبط المصنع ----------
+  let resetResolve = null;
+  function resetAnswer(v) {
+    if (!resetResolve) return;
+    const r = resetResolve; resetResolve = null;
+    $('resetDlg').hidden = true;
+    r(v ? { backup: $('resetBackup').checked } : null);
+  }
+  const resetWordOk = () => /^\s*مسح\s*$/.test($('resetWord').value);
+  $('resetWord').addEventListener('input', () => { $('resetYes').disabled = !resetWordOk(); });
+  $('resetYes').addEventListener('click', () => { if (resetWordOk()) resetAnswer(true); });
+  $('resetNo').addEventListener('click', () => resetAnswer(false));
+  $('resetDlg').addEventListener('click', e => { if (e.target === $('resetDlg')) resetAnswer(false); });
+  function askReset() {
+    $('resetWord').value = ''; $('resetYes').disabled = true; $('resetBackup').checked = true;
+    $('resetDlg').hidden = false;
+    setTimeout(() => $('resetNo').focus(), 30);
+    return new Promise(res => { resetResolve = res; });
+  }
+  function deleteDb(name) {
+    return new Promise(res => {
+      try { const r = indexedDB.deleteDatabase(name); r.onsuccess = r.onerror = r.onblocked = () => res(); } catch (e) { res(); }
+      setTimeout(res, 3000);
+    });
+  }
+  async function doFactoryReset() {
+    const choice = await askReset();
+    if (!choice) return;
+    if (choice.backup) {
+      const r = await doPhoneBackup({ quiet: true });
+      if (r === false) { toast('ما قدرناش نحفظ النسخة — ما مسحناش حاجة.', 4500); return; }
+      if (r === true) await new Promise(res => setTimeout(res, 1200)); // الملف يلحق يتكتب
+    }
+    toast('بنمسح كل البيانات…', 8000);
+    try { if (current) closeTrade(); } catch (e) {}
+    try { Cloud.signOut(); } catch (e) {}
+    const dbs = new Set(['hisabati_super_v1']);
+    (Backup.SECTIONS || []).forEach(sec => (sec.idb || []).forEach(n => dbs.add(n)));
+    try { if (indexedDB.databases) (await indexedDB.databases()).forEach(d => d && d.name && dbs.add(d.name)); } catch (e) {}
+    for (const n of dbs) await deleteDb(n);
+    try { localStorage.clear(); } catch (e) {}
+    try { sessionStorage.clear(); sessionStorage.setItem(RESET_FLAG, choice.backup ? 'backup' : '1'); } catch (e) {}
+    setTimeout(() => location.replace(location.pathname), 400);
+  }
+  // بعد ضبط المصنع: رسالة واحدة توضّح إزاي ترجّع البيانات
+  function afterReset() {
+    let f = null;
+    try { f = sessionStorage.getItem(RESET_FLAG); sessionStorage.removeItem(RESET_FLAG); } catch (e) {}
+    if (!f) return;
+    setTimeout(async () => {
+      const go = await ask('تم ضبط المصنع ✓', `التطبيق رجع زي أول مرة نزّلته.${f === 'backup' ? '\nونسخة بياناتك القديمة اتحفظت في «التنزيلات ← Arzoqi».' : ''}\nلو عايز ترجّع بياناتك في أي وقت: الإعدادات ← النسخ الاحتياطي (من ملف على الموبايل أو من جوجل درايف).`, 'افتح الإعدادات');
+      if (go) openLayer('settings');
+    }, 700);
+  }
+
   /* ================= الثيم ================= */
   function toggleTheme() {
     const root = document.documentElement;
@@ -698,17 +922,20 @@
   $('resumeCard').addEventListener('click', () => { const id = $('resumeCard').dataset.resume; if (id) openTrade(id); });
   $('homeBtn').addEventListener('click', goHome);
   $('themeBtn').addEventListener('click', toggleTheme);
+  $('settingsBtn').addEventListener('click', () => openLayer('settings'));
   $('menuBtn').addEventListener('click', () => openLayer('menu'));
   $('accountBtn').addEventListener('click', () => { openLayer('account'); if (Cloud.hasToken()) loadBackups(); });
   $('retryBtn').addEventListener('click', () => { const t = current; if (!t) return; destroyFrame(); current = null; openTrade(t.id, { push: false }); });
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
     if (confirmResolve) answer(false);
+    else if (resetResolve) resetAnswer(false);
     else if (openLayerName()) closeLayer();
   });
 
   renderDrawer();
   renderHome();
+  afterReset();
   Cloud.preload();
   setTimeout(autoBackup, 4000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(autoBackup, 1500); });

@@ -464,3 +464,26 @@ Requested fixes; app behaviour unchanged (backup/Drive/allowBackup/export, packa
   before/after, button hidden in print media, no JS errors. Emulator (CI): `Shared-Assets/brand/pdf-check.html` saves a 1-page PDF to
   `/sdcard/Download/Arzoqi/` (pulled and checked for `%PDF-`), screenshot `shots/pdf-saved.png`.
 * Guide («طريقة الاستخدام»): the last step is now two steps — «طباعة» and «حفظ PDF».
+
+## 28. 2.9.6 — «الإعدادات» on the home screen
+
+* **Entry points:** gear button in the home header (`#settingsBtn`) and «الإعدادات» at the top of the side menu. Opens
+  `#settingsSheet` (tall bottom sheet, back button closes it; pages opened from it — «عن المطوّر», «بياناتي», Drive list — stack on
+  top and back returns to settings).
+* **Sections:** اللغة (Arabic only for now, with a note that more languages come in a later update — the user's choice);
+  الحساب (Google sign-in / account + sign-out, «بياناتي في الفاتورة»); النسخ الاحتياطي — جوجل درايف (last backup, daily auto
+  toggle, «نسخة دلوقتي», list/restore/delete via the existing account sheet) and الموبايل («احفظ نسخة» = the same
+  `HisabatiBackup.collect()` snapshot saved as one JSON file: Android → `saveFile` bridge → Downloads/Arzoqi; browser → download
+  `Arzoqi-backup <date>.json`; «رجّع من ملف» → validate → confirm → `HisabatiBackup.restore` (keeps the undo copy) → reload);
+  منطقة الخطر (factory reset); عن التطبيق («عن المطوّر», privacy, version).
+* **Factory reset:** red warning dialog listing exactly what is erased and what is kept (Drive backups, files in Downloads/Arzoqi),
+  «احفظ نسخة على الموبايل الأول» checked by default, and the button stays disabled until the user types «مسح». Then: optional phone
+  backup (aborts without erasing if it fails) → Google sign-out → delete every IndexedDB database (section photos + the launcher's
+  undo store) → `localStorage.clear()` → reload. After reload a one-time message explains how to restore (settings → backups).
+* **Developer page:** photo/name/role, WhatsApp 1 (old, +20 101 542 1255) and WhatsApp 2 (+20 101 745 2196 — `config.js`
+  `whatsapp2`), official Facebook page, and the message asking users to pray for the developer and his family «فضلاً لا أمراً».
+* `backup.js` and `cloud.js` are **unchanged** (only their public APIs are used). No new Android permissions.
+* **Tests:** `tests/settings.e2e.js` (32): open from header/menu, language, back behaviour, developer page (both numbers, Facebook,
+  message), phone backup file contents (sections + photos + profile), warning text, typed confirmation, cancel keeps data, reset with
+  pre-backup wipes all section keys/profile/theme/guide state and IndexedDB, post-reset message, invalid file rejected, restore from the
+  file brings everything back, Android bridge receives the file.

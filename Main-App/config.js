@@ -14,6 +14,9 @@ window.HISABATI_CONFIG = {
     photo: '../Shared-Assets/images/developer.jpg',
     whatsapp: '201015421255',
     phoneDisplay: '+20 101 542 1255',
+    // رقم الواتساب التاني (بيظهر في «عن المطوّر» في الإعدادات)
+    whatsapp2: '201017452196',
+    phoneDisplay2: '+20 101 745 2196',
     facebook: 'https://www.facebook.com/share/1CTcsmiTif/'
   }
 };
