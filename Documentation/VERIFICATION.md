@@ -531,3 +531,15 @@ Requested fixes; app behaviour unchanged (backup/Drive/allowBackup/export, packa
 * **Tests updated:** launcher.e2e (dropdown with the 14 trades in order, search, shortcuts, choosing opens the trade and saves it, trade
   card opens it), launcher.offline / native-mode (open via the launcher API, no grid), settings.e2e (settings from the shortcuts),
   prices.e2e (dropdown instead of the old picker card).
+
+## 31. 2.9.9 — Home every time + splash every open
+
+* **Home every time:** the automatic jump into «مهنتي» on launch is removed. Every open shows the home screen (trade card +
+  shortcuts); one tap on the trade card opens the section. Texts updated accordingly (no «بيفتح على قسمها على طول»).
+* **Splash on every open:** `splash.js` no longer uses a per-session flag (Android WebView kept sessionStorage alive across app
+  exits, so it showed only once). In the Android app the page asks `HisabatiNative.takeSplash()`, which is true once per *open*:
+  a fresh start, or returning after the app stayed in the background more than 3 minutes (`onRestart` → home + splash). Coming back
+  home from a section, or returning from a share / print / file picker / WhatsApp / Google sign-in started from the app, does not
+  count as a new open (`awayForTask`). In the browser the splash shows on every load of the home page.
+* Emulator check: the first home load must report `splash:true` in `HISABATI_CHECK`. `tests/prices.e2e.js` now expects the home
+  screen (not the section) on a new launch, and the trade card to open the section.

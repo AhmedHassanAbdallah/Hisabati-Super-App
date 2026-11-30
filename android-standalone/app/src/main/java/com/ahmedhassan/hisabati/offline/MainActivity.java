@@ -104,6 +104,12 @@ public class MainActivity extends Activity {
     private static final int FG_LIGHT = Color.parseColor("#0e1f1d"), FG_DARK = Color.parseColor("#e8f0ef");
     private static final int LINE_LIGHT = Color.parseColor("#e3eae9"), LINE_DARK = Color.parseColor("#233233");
     private int chromeBg = BG_LIGHT;
+    /** شاشة الافتتاح في كل فتحة (2.9.9): الصفحة بتسأل takeSplash() مرة واحدة لكل فتحة */
+    private volatile boolean splashPending;
+    private long stoppedAt;
+    /** رايحين لتطبيق تاني بطلب من المستخدم (ملف، طباعة، مشاركة، واتساب، جوجل): الرجوع ما يعتبرش فتحة جديدة */
+    private boolean awayForTask;
+    private static final long REOPEN_AFTER_MS = 3 * 60 * 1000L;
     private TextView homeBtn;
     private static final int REQ_FILE_CHOOSER = 1001;
     private static final int REQ_STORAGE = 1002;
@@ -200,7 +206,7 @@ public class MainActivity extends Activity {
         }
 
         if (savedInstanceState != null) webView.restoreState(savedInstanceState);
-        else if (!openFromIntent(getIntent())) webView.loadUrl(HOME_URL);
+        else if (!openFromIntent(getIntent())) { splashPending = true; webView.loadUrl(HOME_URL); }
         lastNight = nightOf(getResources().getConfiguration());
     }
 
@@ -353,6 +359,25 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onStop() {
+        stoppedAt = SystemClock.elapsedRealtime();
+        super.onStop();
+    }
+
+    /** رجوع للتطبيق بعد ما كان في الخلفية فترة = فتحة جديدة: الصفحة الرئيسية وشاشة الافتتاح */
+    @Override
+    protected void onRestart() {
+        super.onRestart();
+        boolean away = awayForTask;
+        awayForTask = false;
+        if (!away && stoppedAt > 0 && SystemClock.elapsedRealtime() - stoppedAt > REOPEN_AFTER_MS && webView != null) {
+            splashPending = true;
+            Log.i(TAG, "HISABATI_REOPEN home+splash");
+            goHome();
+        }
+    }
+
+    @Override
     protected void onPause() {
         webView.onPause();
         super.onPause();
@@ -425,7 +450,7 @@ public class MainActivity extends Activity {
             // تشخيص للاختبار الآلي بس (بيقرا، ما بيغيرش أي حاجة في الصفحة)
             view.evaluateJavascript("(function(){var n=['HesabatyApp','HesabatiPlumbingApp','HesabatiHvacApp','HFloorApp','PlasterApp']"
                     + ".filter(function(k){return window[k]&&typeof window[k].versionName==='function'}).length;"
-                    + "return JSON.stringify({title:document.title,bridges:n,body:document.body?document.body.childElementCount:0,dark:matchMedia('(prefers-color-scheme: dark)').matches})})()",
+                    + "return JSON.stringify({title:document.title,bridges:n,body:document.body?document.body.childElementCount:0,dark:matchMedia('(prefers-color-scheme: dark)').matches,splash:!!document.querySelector('.az-splash')})})()",
                     v -> Log.i(TAG, "HISABATI_CHECK " + url + " " + v));
             final boolean sysDark = nightOf(getResources().getConfiguration()) == Configuration.UI_MODE_NIGHT_YES;
             view.evaluateJavascript("matchMedia('(prefers-color-scheme: dark)').matches",
@@ -465,6 +490,7 @@ public class MainActivity extends Activity {
     }
 
     private void openExternalUri(Uri uri) {
+        awayForTask = true;
         // روابط جيت هب القديمة جوه الأقسام (تحميل APK/الإصدارات) بتفتح صفحة التطبيق على جوجل بلاي
         if (uri != null && isGithub(uri.getHost())) { openStore(); return; }
         try {
@@ -562,6 +588,7 @@ public class MainActivity extends Activity {
             String t = intent.getType();
             if (t != null && t.contains("json")) intent.setType("*/*");
             try {
+                awayForTask = true;
                 startActivityForResult(Intent.createChooser(intent, "اختيار ملف"), REQ_FILE_CHOOSER);
             } catch (ActivityNotFoundException e) {
                 filePathCallback = null;
@@ -699,6 +726,7 @@ public class MainActivity extends Activity {
                     handler.post(() -> webView.setBackgroundColor(chromeBg));
                 }
             };
+            awayForTask = true;
             pm.print(job, adapter, PAGE);
         } catch (Exception e) {
             webView.setBackgroundColor(chromeBg);
@@ -832,6 +860,7 @@ public class MainActivity extends Activity {
             send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             Intent chooser = Intent.createChooser(send, "ابعت الـ PDF عن طريق");
             chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            awayForTask = true;
             startActivity(chooser);
         } catch (Exception e) {
             toast("⚠ تعذرت المشاركة");
@@ -839,6 +868,7 @@ public class MainActivity extends Activity {
     }
 
     private void openPdf(File file) {
+        awayForTask = true;
         try {
             Intent view = new Intent(Intent.ACTION_VIEW);
             view.setDataAndType(PdfShareProvider.uriFor(file), "application/pdf");
@@ -923,6 +953,10 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean canSavePdf() { return true; }
 
+        /** شاشة الافتتاح: true مرة واحدة لكل فتحة للتطبيق */
+        @JavascriptInterface
+        public boolean takeSplash() { boolean v = splashPending; splashPending = false; return v; }
+
         /** بيرجّع التوكن للصفحة عن طريق window.__hisabatiAuthResult(id, token, scopes, error) */
         @JavascriptInterface
         public void googleAuthorize(final String id, final String scopes, final boolean interactive) {
@@ -931,6 +965,7 @@ public class MainActivity extends Activity {
     }
 
     private void authorize(String id, String scopes, boolean interactive) {
+        awayForTask = true;
         List<Scope> list = new ArrayList<>();
         for (String sc : (scopes == null ? "" : scopes).split(" ")) if (!sc.isEmpty()) list.add(new Scope(sc));
         AuthorizationRequest req = AuthorizationRequest.builder().setRequestedScopes(list).build();

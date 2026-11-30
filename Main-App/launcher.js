@@ -603,12 +603,11 @@
 
   /* ================= مهنتي ================= */
   const MYTRADE_KEY = 'arzaqi_my_trade_v1';   // جزء من النسخة الاحتياطية (بادئة arzaqi_)
-  const AUTOOPEN_FLAG = 'arzaqi_autoopen_done'; // sessionStorage: الفتح التلقائي مرة واحدة لكل تشغيل
   function myTrade() { const t = byId(lsGet(MYTRADE_KEY)); return t && t.available ? t : null; }
   let afterPick = null;
   function renderTradePick() {
     const cur = myTrade();
-    $('tradeBody').innerHTML = `<p class="set-note first">اختار مهنتك، والتطبيق هيفتح على قسمها على طول كل ما تفتحه — كأنها الشاشة الرئيسية. وكل الأقسام التانية موجودة زي ما هي من «كل الأقسام».</p>
+    $('tradeBody').innerHTML = `<p class="set-note first">اختار مهنتك، وهتلاقيها في الصفحة الرئيسية في كل مرة تفتح فيها — دوسة واحدة وتدخل قسمها، وأسعارك جاهزة.</p>
       <div class="tp-list">${TRADES.filter(t => t.available).map(t => `<button class="tp${cur && cur.id === t.id ? ' on' : ''}" type="button" data-act="pick-trade" data-v="${esc(t.id)}" style="--c:${esc(t.color)}">
           <img src="${esc(tradeIcon(t))}" alt="" width="40" height="40" loading="lazy"><span class="set-row-t"><strong>${esc(t.name)}</strong><small>${esc(t.desc)}</small></span>
           <span class="tp-check" aria-hidden="true">${cur && cur.id === t.id ? '✓' : ''}</span></button>`).join('')}
@@ -619,7 +618,7 @@
     const t = byId(id);
     if (id && (!t || !t.available)) return;
     if (id) lsSet(MYTRADE_KEY, id); else { try { localStorage.removeItem(MYTRADE_KEY); } catch (e) {} }
-    toast(id ? `مهنتك: ${t.name} ✓ — التطبيق هيفتح عليها على طول` : 'التطبيق هيفتح على كل الأقسام');
+    toast(id ? `مهنتك: ${t.name} ✓` : 'اتشالت المهنة — اختار مهنتك من الرئيسية في أي وقت');
     renderMyTrade(); renderShortcuts();
     const next = afterPick; afterPick = null;
     if (next === 'prices' && id) { history.replaceState({ hs: 'layer', layer: 'prices' }, '', location.pathname + location.search); showLayer('prices'); return; }
@@ -642,7 +641,7 @@
     if (!t) {
       c.className = 'my-trade pick' + (dropOpen ? ' open' : '');
       c.style.removeProperty('--c');
-      c.innerHTML = `<div class="mt-intro"><strong>ابدأ بتحديد مهنتك</strong><small>وأرزقي هيفتح على قسمها على طول في كل مرة</small></div>
+      c.innerHTML = `<div class="mt-intro"><strong>ابدأ بتحديد مهنتك</strong><small>وهتلاقيها هنا في كل مرة تفتح فيها — دوسة واحدة وتدخل قسمها</small></div>
         <button class="pick-btn" type="button" data-act="toggle-drop" aria-expanded="${dropOpen}" aria-controls="tradeDrop">${icon('briefcase')}<span>حدد مهنتك</span>${icon('chev', 'pick-chev')}</button>
         ${dropOpen ? dropHTML() : ''}`;
       return;
@@ -685,14 +684,6 @@
       sc('open-account', 'cloud-up', 'النسخ الاحتياطي', acc ? 'جوجل درايف' : 'احفظ شغلك'),
       sc('open-settings', 'gear', 'الإعدادات', 'اللغة والحساب والمزيد')
     ].join('');
-  }
-
-  // أول ما التطبيق يفتح: على قسم المهنة على طول (مرة واحدة لكل تشغيل — الرجوع للرئيسية بيفضل في الرئيسية)
-  function autoOpenMine() {
-    const t = myTrade();
-    let done = false;
-    try { done = sessionStorage.getItem(AUTOOPEN_FLAG) === '1'; sessionStorage.setItem(AUTOOPEN_FLAG, '1'); } catch (e) { done = true; }
-    if (t && !done) openTrade(t.id);
   }
 
   /* ================= أسعاري ================= */
@@ -798,7 +789,7 @@
       <section class="set-group" aria-labelledby="setTrade">
         <h3 id="setTrade" class="set-title">${icon('briefcase')} مهنتي وأسعاري</h3>
         <div class="set-card">
-          <button class="set-link" type="button" data-act="open-trade-pick">${mt ? `<img class="mt-ic" src="${esc(tradeIcon(mt))}" alt="">` : icon('briefcase')}<span class="set-row-t"><strong>${mt ? 'مهنتي: ' + esc(mt.name) : 'اختار مهنتك'}</strong><small>${mt ? 'التطبيق بيفتح على قسمها على طول' : 'والتطبيق يفتح على قسمها على طول كأنه الشاشة الرئيسية'}</small></span>${icon('chev', 'set-chev')}</button>
+          <button class="set-link" type="button" data-act="open-trade-pick">${mt ? `<img class="mt-ic" src="${esc(tradeIcon(mt))}" alt="">` : icon('briefcase')}<span class="set-row-t"><strong>${mt ? 'مهنتي: ' + esc(mt.name) : 'اختار مهنتك'}</strong><small>${mt ? 'بتظهر في الصفحة الرئيسية في كل مرة' : 'وتظهر في الصفحة الرئيسية في كل مرة'}</small></span>${icon('chev', 'set-chev')}</button>
           <button class="set-link" type="button" data-act="open-prices">${icon('tag')}<span class="set-row-t"><strong>أسعاري</strong><small>${mt ? 'أسعار ' + esc(mt.name) + ' اللي بتبدأ بيها أي فاتورة جديدة' : 'حدد أسعارك حسب مهنتك'}</small></span>${icon('chev', 'set-chev')}</button>
         </div>
       </section>
@@ -1030,8 +1021,8 @@
     openTrade(st.id, { push: false });
   } else {
     history.replaceState({ hs: 'home' }, '', location.pathname + location.search);
+    // 2.9.9: الرئيسية (كارت مهنتك + الاختصارات) هي اللي بتظهر في كل فتحة — مفيش فتح تلقائي للقسم
     if (startId && byId(startId) && byId(startId).available) openTrade(startId);
-    else autoOpenMine();
   }
 
   if ('serviceWorker' in navigator && location.protocol !== 'file:' && !NATIVE_APP) {

@@ -1,7 +1,7 @@
 /*
  * «بيانات الصنايعي» + «مهنتي» + «أسعاري» (2.9.7)
  *  - بيانات الصنايعي (الاسم/المسمى/التليفون/العنوان/اللوجو) في أول الإعدادات، وبتظهر في الترحيب وفي المستندات.
- *  - اختيار المهنة: التطبيق بيفتح على قسمها على طول (مرة لكل تشغيل) وكارت «مهنتك» في الرئيسية.
+ *  - اختيار المهنة: كارت «مهنتك» في الرئيسية في كل فتحة (دوسة بتفتح قسمها).
  *  - «أسعاري»: الأسعار بتتحفظ في arzaqi_prices_v1، والأقسام بتبدأ بيها أي فاتورة/بند جديد؛
  *    والأقسام اللي عندها قايمة أسعار جواها بتتفتح عليها على طول.
  * usage: node tests/prices.e2e.js http://127.0.0.1:8790/
@@ -64,14 +64,13 @@ const NOGUIDE = () => { try { localStorage.setItem('arzaqi_guide_off', '1'); } c
     check('اتحفظت المهنة واتفتح قسمها', await p.evaluate(() => localStorage.getItem('arzaqi_my_trade_v1')) === 'carpentry' && await p.evaluate(() => window.__hisabatiLauncher.current) === 'carpentry');
     await p.evaluate(() => window.__hisabatiLauncher.goHome()); await p.waitForTimeout(900);
     check('الكارت بقى «مهنتك: النجارة» وزرار «تغيير المهنة»', await p.evaluate(() => { const t = document.querySelector('#myTradeCard').innerText; return /مهنتك/.test(t) && /النجارة/.test(t) && /تغيير المهنة/.test(t); }));
-    // تشغيل جديد → بيفتح على النجارة
+    // 2.9.9: تشغيل جديد → الصفحة الرئيسية بكارت المهنة (مش فتح تلقائي للقسم)
     const p2 = await (await b.newContext({ viewport: { width: 390, height: 844 }, storageState: await ctx.storageState() })).newPage();
     await p2.goto(BASE + 'Main-App/'); await p2.waitForTimeout(1500);
-    check('تشغيل جديد: التطبيق فتح على قسم النجارة على طول', await p2.evaluate(() => window.__hisabatiLauncher.current) === 'carpentry');
-    await p2.evaluate(() => window.__hisabatiLauncher.goHome()); await p2.waitForTimeout(900);
-    check('«كل الأقسام» بترجّع للرئيسية', await p2.evaluate(() => window.__hisabatiLauncher.current) == null);
-    await p2.reload(); await p2.waitForTimeout(1200);
-    check('وفي نفس التشغيل ما بيفتحش تاني لوحده', await p2.evaluate(() => window.__hisabatiLauncher.current) == null);
+    check('تشغيل جديد: الصفحة الرئيسية هي اللي ظهرت (من غير فتح القسم لوحده)', await p2.evaluate(() => window.__hisabatiLauncher.current) == null);
+    check('وفيها كارت «مهنتك: النجارة»', /النجارة/.test(await p2.textContent('#myTradeCard')));
+    await p2.click('#myTradeCard [data-act="open-my-trade"]'); await p2.waitForTimeout(1200);
+    check('دوسة على الكارت بتفتح قسم النجارة', await p2.evaluate(() => window.__hisabatiLauncher.current) === 'carpentry');
     await p2.context().close();
     // من غير مهنة تاني
     await p.click('#settingsBtn'); await p.waitForTimeout(400);
