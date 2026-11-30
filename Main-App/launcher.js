@@ -31,7 +31,7 @@
   const initial = t => esc(t.name.replace(/^ال/, '').slice(0, 1));
 
   // جوه تطبيق الأندرويد المستقل: كل قسم بيتفتح كصفحة كاملة (مش iframe) علشان طباعة أندرويد
-  // تطبع فاتورة القسم نفسها، والتطبيق بيعرض شريط "كل المهن" بشكل أصلي فوقها.
+  // تطبع فاتورة القسم نفسها، والتطبيق بيعرض شريط "الرئيسية" بشكل أصلي فوقها.
   const NATIVE_APP = !!(window.HisabatiNative && typeof window.HisabatiNative.isNative === 'function' && window.HisabatiNative.isNative());
 
   let current = null;   // القسم المفتوح
@@ -88,9 +88,7 @@
     $('greet').textContent = greeting();
     renderAccountBtn();
     renderMyTrade();
-    renderResume();
-    renderProfileCard();
-    renderGrid();
+    renderShortcuts();
     renderCloudCard();
   }
 
@@ -102,42 +100,6 @@
       ? `<img src="${esc(acc.picture)}" alt="" referrerpolicy="no-referrer">`
       : icon('user');
     b.setAttribute('aria-label', acc ? `حسابي: ${acc.name}` : 'تسجيل الدخول والنسخ الاحتياطي');
-  }
-
-  function renderResume() {
-    const t = byId(lsGet(LAST_KEY));
-    const r = $('resumeCard');
-    if (!t || !t.available) { r.hidden = true; return; }
-    r.hidden = false;
-    r.style.setProperty('--c', t.color);
-    r.dataset.resume = t.id;
-    r.innerHTML = `<img src="${esc(tradeIcon(t))}" alt="">
-      <span class="resume-text"><small>كمّل شغلك في</small><strong>قسم ${esc(t.name)}</strong></span>
-      <span class="go">${icon('arrow')}</span>`;
-  }
-
-  function renderGrid() {
-    const last = lsGet(LAST_KEY);
-    $('tradeGrid').innerHTML = TRADES.map((t, i) => {
-      const style = `--c:${esc(t.color)};--i:${i}`;
-      if (!t.available) {
-        return `<button class="trade" type="button" disabled style="${style}" aria-disabled="true">
-          <div class="trade-icon" aria-hidden="true">${initial(t)}</div>
-          <div class="trade-name">${esc(t.name)}</div>
-          <div class="trade-desc">قسم جديد في الطريق</div>
-          <div class="trade-foot"><span class="pill">قريباً</span></div>
-        </button>`;
-      }
-      return `<button class="trade" type="button" data-trade="${esc(t.id)}" style="${style}">
-        <div class="trade-icon"><img src="${esc(tradeIcon(t))}" alt="" width="56" height="56" loading="lazy"></div>
-        <div class="trade-name">${esc(t.name)}</div>
-        <div class="trade-desc">${esc(t.desc)}</div>
-        <div class="trade-foot">
-          ${last === t.id ? '<span class="pill last">آخر استخدام</span>' : '<span></span>'}
-          <span class="go">${icon('arrow')}</span>
-        </div>
-      </button>`;
-    }).join('');
   }
 
   function renderCloudCard() {
@@ -279,7 +241,7 @@
   function finishHoming() { if (homing) { clearTimeout(homing.timer); homing = null; } }
 
   /* ================= الطبقات: القائمة والحساب ================= */
-  const LAYERS = { menu: 'drawer', account: 'accountSheet', profile: 'profileSheet', settings: 'settingsSheet', dev: 'devSheet', trade: 'tradeSheet', prices: 'pricesSheet' };
+  const LAYERS = { account: 'accountSheet', profile: 'profileSheet', settings: 'settingsSheet', dev: 'devSheet', trade: 'tradeSheet', prices: 'pricesSheet' };
   let layerReturnFocus = null;
   function openLayerName() { for (const [n, id] of Object.entries(LAYERS)) if ($(id).classList.contains('open')) return n; return null; }
   function showLayer(name) {
@@ -289,7 +251,6 @@
     if (!layerReturnFocus) layerReturnFocus = document.activeElement;
     el.classList.add('open'); el.setAttribute('aria-hidden', 'false');
     document.body.classList.add('locked');
-    if (name === 'menu') $('menuBtn').setAttribute('aria-expanded', 'true');
     if (name === 'account') renderAccountSheet();
     if (name === 'profile') fillProfileForm();
     if (name === 'settings') renderSettings();
@@ -301,7 +262,6 @@
   function hideLayers(keepFocus) {
     let had = false;
     for (const id of Object.values(LAYERS)) { const el = $(id); if (el.classList.contains('open')) { had = true; el.classList.remove('open'); el.setAttribute('aria-hidden', 'true'); } }
-    $('menuBtn').setAttribute('aria-expanded', 'false');
     document.body.classList.remove('locked');
     if (had && !keepFocus && layerReturnFocus && layerReturnFocus.focus) { layerReturnFocus.focus(); layerReturnFocus = null; }
   }
@@ -317,7 +277,7 @@
     if (history.state && history.state.hs === 'layer') history.back();
     else hideLayers();
   }
-  ['drawer', 'accountSheet', 'profileSheet', 'settingsSheet', 'devSheet', 'tradeSheet', 'pricesSheet'].forEach(id => $(id).addEventListener('click', e => { if (e.target.closest('[data-close]')) closeLayer(); }));
+  ['accountSheet', 'profileSheet', 'settingsSheet', 'devSheet', 'tradeSheet', 'pricesSheet'].forEach(id => $(id).addEventListener('click', e => { if (e.target.closest('[data-close]')) closeLayer(); }));
 
   window.addEventListener('popstate', e => {
     const s = e.state;
@@ -345,53 +305,6 @@
       history.replaceState({ hs: 'home' }, '', location.pathname + location.search);
       closeTrade();
     }
-  });
-
-  /* ================= القائمة ================= */
-  function renderDrawer() {
-    $('drawerTrades').innerHTML = TRADES.map(t => {
-      const style = `--c:${esc(t.color)}`;
-      if (!t.available) {
-        return `<div class="dt soon" style="${style}"><div class="dt-sum">
-          <div class="dt-icon" aria-hidden="true">${initial(t)}</div>
-          <div class="dt-text"><strong>${esc(t.name)}</strong><small>${esc(t.about)}</small></div>
-          <span class="soon-tag">قريباً</span></div></div>`;
-      }
-      return `<details class="dt" style="${style}">
-        <summary>
-          <div class="dt-icon"><img src="${esc(tradeIcon(t))}" alt="" width="40" height="40" loading="lazy"></div>
-          <div class="dt-text"><strong>${esc(t.name)}</strong><small>${esc(t.desc)}</small></div>
-          ${icon('chev', 'dt-chev')}
-        </summary>
-        <div class="dt-body">
-          <p>${esc(t.about)}</p>
-          <ul>${t.features.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
-          <button class="dt-open" type="button" data-open="${esc(t.id)}">افتح قسم ${esc(t.name)}</button>
-        </div>
-      </details>`;
-    }).join('');
-  }
-  $('drawer').addEventListener('click', e => {
-    const go = e.target.closest('[data-goto]');
-    if (go) {
-      if (go.dataset.goto === 'account') { openLayer('account'); return; }
-      if (go.dataset.goto === 'profile') { openLayer('profile'); return; }
-      if (go.dataset.goto === 'settings') { openLayer('settings'); return; }
-      if (go.dataset.goto === 'dev') {
-        closeLayer();
-        setTimeout(() => { const d = document.querySelector('.dev-card'); d.scrollIntoView({ behavior: 'smooth', block: 'center' }); d.classList.remove('flash'); void d.offsetWidth; d.classList.add('flash'); }, 300);
-      }
-      return;
-    }
-    const b = e.target.closest('[data-open]');
-    if (!b) return;
-    const id = b.dataset.open;
-    // خطوة القائمة بتتبدل بخطوة القسم: الرجوع من القسم يروح للرئيسية على طول
-    if (history.state && history.state.hs === 'layer') history.replaceState({ hs: 'app', id }, '', '#' + id);
-    else history.pushState({ hs: 'app', id }, '', '#' + id);
-    layerReturnFocus = null;
-    hideLayers(true);
-    openTrade(id, { push: false });
   });
 
   /* ================= الحساب والنسخ الاحتياطي ================= */
@@ -622,6 +535,8 @@
       case 'open-dev': openLayer('dev', openLayerName() === 'settings'); break;
       case 'open-trade-pick': openLayer('trade', openLayerName() === 'settings'); break;
       case 'pick-trade': pickTrade(a.dataset.v); break;
+      case 'toggle-drop': toggleDrop(); break;
+      case 'choose-trade': chooseTrade(a.dataset.v); break;
       case 'open-prices': openPrices(); break;
       case 'open-my-trade': if (myTrade()) { hideLayers(true); openTrade(myTrade().id); } break;
       case 'prices-in-section': openPricesInSection(); break;
@@ -637,17 +552,7 @@
   /* ================= بياناتي في الفاتورة (مشتركة بين كل الأقسام) ================= */
   const PROFILE_KEY = 'arzaqi_profile_v1';
   function getProfile() { try { return JSON.parse(lsGet(PROFILE_KEY) || '{}') || {}; } catch (e) { return {}; } }
-  function renderProfileCard() {
-    const p = getProfile();
-    const c = $('profileCard');
-    const filled = !!(p.name || p.phone);
-    c.classList.toggle('filled', filled);
-    c.innerHTML = `<span class="pc-logo">${p.logo ? `<img src="${esc(p.logo)}" alt="">` : icon('doc')}</span>
-      <span class="pc-text">${filled
-        ? `<strong>${esc(p.name || 'بياناتي')}</strong><small>${esc([p.trade, p.phone].filter(Boolean).join(' · ') || 'دوس لتعديل بياناتك')}</small>`
-        : `<strong>ضيف بياناتك للفاتورة</strong><small>اسمك ولوجو ورقم تليفونك يظهروا فوق في كل فاتورة</small>`}</span>
-      <span class="go">${icon('arrow')}</span>`;
-  }
+  function renderProfileCard() { renderShortcuts(); }
   let pfLogo = '';
   function setLogoPreview() {
     const pv = $('pfLogoPreview');
@@ -715,28 +620,73 @@
     if (id && (!t || !t.available)) return;
     if (id) lsSet(MYTRADE_KEY, id); else { try { localStorage.removeItem(MYTRADE_KEY); } catch (e) {} }
     toast(id ? `مهنتك: ${t.name} ✓ — التطبيق هيفتح عليها على طول` : 'التطبيق هيفتح على كل الأقسام');
-    renderMyTrade();
+    renderMyTrade(); renderShortcuts();
     const next = afterPick; afterPick = null;
     if (next === 'prices' && id) { history.replaceState({ hs: 'layer', layer: 'prices' }, '', location.pathname + location.search); showLayer('prices'); return; }
     closeLayer();
     if (openLayerName() === 'settings') renderSettings();
   }
+  // الرئيسية: «حدد مهنتك» بقايمة منسدلة بكل الأقسام (الأقسام مش ظاهرة برّه غير هنا)
+  let dropOpen = false;
+  function dropHTML() {
+    const cur = myTrade();
+    return `<div class="drop" id="tradeDrop" role="listbox" aria-label="الأقسام">
+      <label class="drop-search">${icon('grid')}<input id="tradeSearch" type="search" placeholder="دوّر على مهنتك…" autocomplete="off"></label>
+      <div class="drop-list">${TRADES.filter(t => t.available).map(t => `<button class="drop-item${cur && cur.id === t.id ? ' on' : ''}" type="button" role="option" data-act="choose-trade" data-v="${esc(t.id)}" data-q="${esc(t.name + ' ' + t.desc)}" style="--c:${esc(t.color)}">
+          <img src="${esc(tradeIcon(t))}" alt="" width="38" height="38" loading="lazy"><span class="set-row-t"><strong>${esc(t.name)}</strong><small>${esc(t.desc)}</small></span>${cur && cur.id === t.id ? '<span class="drop-check">✓</span>' : ''}</button>`).join('')}</div>
+    </div>`;
+  }
   function renderMyTrade() {
     const c = $('myTradeCard');
     const t = myTrade();
     if (!t) {
-      c.className = 'my-trade block empty';
-      c.innerHTML = `<div class="mt-row"><span class="mt-icon">${icon('briefcase')}</span><span class="set-row-t"><strong>اختار مهنتك</strong><small>والتطبيق يفتح على قسمها على طول، وحدد أسعارك مرة واحدة</small></span>
-        <button class="btn primary mt-btn" type="button" data-act="open-trade-pick">اختار</button></div>`;
+      c.className = 'my-trade pick' + (dropOpen ? ' open' : '');
+      c.style.removeProperty('--c');
+      c.innerHTML = `<div class="mt-intro"><strong>ابدأ بتحديد مهنتك</strong><small>وأرزقي هيفتح على قسمها على طول في كل مرة</small></div>
+        <button class="pick-btn" type="button" data-act="toggle-drop" aria-expanded="${dropOpen}" aria-controls="tradeDrop">${icon('briefcase')}<span>حدد مهنتك</span>${icon('chev', 'pick-chev')}</button>
+        ${dropOpen ? dropHTML() : ''}`;
       return;
     }
-    c.className = 'my-trade block';
+    c.className = 'my-trade set' + (dropOpen ? ' open' : '');
     c.style.setProperty('--c', t.color);
-    c.innerHTML = `<div class="mt-row"><img class="mt-img" src="${esc(tradeIcon(t))}" alt="" width="52" height="52"><span class="set-row-t"><small>مهنتك</small><strong>${esc(t.name)}</strong></span>
-        <button class="icon-plain" type="button" data-act="open-trade-pick" aria-label="تغيير المهنة">${icon('briefcase')}</button></div>
-      <div class="mt-actions"><button class="btn navy" type="button" data-act="open-my-trade">${icon('arrow')} افتح القسم</button>
-        <button class="btn ghost" type="button" data-act="open-prices">${icon('tag')} أسعاري</button></div>`;
+    c.innerHTML = `<button class="mt-main" type="button" data-act="open-my-trade">
+        <img class="mt-img" src="${esc(tradeIcon(t))}" alt="" width="56" height="56">
+        <span class="set-row-t"><small>مهنتك</small><strong>${esc(t.name)}</strong><span class="mt-desc">${esc(t.desc)}</span></span>
+        <span class="mt-go">${icon('arrow')}</span></button>
+      <button class="mt-change" type="button" data-act="toggle-drop" aria-expanded="${dropOpen}" aria-controls="tradeDrop">تغيير المهنة ${icon('chev', 'pick-chev')}</button>
+      ${dropOpen ? dropHTML() : ''}`;
   }
+  function toggleDrop(force) {
+    dropOpen = typeof force === 'boolean' ? force : !dropOpen;
+    renderMyTrade();
+    if (dropOpen) setTimeout(() => { const d = $('tradeDrop'); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 30);
+  }
+  function chooseTrade(id) {
+    const t = byId(id); if (!t || !t.available) return;
+    lsSet(MYTRADE_KEY, id);
+    dropOpen = false;
+    renderMyTrade(); renderShortcuts();
+    toast(`مهنتك: ${t.name} ✓`);
+    openTrade(id);
+  }
+  document.addEventListener('input', e => {
+    if (e.target.id !== 'tradeSearch') return;
+    const q = e.target.value.trim();
+    document.querySelectorAll('#tradeDrop .drop-item').forEach(b => { b.hidden = !!q && b.dataset.q.indexOf(q) < 0; });
+  });
+
+  // الاختصارات
+  function renderShortcuts() {
+    const t = myTrade(), p = getProfile(), acc = Cloud.account();
+    const sc = (act, ic, label, sub) => `<button class="sc" type="button" data-act="${act}"><span class="sc-ic">${icon(ic)}</span><span class="sc-t"><strong>${label}</strong><small>${esc(sub)}</small></span></button>`;
+    $('shortcutGrid').innerHTML = [
+      sc('open-prices', 'tag', 'أسعاري', t ? 'أسعار ' + t.name : 'حدد أسعارك'),
+      sc('open-profile', 'user', 'بيانات الصنايعي', p.name || 'اسمك ولوجو للفواتير'),
+      sc('open-account', 'cloud-up', 'النسخ الاحتياطي', acc ? 'جوجل درايف' : 'احفظ شغلك'),
+      sc('open-settings', 'gear', 'الإعدادات', 'اللغة والحساب والمزيد')
+    ].join('');
+  }
+
   // أول ما التطبيق يفتح: على قسم المهنة على طول (مرة واحدة لكل تشغيل — الرجوع للرئيسية بيفضل في الرئيسية)
   function autoOpenMine() {
     const t = myTrade();
@@ -1051,25 +1001,10 @@
     lsSet(THEME_KEY, next);
   }
 
-  /* ================= المطوّر ================= */
-  (function dev() {
-    const d = CFG.developer || {};
-    if (d.photo) $('devPhoto').src = d.photo;
-    if (d.name) { $('devName').textContent = d.name; $('devPhoto').alt = d.name; }
-    if (d.role) $('devRole').textContent = d.role;
-    $('devWa').href = 'https://wa.me/' + (d.whatsapp || '');
-    $('devFb').href = d.facebook || '#';
-    $('devTel').href = 'tel:+' + (d.whatsapp || '');
-    $('devTel').setAttribute('aria-label', 'اتصال ' + (d.phoneDisplay || ''));
-  })();
-
   /* ================= تشغيل ================= */
-  $('tradeGrid').addEventListener('click', e => { const b = e.target.closest('[data-trade]'); if (b) openTrade(b.dataset.trade); });
-  $('resumeCard').addEventListener('click', () => { const id = $('resumeCard').dataset.resume; if (id) openTrade(id); });
   $('homeBtn').addEventListener('click', goHome);
   $('themeBtn').addEventListener('click', toggleTheme);
   $('settingsBtn').addEventListener('click', () => openLayer('settings'));
-  $('menuBtn').addEventListener('click', () => openLayer('menu'));
   $('accountBtn').addEventListener('click', () => { openLayer('account'); if (Cloud.hasToken()) loadBackups(); });
   $('retryBtn').addEventListener('click', () => { const t = current; if (!t) return; destroyFrame(); current = null; openTrade(t.id, { push: false }); });
   document.addEventListener('keydown', e => {
@@ -1079,7 +1014,6 @@
     else if (openLayerName()) closeLayer();
   });
 
-  renderDrawer();
   renderHome();
   afterReset();
   Cloud.preload();

@@ -147,7 +147,7 @@ Binary files Gypsum/icons/icon-maskable-512.png and Trade-Modules/Gypsum/icons/i
  'use strict';
 -const APP_VERSION = '1.0.0';
 -const VIEW_TITLES = { home: 'حساباتي للجبس', projects: 'المشروعات', calc: 'الحاسبات', more: 'المزيد' };
-+const APP_VERSION = '1.0.6';
++const APP_VERSION = '1.0.7';
 +const VIEW_TITLES = { home: 'أرزقي | Arzoqi', projects: 'المشروعات', calc: 'الحاسبات', more: 'المزيد' };
  let currentView = 'home';
  
@@ -460,7 +460,7 @@ Binary files Gypsum/icons/icon-maskable-512.png and Trade-Modules/Gypsum/icons/i
   * عند إصدار تحديث: غيّر SW_VERSION هنا + APP_VERSION في js/app.js + version.json
   */
 -const SW_VERSION = "1.0.0";
-+const SW_VERSION = "1.0.6";
++const SW_VERSION = "1.0.7";
  const APP_CACHE = "hgyp-app-" + SW_VERSION;
  const RUNTIME_CACHE = "hgyp-runtime";
  const APP_FILES = [
@@ -522,11 +522,11 @@ Binary files Gypsum/icons/icon-maskable-512.png and Trade-Modules/Gypsum/icons/i
      event.respondWith(fetch(req).catch(() => caches.match(req)));
 --- Gypsum/version.json
 +++ Trade-Modules/Gypsum/version.json
-@@ -1,11 +1,15 @@
+@@ -1,11 +1,16 @@
  {
 -  "version": "1.0.0",
 -  "date": "2026-11-17",
-+  "version": "1.0.6",
++  "version": "1.0.7",
 +  "date": "2026-12-01",
    "notes": [
 -    "الإصدار الأول من حساباتي للجبس والديكورات",
@@ -534,6 +534,7 @@ Binary files Gypsum/icons/icon-maskable-512.png and Trade-Modules/Gypsum/icons/i
 -    "حاسبات الجبس البلدي والكرانيش والبانوهات والروزتات",
 -    "مشروعات وعملاء ومخزون وعمال ومصروفات ونوتة",
 -    "فواتير ومقايسات وعروض أسعار ومستخلصات وتقارير أرباح PDF"
++    "شكل جديد عصري: ألوان أفتح وأهدى، شريط علوي فاتح، كروت وأزرار أنعم، وشريط تنقل سفلي أنضف — في الفاتح والليلي (نفس الشاشات والوظايف بالظبط)",
 +    "«أسعاري» من الإعدادات: أي بند جديد (يدوي أو من الحاسبات) بيبدأ بسعر مصنعيتك للقسم وطريقة الحساب",
 +    "بيانات الصنايعي من الإعدادات (الاسم والمسمى الوظيفي والتليفون والعنوان واللوجو) بتظهر في كل المستندات، والعنوان بقى بيتاخد منها لو القسم ما كتبش عنوان",
 +    "زرار «حفظ PDF» جديد جنب «طباعة» في كل المستندات: بيحفظ نفس المستند PDF على موبايلك (التنزيلات ← Arzoqi) ومنه «مشاركة» تبعته واتساب أو ماسنجر على طول",

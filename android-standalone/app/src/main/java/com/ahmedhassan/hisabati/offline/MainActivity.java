@@ -8,7 +8,7 @@
  * (HesabatyApp / HesabatiPlumbingApp / HesabatiHvacApp / HFloorApp / PlasterApp) بنفس الوظائف:
  *   الطباعة وحفظ PDF، حفظ النسخ الاحتياطية في التنزيلات، فتح واتساب وفيسبوك، رقم الإصدار.
  * وبيضيف:
- *   - كل قسم بيتفتح كصفحة كاملة، وفوقه شريط "كل المهن" للرجوع للرئيسية.
+ *   - كل قسم بيتفتح كصفحة كاملة، وفوقه شريط "الرئيسية" للرجوع للصفحة الرئيسية.
  *   - تسجيل الدخول بجوجل وصلاحية درايف بشكل أصلي (HisabatiNative) — جوجل بتمنعه جوه WebView.
  *   - زرار الرجوع: يقفل نافذة القسم الأول، وبعدها يرجع للصفحة السابقة، وبعدها يخرج.
  */
@@ -99,7 +99,12 @@ public class MainActivity extends Activity {
     private static final String HOME_URL = BASE + "Main-App/index.html";
     /** صفحة التطبيق على جوجل بلاي: التحديثات بتيجي من المتجر بس */
     private static final String STORE_URL = "https://play.google.com/store/apps/details?id=com.ahmedhassan.arzaqi";
-    private static final int NAVY = Color.parseColor("#002624");
+    /** ألوان الإطار (2.9.8): نفس خلفية الأقسام الجديدة — فاتح أو ليلي زي الموبايل */
+    private static final int BG_LIGHT = Color.parseColor("#f4f7f6"), BG_DARK = Color.parseColor("#0b1213");
+    private static final int FG_LIGHT = Color.parseColor("#0e1f1d"), FG_DARK = Color.parseColor("#e8f0ef");
+    private static final int LINE_LIGHT = Color.parseColor("#e3eae9"), LINE_DARK = Color.parseColor("#233233");
+    private int chromeBg = BG_LIGHT;
+    private TextView homeBtn;
     private static final int REQ_FILE_CHOOSER = 1001;
     private static final int REQ_STORAGE = 1002;
     private static final int REQ_AUTH = 1003;
@@ -143,21 +148,21 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        getWindow().setStatusBarColor(NAVY);
-        getWindow().setNavigationBarColor(NAVY);
+        chromeBg = nightOf(getResources().getConfiguration()) == Configuration.UI_MODE_NIGHT_YES ? BG_DARK : BG_LIGHT;
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(NAVY);
+        root.setBackgroundColor(chromeBg);
         root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
 
         root.addView(buildSectionBar(), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52)));
 
         webView = new WebView(this);
-        webView.setBackgroundColor(NAVY);
+        webView.setBackgroundColor(chromeBg);
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         root.addView(webView, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         setContentView(root);
+        applyChrome(nightOf(getResources().getConfiguration()) == Configuration.UI_MODE_NIGHT_YES);
 
         // أندرويد 15+ بيرسم التطبيق تحت شريط الحالة: نسيب مسافة قد الأشرطة والكيبورد
         if (Build.VERSION.SDK_INT >= 30) {
@@ -212,6 +217,7 @@ public class MainActivity extends Activity {
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         int night = nightOf(newConfig);
+        if (night != lastNight) applyChrome(night == Configuration.UI_MODE_NIGHT_YES);
         if (lastNight != -1 && night != lastNight && webView != null) {
             final boolean dark = night == Configuration.UI_MODE_NIGHT_YES;
             handler.postDelayed(() -> {
@@ -226,28 +232,48 @@ public class MainActivity extends Activity {
         lastNight = night;
     }
 
+    /** شريط الحالة والتنقل وشريط «الرئيسية» فوق القسم: بنفس ألوان الصفحة (فاتح/ليلي) */
+    @SuppressWarnings("deprecation")
+    private void applyChrome(boolean dark) {
+        chromeBg = dark ? BG_DARK : BG_LIGHT;
+        int fg = dark ? FG_DARK : FG_LIGHT, line = dark ? LINE_DARK : LINE_LIGHT;
+        getWindow().setStatusBarColor(chromeBg);
+        getWindow().setNavigationBarColor(chromeBg);
+        View decor = getWindow().getDecorView();
+        int f = decor.getSystemUiVisibility();
+        int lightFlags = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | (Build.VERSION.SDK_INT >= 26 ? View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : 0);
+        decor.setSystemUiVisibility(dark ? (f & ~lightFlags) : (f | lightFlags));
+        if (sectionBar != null) {
+            sectionBar.setBackgroundColor(chromeBg);
+            sectionTitle.setTextColor(fg);
+            homeBtn.setTextColor(fg);
+            GradientDrawable bg = new GradientDrawable();
+            bg.setColor(dark ? Color.parseColor("#121b1c") : Color.WHITE);
+            bg.setStroke(dp(1), line);
+            bg.setCornerRadius(dp(12));
+            homeBtn.setBackground(bg);
+        }
+        if (webView != null) webView.setBackgroundColor(chromeBg);
+    }
+
     private View buildSectionBar() {
         sectionBar = new LinearLayout(this);
         sectionBar.setOrientation(LinearLayout.HORIZONTAL);
         sectionBar.setGravity(Gravity.CENTER_VERTICAL);
         sectionBar.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         sectionBar.setPadding(dp(10), 0, dp(10), 0);
-        sectionBar.setBackgroundColor(Color.parseColor("#001715"));
+        sectionBar.setBackgroundColor(chromeBg);
         sectionBar.setVisibility(View.GONE);
 
         TextView home = new TextView(this);
-        home.setText("▦  كل المهن");
-        home.setTextColor(Color.WHITE);
+        homeBtn = home;
+        home.setText("⌂  الرئيسية");
+        home.setTextColor(FG_LIGHT);
         home.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         home.setTypeface(Typeface.DEFAULT_BOLD);
         home.setGravity(Gravity.CENTER);
         home.setPadding(dp(12), 0, dp(12), 0);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Color.argb(20, 255, 255, 255));
-        bg.setStroke(dp(1), Color.argb(46, 255, 255, 255));
-        bg.setCornerRadius(dp(11));
-        home.setBackground(bg);
-        home.setContentDescription("الرجوع لكل المهن");
+        home.setContentDescription("الرجوع للرئيسية");
         home.setOnClickListener(v -> goHome());
         sectionBar.addView(home, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(38)));
 
@@ -257,7 +283,7 @@ public class MainActivity extends Activity {
         sectionBar.addView(sectionIcon, ip);
 
         sectionTitle = new TextView(this);
-        sectionTitle.setTextColor(Color.WHITE);
+        sectionTitle.setTextColor(FG_LIGHT);
         sectionTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         sectionTitle.setTypeface(Typeface.DEFAULT_BOLD);
         sectionTitle.setSingleLine(true);
@@ -670,12 +696,12 @@ public class MainActivity extends Activity {
                                               android.os.CancellationSignal c, WriteResultCallback cb) { inner.onWrite(pages, dest, c, cb); }
                 @Override public void onFinish() {
                     inner.onFinish();
-                    handler.post(() -> webView.setBackgroundColor(NAVY));
+                    handler.post(() -> webView.setBackgroundColor(chromeBg));
                 }
             };
             pm.print(job, adapter, PAGE);
         } catch (Exception e) {
-            webView.setBackgroundColor(NAVY);
+            webView.setBackgroundColor(chromeBg);
             toast("تعذر فتح الطباعة على هذا الجهاز");
         }
     }
@@ -708,7 +734,7 @@ public class MainActivity extends Activity {
             ArzoqiPdfWriter.write(adapter, attrs, out, new ArzoqiPdfWriter.Done() {
                 @Override public void onDone(File file, int pages) {
                     handler.post(() -> {
-                        webView.setBackgroundColor(NAVY);
+                        webView.setBackgroundColor(chromeBg);
                         Log.i(TAG, "HISABATI_PDF ok pages=" + pdfPages(file, pages) + " bytes=" + file.length() + " name=" + file.getName());
                         publishPdf(file);
                     });
@@ -735,7 +761,7 @@ public class MainActivity extends Activity {
     /** لو الجهاز ما سمحش بالحفظ المباشر: نافذة الطباعة العادية وفيها «حفظ كـ PDF» */
     private void pdfFallback(String job, String why) {
         Log.w(TAG, "HISABATI_PDF fallback " + why);
-        webView.setBackgroundColor(NAVY);
+        webView.setBackgroundColor(chromeBg);
         toast("اختار «حفظ كـ PDF» من نافذة الطباعة");
         showPrintDialog(job);
     }

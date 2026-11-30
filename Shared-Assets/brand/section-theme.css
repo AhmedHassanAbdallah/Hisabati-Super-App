@@ -5,28 +5,40 @@
  * (تيل لوجو Arzoqi + برتقالي وأصفر القوس) — من غير ما نعدّل ملفات التصميم الأصلية للقسم.
  */
 :root {
-  --navy-950: #001715;
-  --navy-900: #002624;
-  --navy-800: #033935;
-  --navy-700: #0b5450;
-  --navy-600: #0f847d;
-  --orange-400: #ff9a3c;
-  --orange-500: #f17700;
-  --orange-600: #ee6300;
-  --amber-400: #fbbf00;
-  --primary-soft: #e0f3f1;
-  --accent-soft: #fff4d1;
-  --bg: #eff6f6;
-  --border: #dbeae8;
+  /* 2.9.8: تيل أرزقي أعصر وأفتح + برتقالي القوس، وخلفيات محايدة هادية */
+  --navy-950: #042f2e;
+  --navy-900: #134e4a;
+  --navy-800: #115e59;
+  --navy-700: #0f766e;
+  --navy-600: #0d9488;
+  --orange-400: #fb923c;
+  --orange-500: #f97316;
+  --orange-600: #ea580c;
+  --amber-400: #f59e0b;
+  --accent: #f97316;
+  --primary: #0f766e;
+  --primary-soft: #e3f5f2;
+  --accent-soft: #fff1e6;
+  --bg: #f4f7f6;
+  --surface: #ffffff;
+  --surface-2: #f1f5f4;
+  --border: #e3eae9;
+  --text: #0e1f1d;
+  --muted: #5f716f;
+  --radius: 20px;
+  --shadow-sm: 0 1px 2px rgba(15,40,38,.05), 0 2px 8px rgba(15,40,38,.04);
+  --shadow-md: 0 12px 30px rgba(15,40,38,.10);
 }
 :root[data-theme="dark"] {
-  --bg: #001210; --surface: #012523; --surface-2: #02302d; --border: #034743;
-  --text: #e7f3f2; --muted: #99bdb9; --primary: #71c7c0; --primary-soft: #003633; --accent-soft: #3a2a05;
+  --bg: #0b1213; --surface: #121b1c; --surface-2: #182425; --border: #233233;
+  --text: #e8f0ef; --muted: #94a7a5; --primary: #2dd4bf; --primary-soft: rgba(45,212,191,.13); --accent-soft: rgba(249,115,22,.15);
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.35); --shadow-md: 0 12px 30px rgba(0,0,0,.45);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #001210; --surface: #012523; --surface-2: #02302d; --border: #034743;
-    --text: #e7f3f2; --muted: #99bdb9; --primary: #71c7c0; --primary-soft: #003633; --accent-soft: #3a2a05;
+    --bg: #0b1213; --surface: #121b1c; --surface-2: #182425; --border: #233233;
+    --text: #e8f0ef; --muted: #94a7a5; --primary: #2dd4bf; --primary-soft: rgba(45,212,191,.13); --accent-soft: rgba(249,115,22,.15);
+    --shadow-sm: 0 1px 2px rgba(0,0,0,.35); --shadow-md: 0 12px 30px rgba(0,0,0,.45);
   }
 }
 
@@ -56,3 +68,39 @@ body *:not(code):not(pre):not(kbd):not(samp):not(svg):not(svg *) { font-family: 
   background: rgba(255,255,255,.14); color: #bae6fd; padding: 0 7px; border-radius: 99px;
   margin-inline-start: 6px; vertical-align: middle; white-space: nowrap;
 }
+
+
+/* =====================================================================
+   2.9.8 — شكل عصري لكل الأقسام (نفس الشاشات والوظايف بالظبط، الشكل بس)
+   شريط علوي فاتح زجاجي، كارت ملخص بتيل أفتح، كروت وأزرار بزوايا أنعم وظلال خفيفة، وشريط تنقل سفلي أنضف.
+   ===================================================================== */
+body { background: var(--bg); }
+.app-header {
+  background: color-mix(in srgb, var(--bg) 84%, transparent) !important; color: var(--text) !important;
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 1px 0 var(--border) !important;
+}
+.app-header h1, .app-header .titles, .app-header .titles * { color: var(--text); }
+.app-header .sub { color: var(--muted) !important; }
+.app-header .brand-ic { box-shadow: var(--shadow-sm); border: 1px solid var(--border); }
+.app-header .icon-btn { background: var(--surface) !important; border: 1px solid var(--border) !important; color: var(--text) !important; box-shadow: var(--shadow-sm); }
+.app-header .icon-btn.accent { background: linear-gradient(135deg, var(--orange-400), var(--orange-600)) !important; border-color: transparent !important; color: #fff !important; }
+#tabTitle::after, #appHeader .brand-ic + .titles h1::after { background: var(--primary-soft); color: var(--primary); }
+.hero {
+  background: radial-gradient(120% 140% at 100% 0%, #14b8a6 0%, #0f766e 42%, #134e4a 100%) !important;
+  border-radius: 24px; box-shadow: 0 14px 30px color-mix(in srgb, #0f766e 28%, transparent);
+}
+.hero::after { background: radial-gradient(circle, rgba(251,146,60,.38), transparent 70%); }
+.hero-label, .hero-stat span { color: rgba(255,255,255,.78) !important; }
+.hero-stat { background: rgba(255,255,255,.13) !important; border-color: rgba(255,255,255,.16) !important; border-radius: 14px; }
+.card { border-radius: var(--radius); box-shadow: var(--shadow-sm); }
+.btn { border-radius: 14px; }
+.btn-primary { background: linear-gradient(135deg, #0d9488, #0f766e) !important; box-shadow: 0 8px 18px color-mix(in srgb, #0f766e 26%, transparent) !important; }
+.fab { box-shadow: 0 12px 26px color-mix(in srgb, var(--orange-500) 40%, transparent) !important; }
+.bottom-nav {
+  background: color-mix(in srgb, var(--surface) 90%, transparent) !important;
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid var(--border) !important; box-shadow: 0 -6px 24px rgba(15,40,38,.06) !important;
+}
+.nav-item.active .pill { background: var(--primary-soft) !important; color: var(--primary) !important; }
+input:focus, select:focus, textarea:focus { border-color: var(--navy-600) !important; box-shadow: 0 0 0 3px color-mix(in srgb, #0d9488 16%, transparent) !important; outline: none; }

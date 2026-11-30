@@ -53,9 +53,8 @@ const STATE = () => new Promise(res => {
     check('من غير تسجيل دخول: زرار تسجيل الدخول بجوجل ظاهر', await p.isVisible('#settingsBody [data-act="signin"]'));
     await p.goBack(); await p.waitForTimeout(400);
     check('زرار الرجوع بيقفل الإعدادات', !(await p.evaluate(() => document.querySelector('#settingsSheet').classList.contains('open'))));
-    await p.click('#menuBtn'); await p.waitForTimeout(400);
-    await p.click('#drawer [data-goto="settings"]'); await p.waitForTimeout(500);
-    check('الإعدادات بتتفتح من القائمة كمان', await p.evaluate(() => document.querySelector('#settingsSheet').classList.contains('open')));
+    await p.click('#shortcutGrid [data-act="open-settings"]'); await p.waitForTimeout(500);
+    check('الإعدادات بتتفتح من الاختصارات كمان', await p.evaluate(() => document.querySelector('#settingsSheet').classList.contains('open')));
 
     console.log('\n[2] عن المطوّر');
     await p.click('#settingsBody [data-act="open-dev"]'); await p.waitForTimeout(500);

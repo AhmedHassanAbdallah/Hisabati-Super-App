@@ -88,10 +88,17 @@ const openPlus = async f => {
     await page.waitForURL(LAUNCHER + '**');
     await sleep(800);
     check('الجذر بيحوّل لـ Main-App/', page.url().startsWith(LAUNCHER));
-    const enabled = await page.$$eval('.trade[data-trade]', els => els.map(e => e.dataset.trade));
-    check('13 مهنة شغالة بالترتيب', JSON.stringify(enabled) === JSON.stringify(TRADES.map(t => t.id)), enabled);
-    const disabled = await page.$$eval('.trade[disabled]', els => els.map(e => e.textContent.replace(/\s+/g, ' ').trim()));
-    check('كل الأقسام متاحة (مفيش أقسام "قريباً")', disabled.length === 0, disabled);
+    // 2.9.8: الأقسام مش ظاهرة برّه — زرار «حدد مهنتك» بيفتح قايمة منسدلة بالـ 14 قسم
+    check('الأقسام مش ظاهرة في الرئيسية', (await page.$$('.trade, #tradeGrid, #drawer')).length === 0);
+    check('زرار «حدد مهنتك» ظاهر', await page.isVisible('#myTradeCard [data-act="toggle-drop"]') && /حدد مهنتك/.test(await page.textContent('#myTradeCard')));
+    await page.click('#myTradeCard [data-act="toggle-drop"]'); await sleep(300);
+    const enabled = await page.$$eval('#tradeDrop [data-act="choose-trade"]', els => els.map(e => e.dataset.v));
+    check('القايمة المنسدلة فيها الـ 14 مهنة بالترتيب', JSON.stringify(enabled) === JSON.stringify(TRADES.map(t => t.id)), enabled);
+    await page.fill('#tradeSearch', 'نجار'); await sleep(150);
+    check('البحث في القايمة بيفلتر', JSON.stringify(await page.$$eval('#tradeDrop [data-act="choose-trade"]:not([hidden])', els => els.map(e => e.dataset.v))) === '["carpentry"]');
+    await page.click('#myTradeCard [data-act="toggle-drop"]'); await sleep(200);
+    check('الزرار بيقفل القايمة تاني', !(await page.$('#tradeDrop')));
+    check('الاختصارات: أسعاري وبيانات الصنايعي والنسخ الاحتياطي والإعدادات', JSON.stringify(await page.$$eval('#shortcutGrid .sc', els => els.map(e => e.dataset.act))) === '["open-prices","open-profile","open-account","open-settings"]');
     const homeText = await page.evaluate(() => document.body.innerText);
     check('أرقام الإصدارات مخفية', !/إصدار/.test(homeText) && !(await page.$('[data-ver]')));
     check('مفيش أي ذكر لـ "تطبيق" في الرئيسية', !/تطبيق/.test(homeText), (homeText.match(/[^\n]*تطبيق[^\n]*/g) || []));
@@ -100,38 +107,23 @@ const openPlus = async f => {
     await ctx.close();
   }
 
-  /* ---------------- 1ب) القائمة: التعريف بالأقسام ---------------- */
-  console.log('\n[1ب] القائمة والتعريف بالأقسام');
+  /* ---------------- 1ب) اختيار المهنة من القايمة المنسدلة ---------------- */
+  console.log('\n[1ب] حدد مهنتك');
   {
     const { ctx, page, errors } = await newCtx(browser);
-    const drawerOpen = () => page.evaluate(() => document.getElementById('drawer').classList.contains('open'));
     await page.goto(LAUNCHER); await sleep(600);
-    check('القائمة مقفولة في الأول', !(await drawerOpen()));
-    await page.click('#menuBtn'); await sleep(450);
-    check('زرار القائمة بيفتحها', await drawerOpen());
-    const items = await page.$$eval('#drawerTrades [data-open]', els => els.map(e => e.dataset.open));
-    check('القائمة فيها تعريف الـ 14 قسم بزرار فتح', JSON.stringify(items) === JSON.stringify(TRADES.map(t => t.id)), items);
-    const dText = await page.evaluate(() => document.getElementById('drawer').innerText);
-    check('القائمة فيها "عن أرزقي" وقسم المحارة', dText.includes('عن أرزقي') && dText.includes('المحارة والواجهات') && !dText.includes('قريباً'));
-    check('القائمة ما فيهاش ذكر لـ "تطبيق" ولا إصدارات', !/تطبيق|إصدار/.test(dText), (dText.match(/[^\n]*(تطبيق|إصدار)[^\n]*/g) || []));
-    await page.click('#drawerTrades .dt:nth-child(3) summary'); await sleep(300);
-    check('الضغط على قسم بيعرض مميزاته', await page.evaluate(() => { const d = document.querySelector('#drawerTrades .dt:nth-child(3)'); return d.open && d.querySelectorAll('li').length >= 3; }));
-    await shot(page, '01-menu');
-    await page.evaluate(() => history.back()); await sleep(450);
-    check('زرار الرجوع بيقفل القائمة ويفضل في الرئيسية', !(await drawerOpen()) && (await view(page)) === 'home' && page.url().startsWith(LAUNCHER));
-    await page.click('#menuBtn'); await sleep(450);
-    await page.click('#drawer .drawer-head [data-close]'); await sleep(450);
-    check('زرار X بيقفل القائمة', !(await drawerOpen()) && (await page.evaluate(() => history.state && history.state.hs)) === 'home');
-    await page.click('#menuBtn'); await sleep(450);
-    await page.keyboard.press('Escape'); await sleep(450);
-    check('Esc بيقفل القائمة', !(await drawerOpen()));
-    await page.click('#menuBtn'); await sleep(450);
-    if (!(await page.$eval('#drawerTrades .dt:nth-child(3)', d => d.open))) { await page.click('#drawerTrades .dt:nth-child(3) summary'); await sleep(300); }
-    await page.click('#drawerTrades [data-open="hvac"]');
+    await page.click('#myTradeCard [data-act="toggle-drop"]'); await sleep(300);
+    await shot(page, '01-pick');
+    await page.click('#tradeDrop [data-v="hvac"]');
     const f = await appFrame(page);
-    check('زرار "افتح" في القائمة بيفتح القسم', f.url() === BASE + 'Trade-Modules/HVAC/' && !(await drawerOpen()));
+    check('اختيار المهنة بيفتح قسمها على طول', noHash(f.url()) === BASE + 'Trade-Modules/HVAC/');
+    check('والمهنة اتحفظت', (await page.evaluate(() => localStorage.getItem('arzaqi_my_trade_v1'))) === 'hvac');
     await page.evaluate(() => history.back()); await sleep(700);
-    check('الرجوع من القسم بيروح للرئيسية على طول (مش للقائمة)', (await view(page)) === 'home' && !(await drawerOpen()));
+    check('الرجوع من القسم بيروح للرئيسية', (await view(page)) === 'home');
+    check('الرئيسية بقت بكارت «مهنتك» وزرار «تغيير المهنة»', /مهنتك/.test(await page.textContent('#myTradeCard')) && /تغيير المهنة/.test(await page.textContent('#myTradeCard')));
+    await page.click('#myTradeCard [data-act="open-my-trade"]');
+    const f2 = await appFrame(page);
+    check('كارت مهنتك بيفتح القسم', noHash(f2.url()) === BASE + 'Trade-Modules/HVAC/');
     check('مفيش أخطاء', errors.length === 0, errors);
     await ctx.close();
   }
@@ -152,7 +144,7 @@ const openPlus = async f => {
     const { ctx, page, errors } = await newCtx(browser);
     await page.goto(LAUNCHER); await sleep(500);
     const before = await lsKeys(page);
-    await page.click(`[data-trade="${t.id}"]`);
+    await page.evaluate(id => window.__hisabatiLauncher.openTrade(id), t.id);
     let f = await appFrame(page);
     await sleep(900);
     check('اتفتح من فولدر النسخة', noHash(f.url()) === url, f.url());
@@ -174,12 +166,12 @@ const openPlus = async f => {
     check('حالة السجل = home', (await page.evaluate(() => history.state && history.state.hs)) === 'home');
 
     // زرار "كل المهن" وفيه نوافذ مفتوحة
-    await page.click(`[data-trade="${t.id}"]`);
+    await page.evaluate(id => window.__hisabatiLauncher.openTrade(id), t.id);
     f = await appFrame(page);
     await openPlus(f);
     await page.click('#homeBtn'); await sleep(900);
-    check('زرار "كل المهن" رجّع للقائمة على طول', (await view(page)) === 'home' && (await page.evaluate(() => history.state && history.state.hs)) === 'home' && !(await page.$('#frameHost iframe')));
-    check('"آخر استخدام" على المهنة دي', ((await page.textContent(`[data-trade="${t.id}"]`)) || '').includes('آخر استخدام'));
+    check('زرار "الرئيسية" رجّع للقائمة على طول', (await view(page)) === 'home' && (await page.evaluate(() => history.state && history.state.hs)) === 'home' && !(await page.$('#frameHost iframe')));
+    check('آخر قسم اتفتح اتسجّل', (await page.evaluate(() => localStorage.getItem('hisabati_super_last_v1'))) === t.id);
 
     // فتح مباشر من الرابط
     await page.goto(LAUNCHER + '#' + t.id); f = await appFrame(page);

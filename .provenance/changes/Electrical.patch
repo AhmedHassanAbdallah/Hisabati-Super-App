@@ -146,7 +146,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
       © 2026 أحمد حسن عبدالله - جميع الحقوق محفوظة.
       ========================================================= */
 -  const APP_VERSION = '2.4.1';
-+  const APP_VERSION = '2.4.7';
++  const APP_VERSION = '2.4.8';
    // النسخة التجريبية (/beta/) تعمل على نسخة مستقلة من البيانات ولا تلمس بيانات التطبيق الأصلي
    const IS_BETA = /\/beta\//.test(location.pathname);
    const KEY_PREFIX = IS_BETA ? 'beta_' : '';
@@ -358,7 +358,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
   * (أو شغّل: node tools/bump-version.js 2.1.0 "ملاحظة 1" "ملاحظة 2").
   */
 -const SW_VERSION = "2.4.1";
-+const SW_VERSION = "2.4.7";
++const SW_VERSION = "2.4.8";
  
  const APP_PREFIX = "hesabaty-app-";
  const META_CACHE = "hesabaty-meta";
@@ -425,17 +425,18 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
 +});
 --- Electrical/version.json
 +++ Trade-Modules/Electrical/version.json
-@@ -1,10 +1,15 @@
+@@ -1,10 +1,16 @@
  {
 -  "version": "2.4.1",
 -  "date": "2026-11-15",
-+  "version": "2.4.7",
++  "version": "2.4.8",
 +  "date": "2026-12-01",
    "notes": [
 -    "زرار حذف جنب كل فاتورة في قايمة الفواتير وفي الرئيسية",
 -    "زرار حذف جنب كل كشف خامات",
 -    "بيسألك قبل الحذف عشان مفيش حاجة تتمسح بالغلط",
 -    "لو الفاتورة أو الكشف مربوط بعميل، بيتشال من نوتته تلقائي"
++    "شكل جديد عصري: ألوان أفتح وأهدى، شريط علوي فاتح، كروت وأزرار أنعم، وشريط تنقل سفلي أنضف — في الفاتح والليلي (نفس الشاشات والوظايف بالظبط)",
 +    "«أسعاري» من الإعدادات: أي فاتورة جديدة بتبدأ بسعر النقطة ومتر البروفايل وبروفايل المحارة اللي حددتهم (وبيتعدّلوا من جوه الفاتورة)",
 +    "بيانات الصنايعي من الإعدادات (الاسم والمسمى الوظيفي والتليفون والعنوان واللوجو) بتظهر في كل المستندات، والعنوان بقى بيتاخد منها لو القسم ما كتبش عنوان",
 +    "زرار «حفظ PDF» جديد جنب «طباعة» في كل المستندات: بيحفظ نفس المستند PDF على موبايلك (التنزيلات ← Arzoqi) ومنه «مشاركة» تبعته واتساب أو ماسنجر على طول",

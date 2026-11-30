@@ -57,9 +57,9 @@ async function frameOf(page) {
   console.log('\n[2] أوفلاين');
   await ctx.setOffline(true);
   await page.goto(LAUNCHER); await sleep(800);
-  check('اللانشر بيفتح أوفلاين', (await page.$$('.trade[data-trade]')).length === TRADES.length);
+  check('اللانشر بيفتح أوفلاين', !!(await page.$('#myTradeCard [data-act="toggle-drop"], #myTradeCard [data-act="open-my-trade"]')));
   for (const [id] of TRADES) {
-    await page.click(`[data-trade="${id}"]`);
+    await page.evaluate(id => window.__hisabatiLauncher.openTrade(id), id);
     const f = await frameOf(page); await sleep(800);
     const ok = await page.evaluate(() => document.getElementById('frameError').hidden);
     const nav = await f.$('nav, .bottom-nav');

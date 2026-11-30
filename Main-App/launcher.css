@@ -1,29 +1,32 @@
-/* أرزقي — الواجهة الرئيسية (هوية أرزقي: أزرق ملكي + أصفر الخوذة + برتقالي المسطرين) */
+/* أرزقي | Arzoqi — الواجهة الرئيسية */
+/* ألوان 2.9.8: تيل أرزقي أفتح وأعصر + برتقالي القوس، وخلفيات محايدة هادية */
 :root {
-  --navy-950: #001715;
-  --navy-900: #002624;
-  --navy-800: #033935;
-  --navy-700: #0b5450;
-  --orange-500: #f17700;
-  --orange-400: #ff9a3c;
-  --amber-400: #fbbf00;
-  --yellow: #fbbf00;
-  --sky: #07aba3;
-  --bg: #eff6f6;
-  /* الهيدر في الوضع الفاتح */
-  --hero-bg: radial-gradient(130% 95% at 85% -5%, #d0edea 0%, #ffffff 48%, #ecf6f5 100%);
-  --hero-fg: #011c1b; --hero-sub: #305653; --hero-greet: #0b5450;
-  --glass-bg: rgba(3,57,53,.06); --glass-bd: rgba(3,57,53,.14); --glass-fg: #033935;
-  --grid-line: rgba(3,57,53,.5); --aurora-op: .35;
+  --navy-950: #042f2e;
+  --navy-900: #134e4a;
+  --navy-800: #115e59;
+  --navy-700: #0f766e;
+  --teal: #0d9488;
+  --teal-soft: #ccfbf1;
+  --orange-500: #f97316;
+  --orange-400: #fb923c;
+  --orange-600: #ea580c;
+  --amber-400: #f59e0b;
+  --yellow: #f59e0b;
+  --sky: #0d9488;
+  --bg: #f4f7f6;
+  --hero-bg: transparent;
+  --hero-fg: #0e1f1d; --hero-sub: #4d625f; --hero-greet: #0f766e;
+  --glass-bg: rgba(15,118,110,.07); --glass-bd: rgba(15,118,110,.14); --glass-fg: #0f766e;
+  --grid-line: rgba(15,118,110,.5); --aurora-op: .35;
   --surface: #ffffff;
-  --surface-2: #f5f9f9;
-  --border: #e0ebea;
-  --text: #04201e;
-  --muted: #53716e;
-  --ok: #0f9f6e;
-  --danger: #e5383b;
-  --shadow-sm: 0 1px 2px rgba(2,33,30,.06), 0 2px 6px rgba(2,33,30,.05);
-  --shadow-md: 0 10px 28px rgba(2,33,30,.12);
+  --surface-2: #f1f5f4;
+  --border: #e3eae9;
+  --text: #0e1f1d;
+  --muted: #5f716f;
+  --ok: #10b981;
+  --danger: #ef4444;
+  --shadow-sm: 0 1px 2px rgba(15,40,38,.05), 0 2px 8px rgba(15,40,38,.04);
+  --shadow-md: 0 12px 32px rgba(15,40,38,.10);
   --radius: 22px;
   --bar-h: 52px;
   --safe-t: env(safe-area-inset-top, 0px);
@@ -31,22 +34,20 @@
   color-scheme: light;
 }
 :root[data-theme="dark"] {
-  --bg: #001210; --surface: #012523; --surface-2: #02302d; --border: #034743; --text: #e7f3f2; --muted: #99bdb9;
-  --shadow-sm: 0 1px 2px rgba(0,0,0,.3); --shadow-md: 0 10px 28px rgba(0,0,0,.35);
-  --hero-bg: linear-gradient(165deg, #0b5450 0%, #002624 52%, #001715 100%);
-  --hero-fg: #ffffff; --hero-sub: #d1e6e4; --hero-greet: #ffe08a;
-  --glass-bg: rgba(255,255,255,.1); --glass-bd: rgba(255,255,255,.18); --glass-fg: #ffffff;
-  --grid-line: rgba(255,255,255,.6); --aurora-op: .55;
+  --bg: #0b1213; --surface: #121b1c; --surface-2: #182425; --border: #233233; --text: #e8f0ef; --muted: #94a7a5; --teal-soft: rgba(45,212,191,.14);
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.35); --shadow-md: 0 12px 32px rgba(0,0,0,.45);
+  --hero-fg: #e8f0ef; --hero-sub: #a9bbb9; --hero-greet: #2dd4bf;
+  --glass-bg: rgba(255,255,255,.06); --glass-bd: rgba(255,255,255,.1); --glass-fg: #e8f0ef;
+  --grid-line: rgba(255,255,255,.6); --aurora-op: .5;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #001210; --surface: #012523; --surface-2: #02302d; --border: #034743; --text: #e7f3f2; --muted: #99bdb9;
-    --shadow-sm: 0 1px 2px rgba(0,0,0,.3); --shadow-md: 0 10px 28px rgba(0,0,0,.35);
-    --hero-bg: linear-gradient(165deg, #0b5450 0%, #002624 52%, #001715 100%);
-    --hero-fg: #ffffff; --hero-sub: #d1e6e4; --hero-greet: #ffe08a;
-    --glass-bg: rgba(255,255,255,.1); --glass-bd: rgba(255,255,255,.18); --glass-fg: #ffffff;
-    --grid-line: rgba(255,255,255,.6); --aurora-op: .55;
+    --bg: #0b1213; --surface: #121b1c; --surface-2: #182425; --border: #233233; --text: #e8f0ef; --muted: #94a7a5; --teal-soft: rgba(45,212,191,.14);
+    --shadow-sm: 0 1px 2px rgba(0,0,0,.35); --shadow-md: 0 12px 32px rgba(0,0,0,.45);
+    --hero-fg: #e8f0ef; --hero-sub: #a9bbb9; --hero-greet: #2dd4bf;
+    --glass-bg: rgba(255,255,255,.06); --glass-bd: rgba(255,255,255,.1); --glass-fg: #e8f0ef;
+    --grid-line: rgba(255,255,255,.6); --aurora-op: .5;
     color-scheme: dark;
   }
 }
@@ -525,3 +526,92 @@ body[data-view="app"] .home { display: none; }
 .pr-in input { height: 42px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); padding: 0 10px; font: inherit; font-size: 16px; font-weight: 800; text-align: center; }
 .pr-in input:focus { outline: none; border-color: var(--orange-500); }
 .pr-in small { font-size: 11px; font-weight: 700; color: var(--muted); text-align: center; margin-top: 2px; }
+
+
+/* =====================================================================
+   الرئيسية الجديدة (2.9.8): بسيطة ومفيش زحمة — مهنتك + اختصارات، والأقسام في القايمة المنسدلة بس
+   ===================================================================== */
+.home { min-height: 100vh; background:
+  radial-gradient(90% 40% at 100% 0%, color-mix(in srgb, var(--teal) 12%, transparent), transparent 70%),
+  radial-gradient(70% 30% at 0% 8%, color-mix(in srgb, var(--orange-500) 9%, transparent), transparent 70%), var(--bg); }
+.topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: calc(var(--safe-t) + 10px) 16px 10px; background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.tb-brand { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 900; color: var(--text); }
+.tb-brand img { border-radius: 10px; box-shadow: var(--shadow-sm); }
+.tb-actions { display: flex; gap: 8px; }
+.tb-btn { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; border: 1px solid var(--border); background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); padding: 0; }
+.tb-btn svg { width: 20px; height: 20px; }
+.tb-btn.avatar-btn { overflow: hidden; }
+.tb-btn.avatar-btn img { width: 100%; height: 100%; object-fit: cover; }
+.tb-btn.avatar-btn.signed { border: 2px solid var(--orange-500); }
+.home .content { margin: 0 auto; padding: 4px 16px calc(var(--safe-b) + 28px); max-width: 620px; }
+.welcome { padding: 14px 2px 18px; }
+.welcome .greet { display: block; font-size: 15px; font-weight: 800; color: var(--hero-greet); }
+.welcome h1.az-lockup { margin: 6px 0 0; font-size: clamp(38px, 11.5vw, 56px); }
+.welcome-sub { margin: 8px 0 0; font-size: 14px; font-weight: 700; color: var(--muted); }
+.welcome-sub b { color: var(--orange-500); }
+
+/* مهنتي */
+.my-trade { background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 16px; box-shadow: var(--shadow-md); }
+.my-trade.pick { text-align: center; padding: 22px 16px; background:
+  linear-gradient(160deg, color-mix(in srgb, var(--teal) 10%, var(--surface)), var(--surface) 60%); }
+.mt-intro { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; }
+.mt-intro strong { font-size: 20px; font-weight: 900; }
+.mt-intro small { font-size: 13.5px; font-weight: 700; color: var(--muted); }
+.pick-btn { width: 100%; min-height: 58px; display: flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 18px;
+  background: linear-gradient(135deg, var(--orange-400), var(--orange-600)); color: #fff; font-size: 18px; font-weight: 900;
+  box-shadow: 0 12px 26px color-mix(in srgb, var(--orange-500) 38%, transparent); }
+.pick-btn svg { width: 22px; height: 22px; }
+.pick-chev { transition: transform .2s ease; }
+.my-trade.open .pick-chev { transform: rotate(180deg); }
+.mt-main { width: 100%; display: flex; align-items: center; gap: 14px; padding: 0; border: 0; background: none; text-align: start; }
+.mt-main .mt-img { width: 60px; height: 60px; border-radius: 18px; box-shadow: 0 10px 22px color-mix(in srgb, var(--c, #0d9488) 35%, transparent); }
+.mt-main .set-row-t small { font-size: 12px; font-weight: 800; color: var(--muted); }
+.mt-main .set-row-t strong { font-size: 21px; font-weight: 900; line-height: 1.3; }
+.mt-desc { font-size: 12.5px; font-weight: 600; color: var(--muted); line-height: 1.6; }
+.mt-go { width: 44px; height: 44px; border-radius: 15px; display: grid; place-items: center; flex: none; background: var(--c, var(--teal)); color: #fff; }
+.mt-go svg { transform: scaleX(-1); }
+[dir="rtl"] .mt-go svg { transform: none; }
+.mt-change { display: inline-flex; align-items: center; gap: 4px; margin-top: 12px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); color: var(--muted); font-size: 13px; font-weight: 800; }
+.mt-change svg { width: 16px; height: 16px; }
+.drop { margin-top: 14px; text-align: start; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); overflow: hidden; animation: dropIn .22s ease both; }
+@keyframes dropIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.drop-search { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--border); color: var(--muted); }
+.drop-search svg { width: 18px; height: 18px; }
+.drop-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text); font-size: 15px; font-weight: 700; }
+.drop-list { max-height: 52vh; overflow-y: auto; overscroll-behavior: contain; padding: 6px; display: grid; gap: 4px; }
+.drop-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 10px; border: 0; border-radius: 14px; background: transparent; text-align: start; color: var(--text); }
+.drop-item:hover, .drop-item:focus-visible { background: var(--surface-2); }
+.drop-item.on { background: color-mix(in srgb, var(--c) 10%, var(--surface)); }
+.drop-item img { border-radius: 12px; flex: none; }
+.drop-item .set-row-t strong { font-size: 15px; }
+.drop-item .set-row-t small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.drop-check { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: #fff; font-weight: 900; font-size: 13px; flex: none; }
+
+/* الاختصارات */
+.shortcuts { margin-top: 22px; }
+.sec-h { margin: 0 4px 10px; font-size: 15px; font-weight: 900; color: var(--muted); }
+.sc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sc { display: flex; align-items: center; gap: 10px; padding: 14px 12px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow-sm); text-align: start; min-width: 0; transition: transform .12s ease; }
+.sc:active { transform: scale(.97); }
+.sc-ic { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; flex: none; background: var(--teal-soft); color: var(--navy-700); }
+:root[data-theme="dark"] .sc-ic { color: #5eead4; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sc-ic { color: #5eead4; } }
+.sc:nth-child(1) .sc-ic { background: color-mix(in srgb, var(--orange-500) 14%, transparent); color: var(--orange-600); }
+.sc-ic svg { width: 21px; height: 21px; }
+.sc-t { display: flex; flex-direction: column; min-width: 0; line-height: 1.4; }
+.sc-t strong { font-size: 14.5px; font-weight: 900; }
+.sc-t small { font-size: 11.5px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* كارت النسخ الاحتياطي (أخف) */
+.home .cloud-card { margin-top: 22px; border-radius: 22px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); background: var(--surface); }
+.home .home-foot { margin-top: 26px; }
+.btn.primary { background: linear-gradient(135deg, var(--orange-400), var(--orange-600)); color: #fff; box-shadow: 0 8px 18px color-mix(in srgb, var(--orange-500) 30%, transparent); }
+.btn.navy { background: var(--navy-700); }
+.my-trade::before { display: none !important; }
+.my-trade.set { background: linear-gradient(160deg, color-mix(in srgb, var(--c, #0d9488) 9%, var(--surface)), var(--surface) 65%); }
+/* شريط القسم (نسخة الويب): فاتح زجاجي زي رؤوس الأقسام */
+.runner { background: var(--bg); }
+.runner-bar { color: var(--text); background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); }
+.bar-btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); border-radius: 12px; }

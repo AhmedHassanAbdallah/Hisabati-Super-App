@@ -56,13 +56,14 @@ const NOGUIDE = () => { try { localStorage.setItem('arzaqi_guide_off', '1'); } c
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto(BASE + 'Main-App/'); await p.evaluate(NOGUIDE); await p.reload(); await p.waitForTimeout(900);
-    check('من غير مهنة: كارت «اختار مهنتك» في الرئيسية', /اختار مهنتك/.test(await p.textContent('#myTradeCard')));
+    check('من غير مهنة: زرار «حدد مهنتك» في الرئيسية', /حدد مهنتك/.test(await p.textContent('#myTradeCard')));
     check('ومن غير فتح تلقائي', await p.evaluate(() => window.__hisabatiLauncher.current) == null);
-    await p.click('#myTradeCard [data-act="open-trade-pick"]'); await p.waitForTimeout(400);
-    check('قايمة المهن فيها الـ 14 قسم', await p.evaluate(() => document.querySelectorAll('#tradeBody [data-act="pick-trade"]:not([data-v=""])').length) === 14);
-    await p.click('#tradeBody [data-v="carpentry"]'); await p.waitForTimeout(600);
-    check('اتحفظت المهنة', await p.evaluate(() => localStorage.getItem('arzaqi_my_trade_v1')) === 'carpentry');
-    check('الكارت بقى «مهنتك: النجارة» بزرار «افتح القسم» و«أسعاري»', await p.evaluate(() => { const t = document.querySelector('#myTradeCard').innerText; return /مهنتك/.test(t) && /النجارة/.test(t) && /افتح القسم/.test(t) && /أسعاري/.test(t); }));
+    await p.click('#myTradeCard [data-act="toggle-drop"]'); await p.waitForTimeout(400);
+    check('القايمة المنسدلة فيها الـ 14 قسم', await p.evaluate(() => document.querySelectorAll('#tradeDrop [data-act="choose-trade"]').length) === 14);
+    await p.click('#tradeDrop [data-v="carpentry"]'); await p.waitForTimeout(1200);
+    check('اتحفظت المهنة واتفتح قسمها', await p.evaluate(() => localStorage.getItem('arzaqi_my_trade_v1')) === 'carpentry' && await p.evaluate(() => window.__hisabatiLauncher.current) === 'carpentry');
+    await p.evaluate(() => window.__hisabatiLauncher.goHome()); await p.waitForTimeout(900);
+    check('الكارت بقى «مهنتك: النجارة» وزرار «تغيير المهنة»', await p.evaluate(() => { const t = document.querySelector('#myTradeCard').innerText; return /مهنتك/.test(t) && /النجارة/.test(t) && /تغيير المهنة/.test(t); }));
     // تشغيل جديد → بيفتح على النجارة
     const p2 = await (await b.newContext({ viewport: { width: 390, height: 844 }, storageState: await ctx.storageState() })).newPage();
     await p2.goto(BASE + 'Main-App/'); await p2.waitForTimeout(1500);
@@ -73,7 +74,8 @@ const NOGUIDE = () => { try { localStorage.setItem('arzaqi_guide_off', '1'); } c
     check('وفي نفس التشغيل ما بيفتحش تاني لوحده', await p2.evaluate(() => window.__hisabatiLauncher.current) == null);
     await p2.context().close();
     // من غير مهنة تاني
-    await p.click('#myTradeCard [data-act="open-trade-pick"]'); await p.waitForTimeout(400);
+    await p.click('#settingsBtn'); await p.waitForTimeout(400);
+    await p.click('#settingsBody [data-act="open-trade-pick"]'); await p.waitForTimeout(400);
     await p.click('#tradeBody [data-v=""]'); await p.waitForTimeout(500);
     check('«من غير مهنة محددة» بيرجّع الرئيسية بكل الأقسام', await p.evaluate(() => localStorage.getItem('arzaqi_my_trade_v1')) === null);
     check('من غير أخطاء JavaScript', errs.length === 0, errs);

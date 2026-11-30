@@ -512,3 +512,22 @@ Requested fixes; app behaviour unchanged (backup/Drive/allowBackup/export, packa
   a new session and not again after going home, clearing the trade, price page saving (Arabic digits, empty removes), Plastering catalog
   fields, each of the 6 hooked sections starting new invoices/items with the saved prices, and each of the 8 linked sections opening its
   own price screen without the guide on top.
+
+## 30. 2.9.8 — Modern UI refresh (home + all 14 sections)
+
+* **Home (Main-App):** no trade grid and no side drawer any more — the trades are only reachable from «حدد مهنتك», an in-place
+  dropdown (`#tradeDrop`) listing the 14 trades with their own icons and a search field. Choosing one saves it as «مهنتي»
+  (`arzaqi_my_trade_v1`) and opens it immediately; from then on the app opens on that trade each launch. When the user comes back
+  home: a «مهنتك» card (open / «تغيير المهنة» → same dropdown), four shortcuts (أسعاري، بيانات الصنايعي، النسخ الاحتياطي،
+  الإعدادات) and a lighter backup card. Light glass top bar with account / theme / settings. Developer card moved to settings
+  («عن المطوّر»); resume card and profile card replaced by the trade card and shortcuts.
+* **Palette:** brighter teal (#0d9488 / #0f766e / #134e4a) + the logo's orange (#f97316), neutral backgrounds (#f4f7f6 light,
+  #0b1213 dark), softer shadows and rounder corners — in `launcher.css` and `Shared-Assets/brand/section-theme.css`.
+* **Sections (CSS only, `section-theme.css`, loaded last in all 14):** light glass `.app-header` with surface icon buttons, brighter
+  teal summary card (`.hero`), rounder cards/buttons, translucent bottom navigation with a teal active pill, teal focus ring. Same
+  screens, same behaviour; every trade keeps its own icon; Cairo font unchanged; print/PDF stays white.
+* **Android:** the native strip above a section is now «⌂ الرئيسية» (was «كل المهن») and follows light/dark like the pages; status
+  and navigation bars use the page background (dark icons in light mode).
+* **Tests updated:** launcher.e2e (dropdown with the 14 trades in order, search, shortcuts, choosing opens the trade and saves it, trade
+  card opens it), launcher.offline / native-mode (open via the launcher API, no grid), settings.e2e (settings from the shortcuts),
+  prices.e2e (dropdown instead of the old picker card).

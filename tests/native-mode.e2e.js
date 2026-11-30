@@ -58,14 +58,14 @@ async function drive(route) {
   await p.goto(LAUNCHER); await sleep(700);
   check('الواجهة عارفة إنها جوه التطبيق المستقل', await p.evaluate(() => window.__hisabatiLauncher.nativeApp === true));
   for (const [id, dir] of [['electrical', 'Electrical'], ['plastering', 'Plastering'], ['hvac', 'HVAC']]) {
-    await Promise.all([p.waitForNavigation(), p.click(`[data-trade="${id}"]`)]);
+    await Promise.all([p.waitForNavigation(), p.evaluate(id => window.__hisabatiLauncher.openTrade(id), id)]);
     await sleep(900);
     check(`${id}: اتفتح كصفحة كاملة من فولدره (مش iframe)`, p.url().split('#')[0] === BASE + 'Trade-Modules/' + dir + '/', p.url());
     await Promise.all([p.waitForNavigation(), p.goBack()]);
     await sleep(700);
-    check(`${id}: الرجوع رجّع للرئيسية`, p.url().startsWith(LAUNCHER) && (await p.$$('.trade[data-trade]')).length === 14, p.url());
+    check(`${id}: الرجوع رجّع للرئيسية`, p.url().startsWith(LAUNCHER) && !!(await p.$('#myTradeCard')), p.url());
   }
-  check('آخر قسم اتفتح ظاهر في "كمّل شغلك"', (await p.textContent('#resumeCard')).includes('التكييف'));
+  check('آخر قسم اتفتح اتسجّل', (await p.evaluate(() => localStorage.getItem('hisabati_super_last_v1'))) === 'hvac');
   check('مفيش Service Worker للانشر جوه التطبيق', (await p.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).filter(r => r.scope.endsWith('/Main-App/')).length)) === 0);
 
   console.log('\n[2] تسجيل الدخول والنسخ عن طريق الجسر الأصلي');

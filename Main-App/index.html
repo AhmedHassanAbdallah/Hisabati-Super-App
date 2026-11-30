@@ -61,102 +61,41 @@
     <symbol id="i-google" viewBox="0 0 48 48"><path fill="#EA4335" stroke="none" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" stroke="none" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" stroke="none" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" stroke="none" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></symbol>
   </svg>
 
-  <!-- ======== الرئيسية ======== -->
+  <!-- ======== الرئيسية (2.9.8): بسيطة — مهنتك واختصارات، والأقسام مش ظاهرة برّه ======== -->
   <main id="home" class="home" aria-labelledby="homeTitle">
-    <header class="hero">
-      <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
-      <div class="hero-top">
-        <button id="menuBtn" class="glass-btn" type="button" aria-label="القائمة" aria-controls="drawer" aria-expanded="false"><svg><use href="#i-menu"/></svg></button>
-        <div class="hero-top-end">
-          <button id="accountBtn" class="glass-btn avatar-btn" type="button" aria-label="حسابي والنسخ الاحتياطي"><svg><use href="#i-user"/></svg></button>
-          <button id="settingsBtn" class="glass-btn" type="button" aria-label="الإعدادات"><svg><use href="#i-gear"/></svg></button>
-          <button id="themeBtn" class="glass-btn" type="button" aria-label="تبديل الوضع الليلي"><svg><use href="#i-moon"/></svg></button>
-        </div>
-      </div>
-      <div class="hero-main">
-        <span id="greet" class="greet">أهلاً بيك</span>
-        <h1 id="homeTitle" class="az-lockup az-lockup-hero">
-          <span class="az-ar">أرزقي</span><span class="az-sep" aria-hidden="true"></span><img class="az-wm az-only-light" src="../Shared-Assets/brand/arzoqi-wordmark-light.png" alt="Arzoqi" width="1200" height="342"><img class="az-wm az-only-dark" src="../Shared-Assets/brand/arzoqi-wordmark-dark.png" alt="Arzoqi" width="1200" height="354">
-        </h1>
-        <span class="az-tagline">لحسابات المصنعية · <b>صنايعي في جيبك</b></span>
-      </div>
-      <p class="hero-sub">احسب شغلك صح، وطلّع فواتير ومقايسات احترافية — لكل مهنة قسم كامل في مكان واحد.</p>
-      <div class="hero-chips">
-        <span class="chip"><svg><use href="#i-grid"/></svg> 14 قسم</span>
-        <span class="chip"><svg><use href="#i-offline"/></svg> بيشتغل أوفلاين</span>
-        <span class="chip"><svg><use href="#i-cloud-up"/></svg> نسخ على درايف</span>
+    <header class="topbar">
+      <span class="tb-brand"><img src="../Shared-Assets/icons/icon-192.png" alt="" width="34" height="34"><b>أرزقي</b></span>
+      <div class="tb-actions">
+        <button id="accountBtn" class="tb-btn avatar-btn" type="button" aria-label="حسابي والنسخ الاحتياطي"><svg><use href="#i-user"/></svg></button>
+        <button id="themeBtn" class="tb-btn" type="button" aria-label="تبديل الوضع الليلي"><svg><use href="#i-moon"/></svg></button>
+        <button id="settingsBtn" class="tb-btn" type="button" aria-label="الإعدادات"><svg><use href="#i-gear"/></svg></button>
       </div>
     </header>
 
     <div class="content">
-      <section id="myTradeCard" class="my-trade block" aria-live="polite"></section>
-      <button id="resumeCard" class="resume" type="button" hidden></button>
-      <button id="profileCard" class="profile-card" type="button" data-act="open-profile"></button>
-
-      <section class="block" aria-labelledby="tradesTitle">
-        <div class="sec-head"><h2 id="tradesTitle">اختار قسمك</h2><span class="sec-hint">دوس على المهنة وابدأ</span></div>
-        <div id="tradeGrid" class="trade-grid"></div>
+      <section class="welcome">
+        <span id="greet" class="greet">أهلاً بيك</span>
+        <h1 id="homeTitle" class="az-lockup az-lockup-hero">
+          <span class="az-ar">أرزقي</span><span class="az-sep" aria-hidden="true"></span><img class="az-wm az-only-light" src="../Shared-Assets/brand/arzoqi-wordmark-light.png" alt="Arzoqi" width="1200" height="342"><img class="az-wm az-only-dark" src="../Shared-Assets/brand/arzoqi-wordmark-dark.png" alt="Arzoqi" width="1200" height="354">
+        </h1>
+        <p class="welcome-sub">حسابات وفواتير الصنايعي — <b>صنايعي في جيبك</b></p>
       </section>
 
-      <section id="cloudCard" class="cloud-card block" aria-live="polite"></section>
+      <section id="myTradeCard" class="my-trade" aria-live="polite"></section>
 
-      <section class="dev-card block" aria-labelledby="devName">
-        <div class="dev-glow" aria-hidden="true"></div>
-        <div class="dev-row">
-          <img id="devPhoto" class="dev-photo" src="../Shared-Assets/images/developer.jpg" alt="أحمد حسن عبدالله" width="76" height="76">
-          <div class="dev-text">
-            <span class="dev-kicker">صمّمه وطوّره</span>
-            <strong id="devName">أحمد حسن عبدالله</strong>
-            <span id="devRole" class="dev-role">مطوّر ومصمّم أرزقي | Arzoqi</span>
-          </div>
-        </div>
-        <div class="dev-actions">
-          <a id="devWa" class="dev-btn wa" href="#" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg> واتساب</a>
-          <a id="devFb" class="dev-btn fb" href="#" target="_blank" rel="noopener"><svg><use href="#i-fb"/></svg> فيسبوك</a>
-          <a id="devTel" class="dev-btn tel" href="#"><svg><use href="#i-phone"/></svg> اتصال</a>
-        </div>
+      <section class="shortcuts" aria-labelledby="scTitle">
+        <h2 id="scTitle" class="sec-h">اختصارات</h2>
+        <div id="shortcutGrid" class="sc-grid"></div>
       </section>
+
+      <section id="cloudCard" class="cloud-card" aria-live="polite"></section>
 
       <footer class="home-foot">
         <a href="./privacy.html" class="foot-link"><svg><use href="#i-shield"/></svg> سياسة الخصوصية</a>
-        <span>© 2026 أرزقي | Arzoqi — أحمد حسن عبدالله · جميع الحقوق محفوظة</span>
+        <span>© 2026 أرزقي | Arzoqi — أحمد حسن عبدالله</span>
       </footer>
     </div>
   </main>
-
-  <!-- ======== القائمة الجانبية ======== -->
-  <div id="drawer" class="layer drawer" aria-hidden="true">
-    <div class="layer-backdrop" data-close></div>
-    <aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
-      <div class="drawer-head">
-        <div class="drawer-head-text">
-          <strong id="drawerTitle" class="az-lockup az-lockup-drawer"><span class="az-ar">أرزقي</span><span class="az-sep" aria-hidden="true"></span><img class="az-wm" src="../Shared-Assets/brand/arzoqi-wordmark-dark.png" alt="Arzoqi" width="1200" height="354"></strong>
-        </div>
-        <button class="glass-btn" type="button" data-close aria-label="قفل القائمة"><svg><use href="#i-x"/></svg></button>
-      </div>
-      <div class="drawer-body">
-        <section class="about">
-          <h2>عن أرزقي | Arzoqi</h2>
-          <p><b>أرزقي | Arzoqi</b> بيساعد الصنايعي والمقاول يحسب شغله صح ويطلّع فواتير ومقايسات احترافية، ويتابع العملاء والدفعات والخامات والعمال والمصروفات والأرباح — لكل مهنة قسم كامل بحاسباته وطرق محاسبتها.</p>
-          <ul class="about-points">
-            <li>بيشتغل من غير إنترنت، وبياناتك محفوظة على جهازك</li>
-            <li>فواتير ومقايسات PDF بالعربي جاهزة للطباعة والإرسال</li>
-            <li>نسخ احتياطي على جوجل درايف واسترجاع في أي وقت</li>
-          </ul>
-        </section>
-        <div class="menu-links">
-          <button class="menu-link" type="button" data-goto="settings"><svg><use href="#i-gear"/></svg><span>الإعدادات</span></button>
-          <button class="menu-link" type="button" data-goto="profile"><svg><use href="#i-doc"/></svg><span>بياناتي في الفاتورة</span></button>
-          <button class="menu-link" type="button" data-goto="account"><svg><use href="#i-cloud-up"/></svg><span>حسابي والنسخ الاحتياطي</span></button>
-          <a class="menu-link" href="./privacy.html"><svg><use href="#i-shield"/></svg><span>سياسة الخصوصية</span></a>
-          <button class="menu-link" type="button" data-goto="dev"><svg><use href="#i-user"/></svg><span>عن المطوّر</span></button>
-        </div>
-        <h2 class="drawer-sec">الأقسام</h2>
-        <div id="drawerTrades" class="drawer-trades"></div>
-      </div>
-      <div class="drawer-foot">أرزقي | Arzoqi · تصميم وتطوير: أحمد حسن عبدالله</div>
-    </aside>
-  </div>
 
   <!-- ======== حسابي والنسخ الاحتياطي ======== -->
   <div id="accountSheet" class="layer sheet" aria-hidden="true">
@@ -294,9 +233,9 @@
   <!-- ======== شاشة تشغيل القسم ======== -->
   <section id="runner" class="runner" aria-live="polite" hidden>
     <div class="runner-bar">
-      <button id="homeBtn" class="bar-btn" type="button" aria-label="الرجوع لكل الأقسام">
+      <button id="homeBtn" class="bar-btn" type="button" aria-label="الرجوع للرئيسية">
         <svg><use href="#i-grid"/></svg>
-        <span>كل المهن</span>
+        <span>الرئيسية</span>
       </button>
       <div class="bar-title">
         <img id="barIcon" src="" alt="" width="26" height="26">
