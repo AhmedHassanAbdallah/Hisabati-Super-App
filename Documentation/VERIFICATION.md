@@ -328,7 +328,7 @@ Requested fixes; app behaviour unchanged (backup/Drive/allowBackup/export, packa
   section's own data description) + footer link + service-worker cache entry. The old "uses the internet to download fonts" sentence
   in the existing privacy pages was corrected (fonts are bundled now).
 * **WRITE_EXTERNAL_STORAGE (maxSdk 28) kept:** `doSaveFile` (saving the backup JSON to Downloads/Arzoqi) uses MediaStore on Android 10+,
-  but on Android 6–9 (minSdk 23–28) writes to the public Downloads folder, which needs this permission. Removing it would break backup
+  but on Android 7–9 (minSdk 24–28; minSdk was 23 before 3.0.1) writes to the public Downloads folder, which needs this permission. Removing it would break backup
   export on older phones.
 * **Versions:** app 2.8.1 (versionCode 20801); launcher SW 2.8.1; every section's `version.json`, service-worker version and
   `APP_VERSION` constant bumped one patch level.
@@ -546,3 +546,10 @@ Requested fixes; app behaviour unchanged (backup/Drive/allowBackup/export, packa
 * The emulator check reads `HISABATI_SPLASH shown`, logged by `splash.js` the moment it appears (with Android's animations off the
   page is in reduced-motion mode and the splash is already gone when `onPageFinished` runs, so the DOM check alone was unreliable).
   Released as **3.0.0** (first build of the new UI series).
+
+## 32. 3.0.0 → 3.0.1 — minSdk 24 for Play «Automatic protection»
+
+* Play Console refused the 3.0.0 bundle: Google Play's «Automatic protection» needs **minSdk 24** or higher, and the bundle had 23.
+  `android-standalone/app/build.gradle` now has `minSdk 24` (Android 7.0+). Nothing else changed: same package
+  `com.ahmedhassan.arzaqi`, same signing, same permissions (the storage permission is still capped at Android 9), same web files.
+* `version.json` and the service worker are at **3.0.1** (versionCode 30001).
