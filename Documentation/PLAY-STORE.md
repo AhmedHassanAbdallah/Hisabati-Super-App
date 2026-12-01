@@ -17,8 +17,8 @@
 | App bundle | `arzoqi.aab` (من Releases) |
 | أيقونة 512×512 | `Documentation/play-store/icon-512.png` |
 | Feature graphic 1024×500 | `Documentation/play-store/feature-graphic-1024x500.png` |
-| لقطات الموبايل 1080×1920 (8) | `Documentation/play-store/screenshots/01…08.png` (الواجهة الجديدة 3.0) |
-| فيديو ترويجي (YouTube) | `arzoqi-promo-1080p.mp4` في ملف `arzoqi-play-store-3.0.0.zip` — 49 ثانية، 1920×1080، بموسيقى ومؤثرات (متولّدة بالكود — من غير حقوق) + ترجمة `Documentation/play-store/arzoqi-promo.ar.srt` |
+| لقطات الموبايل 1080×1920 (8) | `Documentation/play-store/screenshots/01…08.png` (الواجهة الجديدة 3.0 — قسم الكهرباء) |
+| فيديو ترويجي (YouTube) | `arzoqi-promo-1080p.mp4` في ملف `arzoqi-play-store-3.0.0.zip` — 59 ثانية، 1920×1080، قسم الكهرباء، بموسيقى ومؤثرات (متولّدة بالكود — من غير حقوق) + ترجمة `Documentation/play-store/arzoqi-promo.ar.srt` |
 | شرح سريع + نصوص يوتيوب | `Documentation/play-store/QUICK-GUIDE.md` |
 | سياسة الخصوصية | صفحة على **Google Sites** (من غير جيت هب في الرابط) — النص جاهز في `Documentation/play-store/privacy-policy.txt` |
 
