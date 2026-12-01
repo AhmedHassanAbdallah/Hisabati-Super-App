@@ -105,7 +105,10 @@
 ## مهم جداً بعد أول رفع: تسجيل الدخول بجوجل في نسخة بلاي
 بلاي بتعيد توقيع التطبيق بمفتاحها (Play App Signing)، فبصمة النسخة اللي بتنزل من بلاي **مختلفة** عن بصمة الـ APK اللي على GitHub.
 علشان «تسجيل الدخول بجوجل» والنسخ على درايف يشتغلوا في الاتنين:
-1. Play Console ← **Test and release → App integrity → App signing** ← انسخ **SHA-1** اللي تحت **App signing key certificate**.
+1. Play Console ← صفحة **توقيع التطبيق** (الرابط: `…/app/<رقم التطبيق>/keymanagement` — اتنقلت من «سلامة التطبيق») ← تحت **«مفتاح توقيع التطبيق» ← «مفتاح كلاسيكي»** انسخ **SHA-1** (مش SHA-256، ومش مفتاح «ما بعد الحوسبة الكمية»).
+   بصمات مفتاح جوجل لأرزقي (اتسجلت 1 ديسمبر 2026):
+   - SHA-1: `5B:EA:9F:66:FD:CF:AC:73:FE:29:AC:FF:91:26:5E:3B:07:F0:9E:C5`
+   - SHA-256: `1C:5B:09:EC:8E:DF:16:6D:78:F7:89:9E:0C:95:24:91:CD:BD:75:98:0F:4D:CA:CA:7E:32:44:2A:BE:95:89:D9`
 2. https://console.cloud.google.com ← نفس المشروع ← **Google Auth Platform → Clients → Create client** ←
    Application type: **Android** ← Package name: `com.ahmedhassan.arzaqi` ← SHA-1: البصمة اللي نسختها ← Create.
 3. ولو لسه ما عملتهوش: عميل Android تاني بنفس الباكدج وبصمة مفتاح الرفع `F3:67:70:A9:02:F5:A1:CF:2D:A7:86:49:0A:AA:76:38:A6:34:81:1D` (للـ APK اللي على GitHub).
