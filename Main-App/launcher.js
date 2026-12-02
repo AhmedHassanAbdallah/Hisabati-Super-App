@@ -315,7 +315,8 @@
   function cloudError(e) {
     const m = String(e && e.message || e);
     if (m === 'not-configured') return 'تسجيل الدخول بجوجل هيتفعّل قريباً.';
-    if (m === 'android-not-configured') return 'تسجيل الدخول بجوجل لسه بيتجهز على تطبيق الأندرويد.';
+    if (m === 'android-not-configured') return 'تسجيل الدخول بجوجل لسه بيتجهز على تطبيق الأندرويد (كود 10).';
+    if (/^auth-failed-\d+$/.test(m)) return 'ما قدرناش نسجّل الدخول بجوجل (كود ' + m.slice(12) + ') — جرّب تاني.';
     if (m === 'auth-failed' || m === 'native-failed' || m === 'consent-required') return 'ما قدرناش نسجّل الدخول بجوجل — جرّب تاني.';
     if (m === 'offline' || /Failed to fetch|NetworkError/.test(m)) return 'مفيش إنترنت — اتأكد من الاتصال وجرّب تاني.';
     if (m === 'drive-not-granted') return 'لازم توافق على صلاحية جوجل درايف علشان نقدر نحفظ النسخة.';

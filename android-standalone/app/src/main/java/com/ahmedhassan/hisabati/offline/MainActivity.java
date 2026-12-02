@@ -612,12 +612,16 @@ public class MainActivity extends Activity {
             String id = pendingAuthId;
             pendingAuthId = null;
             if (id == null) return;
-            if (resultCode != RESULT_OK) { deliverAuth(id, null, null, "access_denied"); return; }
+            // حتى لو الشاشة رجعت «إلغاء»، جوجل بتحط سبب الخطأ الحقيقي في الـ Intent — نقراه علشان نعرض كوده بدل «اتلغى»
             try {
                 AuthorizationResult r = Identity.getAuthorizationClient(this).getAuthorizationResultFromIntent(data);
-                deliverAuth(id, r.getAccessToken(), TextUtils.join(" ", r.getGrantedScopes()), null);
+                if (r.getAccessToken() != null) deliverAuth(id, r.getAccessToken(), TextUtils.join(" ", r.getGrantedScopes()), null);
+                else deliverAuth(id, null, null, resultCode == RESULT_OK ? "auth-failed" : "access_denied");
             } catch (ApiException e) {
                 deliverAuth(id, null, null, authError(e));
+            } catch (Exception e) {
+                Log.w(TAG, "google auth result unreadable (resultCode " + resultCode + ")", e);
+                deliverAuth(id, null, null, resultCode == RESULT_OK ? "auth-failed" : "access_denied");
             }
             return;
         }
@@ -991,9 +995,11 @@ public class MainActivity extends Activity {
     private static String authError(Exception e) {
         if (e instanceof ApiException) {
             int c = ((ApiException) e).getStatusCode();
+            Log.w(TAG, "google auth status " + c + " " + e.getMessage());
             if (c == CommonStatusCodes.NETWORK_ERROR) return "offline";
             if (c == CommonStatusCodes.DEVELOPER_ERROR) return "android-not-configured";
             if (c == CommonStatusCodes.CANCELED) return "access_denied";
+            return "auth-failed-" + c;
         }
         Log.w(TAG, "google auth failed", e);
         return "auth-failed";

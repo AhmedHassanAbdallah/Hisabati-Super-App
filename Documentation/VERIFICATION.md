@@ -553,3 +553,11 @@ Requested fixes; app behaviour unchanged (backup/Drive/allowBackup/export, packa
   `android-standalone/app/build.gradle` now has `minSdk 24` (Android 7.0+). Nothing else changed: same package
   `com.ahmedhassan.arzaqi`, same signing, same permissions (the storage permission is still capped at Android 9), same web files.
 * `version.json` and the service worker are at **3.0.1** (versionCode 30001).
+
+## 33. 3.0.1 → 3.0.2 — real Google sign-in error codes on Android
+
+* On a Play install, picking an account in Google's chooser came back as «اتلغى تسجيل الدخول» with no reason: the activity result
+  was RESULT_CANCELED and the app reported `access_denied` without reading the Intent. `onActivityResult` now always reads
+  `getAuthorizationResultFromIntent(data)`, so Google's real status reaches the page: 10 (DEVELOPER_ERROR — package/SHA-1 not
+  registered for this signing key) shows «… (كود 10)», any other code shows «ما قدرناش نسجّل الدخول بجوجل (كود N)», and a real
+  cancel still shows «اتلغى». Each status is also logged (`google auth status N …`). Sign-in itself and the scopes are unchanged.
