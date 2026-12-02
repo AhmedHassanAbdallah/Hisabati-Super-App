@@ -561,3 +561,12 @@ Requested fixes; app behaviour unchanged (backup/Drive/allowBackup/export, packa
   `getAuthorizationResultFromIntent(data)`, so Google's real status reaches the page: 10 (DEVELOPER_ERROR — package/SHA-1 not
   registered for this signing key) shows «… (كود 10)», any other code shows «ما قدرناش نسجّل الدخول بجوجل (كود N)», and a real
   cancel still shows «اتلغى». Each status is also logged (`google auth status N …`). Sign-in itself and the scopes are unchanged.
+
+## 34. 3.0.2 → 3.0.3 — Google sign-in code 8 on Android
+
+* 3.0.2 showed the real status on a Play install: **8 (INTERNAL_ERROR)** right after picking the account, with the Android
+  clients (Play key `5B:EA…`, upload key `F3:67…`), the scopes and the audience all correct in Google Cloud.
+* The native `authorize()` passed the page's scope string as is: `openid email profile …/drive.file`. `AuthorizationClient` is
+  for OAuth access scopes; `openid` is not one, and `email`/`profile` are short aliases. It now drops `openid` and asks for
+  `…/auth/userinfo.email`, `…/auth/userinfo.profile` and `…/auth/drive.file` — exactly the four scopes listed under
+  Data access (the userinfo call still gets the name and email). `cloud.js` is unchanged; it only checks that drive.file was granted.

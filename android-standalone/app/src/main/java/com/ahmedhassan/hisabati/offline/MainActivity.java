@@ -971,7 +971,14 @@ public class MainActivity extends Activity {
     private void authorize(String id, String scopes, boolean interactive) {
         awayForTask = true;
         List<Scope> list = new ArrayList<>();
-        for (String sc : (scopes == null ? "" : scopes).split(" ")) if (!sc.isEmpty()) list.add(new Scope(sc));
+        // AuthorizationClient بيطلب صلاحيات OAuth بس: «openid» مش صلاحية وصول (وطلبها بيرجّع خطأ داخلي 8 على بعض الأجهزة)،
+        // و«email»/«profile» بتتطلب باسمها الكامل — نفس الصلاحيات المسجّلة في Data access بالظبط.
+        for (String sc : (scopes == null ? "" : scopes).split(" ")) {
+            if (sc.isEmpty() || sc.equals("openid")) continue;
+            if (sc.equals("email")) sc = "https://www.googleapis.com/auth/userinfo.email";
+            else if (sc.equals("profile")) sc = "https://www.googleapis.com/auth/userinfo.profile";
+            list.add(new Scope(sc));
+        }
         AuthorizationRequest req = AuthorizationRequest.builder().setRequestedScopes(list).build();
         Identity.getAuthorizationClient(this).authorize(req)
                 .addOnSuccessListener(r -> {
