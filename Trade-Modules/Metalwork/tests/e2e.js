@@ -261,7 +261,9 @@ const digits = s => { const m = String(s || '').replace(/,/g, '').match(/-?\d+(\
   const th1 = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
   check('زرار الثيم غيّر الوضع', th1 && th1 !== th0, [th0, th1]);
   const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  check('الوضع الليلي خلفيته غامقة', th1 !== 'dark' || /rgb\(0, 18, 16\)/.test(bg), bg);
+  // أي خلفية غامقة (ألوان 3.0 الجديدة: #0b1213) — مش لون واحد بعينه
+  const dark = (m => m && (+m[1] + +m[2] + +m[3]) < 120)(bg.match(/rgb\((\d+), (\d+), (\d+)\)/));
+  check('الوضع الليلي خلفيته غامقة', th1 !== 'dark' || dark, bg);
   await page.reload(); await sleep(500);
   check('الوضع اتحفظ', (await page.evaluate(() => document.documentElement.getAttribute('data-theme'))) === th1);
   await page.click('#navBtn-jobs'); await sleep(150);

@@ -585,3 +585,10 @@ Requested fixes; app behaviour unchanged (backup/Drive/allowBackup/export, packa
   service workers are byte-identical, and that `launcher.js` no longer contains readable function names; the emulator smoke
   test runs on the obfuscated APK.
 * Local proof before release: the whole web app was obfuscated in a scratch copy and the main e2e suites were run against it.
+* Results on the obfuscated copy: the 12 main suites — 775/775 in 11 suites, and cloud-backup 42/43; the 26 section suites —
+  23 pass. The 4 misses are test-side, none in the app: cloud-backup [0] and HVAC/Plumbing «فقاعة التحديث» rewrite the served
+  `config.js` / `core.js` text (client id, `APP_VERSION`) with a regex, which cannot match encoded strings — the app itself never
+  does that, and the Android app gets updates from Play only; painting-calcs is the known load flake (102/102 on rerun).
+  All of them pass on the plain sources. The emulator smoke test in CI passed on the obfuscated 3.0.4 APK.
+* Metalwork e2e «الوضع الليلي خلفيته غامقة» still expected the pre-3.0 dark colour `rgb(0, 18, 16)`; it now accepts any dark
+  background (3.0 uses `#0b1213`) — 123/123.
