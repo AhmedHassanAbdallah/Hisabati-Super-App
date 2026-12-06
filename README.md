@@ -1,5 +1,9 @@
 # أرزقي | Arzoqi — لحسابات المصنعية (Hisabati Super App)
 
+> **© 2026 أحمد حسن عبدالله — جميع الحقوق محفوظة.** برنامج مملوك وغير مفتوح المصدر: ممنوع النسخ أو التعديل أو إعادة النشر
+> أو الاستخدام بدون إذن كتابي. التفاصيل في [`LICENSE`](LICENSE).
+> **Proprietary — all rights reserved.** No copying, modification, redistribution or use without written permission. See [`LICENSE`](LICENSE).
+
 تطبيق واحد بيجمع كل تطبيقات حساباتي للمهن. افتح التطبيق ← اختار المهنة ← التطبيق الأصلي
 بتاعها بيشتغل جوه التطبيق الموحد بنفس حساباته وفواتيره وبياناته بالظبط.
 
