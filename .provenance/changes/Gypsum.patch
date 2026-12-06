@@ -394,7 +394,16 @@ Binary files Gypsum/icons/icon-maskable-512.png and Trade-Modules/Gypsum/icons/i
  function itemPickStock(sel) {
    const s = byId('stock', sel.value); if (!s) return;
    const it = itemRead();
-@@ -443,6 +443,7 @@
+@@ -417,7 +417,7 @@
+     d.customers = d.customers.filter(x => x.id !== id);
+     d.projects.forEach(p => { if (p.customerId === id) p.customerId = null; });
+     d.payments.forEach(p => { if (p.customerId === id) p.customerId = null; });
+-    persist(); closeSheet(true); closeAll(); renderAll();
++    persist(); closeSheet(true); closeAll(); renderAll(); toast('🗑️ تم حذف العميل');
+   }, 'حذف');
+ }
+ function openCustomer(id) {
+@@ -443,10 +443,12 @@
        <button type="button" class="btn btn-wa" onclick="sendCustomerStatement('${id}')">${icon('send')} واتساب</button>
      </div>
      ${c.notes ? `<div class="note-card"><div class="nt">ملاحظات العميل</div><div class="nb">${esc(c.notes)}</div></div>` : ''}
@@ -402,6 +411,11 @@ Binary files Gypsum/icons/icon-maskable-512.png and Trade-Modules/Gypsum/icons/i
      <div class="sec-title">المشروعات</div>${s.projects.slice().reverse().map(projectCardHTML).join('') || '<div class="hint">مفيش مشروعات.</div>'}
      <div class="sec-title">الدفعات</div><div class="card">${pays.map(x => `<div class="entry" onclick="openPaymentSheet('${x.id}')"><div class="e-ic">${icon('cash')}</div><div class="e-info"><div class="e-title">${money(x.amount)}</div><div class="e-meta">${esc([fmtDate(x.date), x.projectId ? projName(byId('projects', x.projectId)) : 'بدون مشروع', x.note].filter(Boolean).join(' · '))}</div></div></div>`).join('') || '<div class="hint">مفيش دفعات.</div>'}</div>
      <div class="sec-title">النوتة<span class="sp"></span><button type="button" class="link-btn" onclick="openNoteSheet(null,{customerId:'${id}'})">+ ملاحظة</button></div>
+     ${ns.map(noteCardHTML).join('') || '<div class="hint">مفيش ملاحظات.</div>'}
++    <button type="button" class="btn btn-danger" style="margin-top:16px" onclick="deleteCustomer('${id}')">${icon('trash')} حذف العميل</button>
+   </main>`;
+ }
+ function customerStatementText(id) {
 --- Gypsum/manifest.json
 +++ Trade-Modules/Gypsum/manifest.json
 @@ -1,7 +1,7 @@

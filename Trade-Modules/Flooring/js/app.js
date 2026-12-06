@@ -709,11 +709,7 @@
         ]);
         bindActions(body, {
           cancel: () => UI.back(),
-          del: () => {
-            const L = Store.customerLinks(c.id);
-            if (L.projects.length || L.docs.length || L.payments.length) { UI.alert(`العميل ده مربوط بـ ${L.projects.length} مشروع و${L.docs.length} مستند و${L.payments.length} دفعة.\nعلشان بياناتك ما تضيعش، احذف أو انقل الحاجات دي الأول.`, 'مينفعش الحذف'); return; }
-            UI.confirm(`حذف العميل «${c.name}»؟`, () => { Store.remove('customers', c.id); db().notes.forEach(n => { if (n.customerId === c.id) n.customerId = null; }); commit('🗑️ تم حذف العميل'); UI.closeThen(UI.topPage() && UI.topPage().opts.customerId === c.id ? 2 : 1); }, { yes: 'حذف' });
-          },
+          del: () => deleteCustomer(c, UI.topPage() && UI.topPage().opts.customerId === c.id ? 2 : 1),
           save: () => {
             Object.assign(st, UI.readForm(body));
             if (!st.name) { UI.toast('⚠️ اكتب اسم العميل', 'err'); return; }
@@ -723,6 +719,28 @@
         });
       }
     });
+  }
+  // حذف العميل زي قسم الكهرباء: من غير منع — المشروعات والفواتير بتفضل موجودة بدون عميل،
+  // ودفعاته المباشرة (اللي مش على مشروع) بتتمسح مع سجله.
+  function deleteCustomer(c, layers) {
+    if (!c) return;
+    const L = Store.customerLinks(c.id);
+    const direct = L.payments.filter(x => !x.projectId);
+    const parts = [];
+    if (L.projects.length) parts.push(`${L.projects.length} مشروع`);
+    if (L.docs.length) parts.push(`${L.docs.length} فاتورة`);
+    const keep = parts.length ? ` ${parts.join(' و')} هتفضل موجودة بدون عميل.` : '';
+    UI.confirm(`حذف العميل «${c.name}» وكل سجلاته (${direct.length} دفعة مباشرة) نهائياً؟${keep}`, () => {
+      const d = db();
+      d.payments = d.payments.filter(x => !(x.customerId === c.id && !x.projectId));
+      d.payments.forEach(x => { if (x.customerId === c.id) x.customerId = null; });
+      d.projects.forEach(x => { if (x.customerId === c.id) x.customerId = null; });
+      d.docs.forEach(x => { if (x.customerId === c.id) x.customerId = null; });
+      d.notes.forEach(n => { if (n.customerId === c.id) n.customerId = null; });
+      Store.remove('customers', c.id);
+      commit('🗑️ تم حذف العميل');
+      UI.closeThen(layers || 1);
+    }, { yes: 'حذف' });
   }
   function openCustomer(id) {
     UI.openPage({
@@ -747,12 +765,14 @@
           <div class="section-head"><h3>الدفعات<span class="count">${a.payments.length}</span></h3></div>
           ${a.payments.length ? `<div class="card">${a.payments.slice().sort(sortByDateDesc).map(paymentEntryHTML).join('')}</div>` : '<div class="home-empty" style="margin-bottom:12px">مفيش دفعات</div>'}
           <div class="section-head"><h3>ملاحظات العميل<span class="count">${notes.length}</span></h3><button type="button" class="btn btn-soft btn-sm" data-act="note">${icon('plus')} ملاحظة</button></div>
-          ${notes.map(Mods.noteCardHTML).join('')}`;
+          ${notes.map(Mods.noteCardHTML).join('')}
+          <button type="button" class="btn btn-danger" style="margin-top:16px" data-act="del">${icon('trash')} حذف العميل</button>`;
         bindProjectCards(body); bindPaymentEntries(body); Docs.bindCards(body); Mods.bindNoteCards(body);
         bindActions(body, {
           pay: () => openPaymentSheet({ customerId: id }), proj: () => openProjectEdit(null, { customerId: id }),
           stmt: () => Docs.printStatement(c), wa: () => UI.openWhatsApp(Docs.statementText(c), c.phone),
-          note: () => Mods.openNoteSheet(null, { customerId: id, kind: 'customer' })
+          note: () => Mods.openNoteSheet(null, { customerId: id, kind: 'customer' }),
+          del: () => deleteCustomer(c, 1)
         });
       }
     });

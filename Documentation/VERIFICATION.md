@@ -592,3 +592,21 @@ Requested fixes; app behaviour unchanged (backup/Drive/allowBackup/export, packa
   All of them pass on the plain sources. The emulator smoke test in CI passed on the obfuscated 3.0.4 APK.
 * Metalwork e2e «الوضع الليلي خلفيته غامقة» still expected the pre-3.0 dark colour `rgb(0, 18, 16)`; it now accepts any dark
   background (3.0 uses `#0b1213`) — 123/123.
+
+## 36. 3.0.4 → 3.0.5 — delete customers the Electrical way in every section
+
+Electrical: red «حذف العميل» button at the bottom of the customer page → confirm with the name → customer gone, invoices kept, toast.
+
+| Section | Before | 3.0.5 |
+|---|---|---|
+| Flooring | delete only inside the edit sheet, and **blocked** when the customer had projects/docs/payments | button on the customer page (and still in the edit sheet); never blocked; projects, docs and project payments stay with `customerId = null`; the customer's direct payments (no project) go with the customer like Electrical's ledger entries; toast |
+| Gypsum | delete only inside the edit sheet | same `deleteCustomer` also from a button on the customer page (+ toast) |
+| Plastering | delete only inside the edit sheet | button on the customer page with a confirm showing the name and project count (+ toast); projects stay without a client |
+| Painting, HVAC, Plumbing, the 7 native sections | already had the button on the customer page | unchanged |
+
+Browser check (scratch script): Flooring button/confirm/delete/unlink/direct-payment removal/page closes; Gypsum and Plastering
+button → confirm → customer removed; no page errors — all passed.
+
+* Flooring `tests/e2e-modules.js` used to assert the old block («مربوط»); it now deletes «م. سامي» (who has projects) from the
+  customer page and checks the projects stay with `customerId = null`.
+* `tools/run-trade-suites.sh`: 26/26 PASS (flooring-modules after the test update). launcher.e2e 275/275, launcher.offline 34/34, guide 154/154.

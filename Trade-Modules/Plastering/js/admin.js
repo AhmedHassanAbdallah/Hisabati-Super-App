@@ -47,7 +47,8 @@
         <div class="btn-row mt">${c.phone ? `<a class="btn btn-wa" href="https://wa.me/${esc(waPhone(c.phone))}" target="_blank" rel="noopener">${icon('chat')} واتساب</a>` : ''}<button type="button" class="btn btn-ghost" data-act="openDoc" data-type="statement" data-cid="${c.id}">${icon('file')} كشف حساب</button></div></div>
         <div data-az-crew="plastering:${esc(c.id)}" data-sec="المحارة" data-name="${esc(c.name)}" data-phone="${esc(c.phone || '')}" data-address="${esc(c.address || '')}" data-rev="${s.net}" data-paid="${s.rec}" data-cur="${esc(U.cur().sym)}"></div>
         <div class="section-head"><h3>المشروعات<span class="count">${s.ps.length}</span></h3><button type="button" class="btn btn-soft btn-sm" data-act="newProjectFor" data-cid="${c.id}">${icon('plus')} مشروع</button></div>
-        ${s.ps.map(V.projectRow).join('') || '<div class="hint">لا توجد مشروعات لهذا العميل.</div>'}`;
+        ${s.ps.map(V.projectRow).join('') || '<div class="hint">لا توجد مشروعات لهذا العميل.</div>'}
+        <button type="button" class="btn btn-danger mt" data-act="delClient" data-cid="${c.id}">${icon('trash')} حذف العميل</button>`;
       return { title: c.name, sub: 'حساب العميل', html, actions: [{ icon: 'edit', act: 'editClient', data: { cid: c.id } }] };
     }
   };
@@ -59,6 +60,8 @@
     if (p.startsWith('0') && dc) return dc + p.slice(1);
     return p;
   }
+  // حذف العميل (زي قسم الكهرباء) — مشروعاته بتفضل موجودة بدون عميل
+  function removeClient(c) { const d = S.db(); d.clients = d.clients.filter(x => x.id !== c.id); d.projects.forEach(p => { if (p.clientId === c.id) p.clientId = ''; }); S.save(); U.go('clients'); U.toast('🗑️ تم حذف العميل'); }
   function clientForm(c) {
     const isNew = !c;
     c = c || { name: '', phone: '', address: '', notes: '' };
@@ -66,7 +69,7 @@
       title: isNew ? 'عميل جديد' : 'بيانات العميل', values: c,
       fields: [{ k: 'name', label: 'الاسم', autofocus: true }, { k: 'phone', label: 'الهاتف', type: 'tel' }, { k: 'address', label: 'العنوان' }, { k: 'notes', label: 'ملاحظات', type: 'textarea' }],
       validate: v => v.name ? null : 'اكتب اسم العميل',
-      onDelete: isNew ? null : () => { const d = S.db(); d.clients = d.clients.filter(x => x.id !== c.id); d.projects.forEach(p => { if (p.clientId === c.id) p.clientId = ''; }); S.save(); U.go('clients'); },
+      onDelete: isNew ? null : () => removeClient(c),
       deleteConfirm: 'حذف العميل؟ (مشروعاته هتفضل موجودة بدون عميل)',
       onSave(v) { if (isNew) S.db().clients.push(Object.assign({ id: S.uid() }, v)); else Object.assign(c, v); S.save(); U.rerender(); }
     });
@@ -429,6 +432,7 @@
   Object.assign(U.ACTIONS, {
     newClient() { clientForm(null); },
     editClient(el) { clientForm(S.client(el.dataset.cid)); },
+    delClient(el) { const c = S.client(el.dataset.cid); if (!c) return; const n = S.db().projects.filter(p => p.clientId === c.id).length; U.confirmBox(`حذف العميل «${c.name}» نهائياً؟${n ? ` مشروعاته (${n}) هتفضل موجودة بدون عميل.` : ''}`, () => removeClient(c), { yes: 'حذف' }); },
     newProjectFor(el) { const p = S.newProject({ clientId: el.dataset.cid }); U.go('project', p.id, 'zones'); },
     newWorker() { workerForm(null); },
     editWorker(el) { workerForm(S.worker(el.dataset.wid)); },

@@ -417,7 +417,7 @@ function deleteCustomer(id) {
     d.customers = d.customers.filter(x => x.id !== id);
     d.projects.forEach(p => { if (p.customerId === id) p.customerId = null; });
     d.payments.forEach(p => { if (p.customerId === id) p.customerId = null; });
-    persist(); closeSheet(true); closeAll(); renderAll();
+    persist(); closeSheet(true); closeAll(); renderAll(); toast('🗑️ تم حذف العميل');
   }, 'حذف');
 }
 function openCustomer(id) {
@@ -448,6 +448,7 @@ function renderCustomerPage(el, id) {
     <div class="sec-title">الدفعات</div><div class="card">${pays.map(x => `<div class="entry" onclick="openPaymentSheet('${x.id}')"><div class="e-ic">${icon('cash')}</div><div class="e-info"><div class="e-title">${money(x.amount)}</div><div class="e-meta">${esc([fmtDate(x.date), x.projectId ? projName(byId('projects', x.projectId)) : 'بدون مشروع', x.note].filter(Boolean).join(' · '))}</div></div></div>`).join('') || '<div class="hint">مفيش دفعات.</div>'}</div>
     <div class="sec-title">النوتة<span class="sp"></span><button type="button" class="link-btn" onclick="openNoteSheet(null,{customerId:'${id}'})">+ ملاحظة</button></div>
     ${ns.map(noteCardHTML).join('') || '<div class="hint">مفيش ملاحظات.</div>'}
+    <button type="button" class="btn btn-danger" style="margin-top:16px" onclick="deleteCustomer('${id}')">${icon('trash')} حذف العميل</button>
   </main>`;
 }
 function customerStatementText(id) {

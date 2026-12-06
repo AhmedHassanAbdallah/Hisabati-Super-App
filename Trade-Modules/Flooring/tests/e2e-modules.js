@@ -183,14 +183,19 @@ const SHOTS = process.env.SHOTS || '';
   step('نسخة احتياطية: تنزيل ← مسح ← استعادة بنفس الأرقام، ورفض ملف تطبيق الكهرباء');
   await back();
 
-  // حذف عميل مربوط بمشروع ممنوع (حماية البيانات)
+  // حذف عميل عليه مشروعات (زي قسم الكهرباء): زرار في صفحة العميل، والمشروعات بتفضل بدون عميل
   await p.locator('#view-more [data-act=customers]').click(); await wait(400);
   await page().locator('[data-cust]').filter({ hasText: 'م. سامي' }).click(); await wait(400);
-  await page().locator('.pg-actions .icon-btn').click(); await wait();
-  await act('del'); await wait();
-  assert.ok((await p.locator('#appConfirmText').innerText()).includes('مربوط'));
-  await yes();
-  step('منع حذف عميل عليه مشروعات (حماية البيانات)');
+  const delInfo = await p.evaluate(() => { const d = JSON.parse(localStorage.getItem('hflooring_db_v1')); const c = d.customers.find(x => x.name.includes('م. سامي')); return { id: c.id, projects: d.projects.filter(x => x.customerId === c.id).map(x => x.id) }; });
+  assert.ok(delInfo.projects.length > 0);
+  await page().locator('[data-act=del]').last().click(); await wait();
+  const msg = await p.locator('#appConfirmText').innerText();
+  assert.ok(msg.includes('م. سامي') && msg.includes('هتفضل موجودة'), msg);
+  await yes(); await wait(600);
+  const after = await p.evaluate(ids => { const d = JSON.parse(localStorage.getItem('hflooring_db_v1')); return { cust: d.customers.length, kept: ids.every(id => d.projects.some(x => x.id === id && x.customerId === null)) }; }, delInfo.projects);
+  assert.ok(after.kept);
+  assert.ok(await p.evaluate(id => !JSON.parse(localStorage.getItem('hflooring_db_v1')).customers.some(x => x.id === id), delInfo.id));
+  step('حذف عميل عليه مشروعات من صفحته (زي الكهرباء) — المشروعات فضلت موجودة بدون عميل');
 
   if (errs.length) { console.log('ERRORS:\n' + errs.join('\n')); process.exitCode = 1; } else console.log('\nكل اختبارات الوحدات نجحت بدون أخطاء JavaScript');
   await b.close();

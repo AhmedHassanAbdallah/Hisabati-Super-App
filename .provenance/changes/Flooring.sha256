@@ -4,7 +4,7 @@ c869e1165cc7828e971299248a2a6941c0993a9ed407489e91d2d8cadc4dc61b  ./icons/icon-5
 08021ecc135a3960947e1a36f6048f023688382b507edbf018cb93c09351743d  ./icons/icon-maskable-192.png
 2b401a6627da5ca1bcd452283984e0964eebff92f79ebb6ff0c4dafc935ea6fb  ./icons/icon-maskable-512.png
 08656c6459a9f70f7c71b1f7eedb4c58881a2ce2f264b30b4aa2ebc31bdce4ea  ./index.html
-f901944d3abfe2ab02995736f6e825e8be17a96dfb100ce9d6aded6e9f4aaa3c  ./js/app.js
+f1619805e889a5997f149293a04d0a97f6497ad4d637454e0fea5c5f82c2d25b  ./js/app.js
 610aee28c2355bb30f271d830165c2d13a2c1e4cd6fae2fe505fb1f125ae453e  ./js/calc.js
 04501d4867ca5d92a6cf75fdefa337df63669edc36241ccb7ad7957e10cb503c  ./js/calculators.js
 f5f40676015dbe4740b4d6ea183b9528def3e7f7b4a7b54b783268094988c967  ./js/docs.js
@@ -15,6 +15,7 @@ ec0a5ec9b5f391473aeb78942f4a1ec7b0b593624922b493958a3fda3c5642b2  ./js/ui.js
 5c121a9f536644dda22094b2bac25f041b2a1be6ef1776bd742f21013602a5f8  ./manifest.json
 e73cfba0cea33ed0cd19556e44558fdcb7bc40cd05d984869c8030b191d32830  ./privacy.html
 4fb087de31d234d6eba4d5d88bc7d0a4d7b651f78ebbbacdac59f11a2a71cf5c  ./service-worker.js
+e43f6da22b0782bc7d62a6cad4b2f954f0c7ef1d56b12f65ad64f0cfd0ef5ae5  ./tests/e2e-modules.js
 95ef8ae67d37e97b1a6559e33adfe8607158be2cab6642a28d9954c791c8912f  ./version.json
 -  ./fonts/cairo-arabic.woff2
 -  ./fonts/cairo-latin-ext.woff2
