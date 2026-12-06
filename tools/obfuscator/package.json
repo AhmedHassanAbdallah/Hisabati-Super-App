@@ -1,0 +1,9 @@
+{
+  "name": "arzoqi-obfuscator",
+  "private": true,
+  "description": "Obfuscates the web code bundled inside the Arzoqi Android app (build output only).",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "javascript-obfuscator": "4.1.1"
+  }
+}

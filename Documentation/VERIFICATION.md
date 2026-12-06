@@ -570,3 +570,18 @@ Requested fixes; app behaviour unchanged (backup/Drive/allowBackup/export, packa
   for OAuth access scopes; `openid` is not one, and `email`/`profile` are short aliases. It now drops `openid` and asks for
   `…/auth/userinfo.email`, `…/auth/userinfo.profile` and `…/auth/drive.file` — exactly the four scopes listed under
   Data access (the userinfo call still gets the name and email). `cloud.js` is unchanged; it only checks that drive.file was granted.
+
+## 35. 3.0.3 → 3.0.4 — proprietary licence + obfuscated web code inside the Android app
+
+* `LICENSE` (Arabic + English): proprietary, all rights reserved; README carries the notice.
+* `tools/obfuscator/obfuscate-web.js` (javascript-obfuscator **4.1.1**, pinned with `package-lock.json`) obfuscates the web code
+  **only in the copy Gradle bundles into the APK/AAB** (`build/generated/hisabati-web/www`). The project files, the original
+  repositories and GitHub Pages are untouched. Gradle runs it after `syncWebAssets` when `ARZOQI_OBFUSCATE=1` (set in CI).
+* What is obfuscated: every `.js` file except the service workers and `*.min.js`, plus the large inline `<script>` blocks of
+  Electrical, Painting and Flooring `index.html` (≥ 1500 characters). Safe settings: global names kept (the HTML calls functions
+  by name), object properties kept (data keys, backups), no self-defending / debug protection / control-flow flattening.
+  Each file gets its own prefix for the helper names the obfuscator adds, so files on the same page never clash.
+* CI: «Check bundled web files» now checks each listed `.js` changed (obfuscated) and still parses (`node --check`), that the
+  service workers are byte-identical, and that `launcher.js` no longer contains readable function names; the emulator smoke
+  test runs on the obfuscated APK.
+* Local proof before release: the whole web app was obfuscated in a scratch copy and the main e2e suites were run against it.

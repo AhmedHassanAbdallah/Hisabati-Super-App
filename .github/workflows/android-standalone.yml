@@ -69,8 +69,17 @@ jobs:
           echo "HISABATI_KEYSTORE=$KS" >> "$GITHUB_ENV"
           echo "signed=true" >> "$GITHUB_OUTPUT"
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Obfuscator (pinned)
+        run: npm ci --prefix tools/obfuscator --no-audit --no-fund
+
       - name: Build APK + AAB
         working-directory: android-standalone
+        env:
+          ARZOQI_OBFUSCATE: "1"
         run: ./gradlew --no-daemon assembleRelease bundleRelease
 
       - name: Check bundled web files
@@ -86,10 +95,18 @@ jobs:
                    Trade-Modules/Marble/index.html Trade-Modules/Marble/js/calc.js Trade-Modules/Marble/js/catalog.js Trade-Modules/Marble/js/app.js \
                    Trade-Modules/Automotive/index.html Trade-Modules/Automotive/js/calc.js Trade-Modules/Automotive/js/catalog.js Trade-Modules/Automotive/js/app.js Trade-Modules/Automotive/guide-steps.js; do
             test -f "$W/$f" || { echo "::error::ناقص $f"; exit 1; }
-            cmp -s "$W/$f" "$f" || { echo "::error::$f مختلف عن الأصل"; exit 1; }
+            case "$f" in
+              *.js)   # متشفّر: لازم يكون اتغيّر ويفضل كود سليم
+                ! cmp -s "$W/$f" "$f" || { echo "::error::$f ما اتشفّرش"; exit 1; }
+                node --check "$W/$f" || { echo "::error::$f بعد التشفير مش سليم"; exit 1; } ;;
+              *.html) ;;   # سكربتاتها الكبيرة متشفّرة، والباقي زي ما هو
+              *)      cmp -s "$W/$f" "$f" || { echo "::error::$f مختلف عن الأصل"; exit 1; } ;;
+            esac
           done
+          for sw in $(cd "$W" && find . -name 'service-worker.js'); do cmp -s "$W/$sw" "$sw" || { echo "::error::$sw اتغيّر"; exit 1; }; done
+          ! grep -q "function openTrade" "$W/Main-App/launcher.js" || { echo "::error::launcher.js لسه مقروء"; exit 1; }
           ! find "$W" -path '*/android/*' -o -path '*/tests/*' | grep -q . || { echo "::error::ملفات أندرويد/اختبارات اتنسخت"; exit 1; }
-          echo "✔ ملفات الويب جوه التطبيق مطابقة للموقع ($(find "$W" -type f | wc -l) ملف)"
+          echo "✔ ملفات الويب جوه التطبيق كاملة، والكود متشفّر ($(find "$W" -type f | wc -l) ملف)"
 
       - name: Collect
         run: |

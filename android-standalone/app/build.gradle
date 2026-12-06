@@ -67,7 +67,18 @@ android {
     }
 }
 
-tasks.named("preBuild") { dependsOn syncWebAssets }
+// تشفير كود الواجهة جوه التطبيق بس (APK/AAB) — ملفات المشروع نفسها ما بتتغيرش.
+// بيشتغل لما ARZOQI_OBFUSCATE=1 (في GitHub Actions)، ومحتاج: npm ci --prefix tools/obfuscator
+def obfuscateOn = System.getenv("ARZOQI_OBFUSCATE") == "1"
+if (obfuscateOn) syncWebAssets.configure { outputs.upToDateWhen { false } }   // كل بناء يبدأ من نسخة نظيفة (ما يتشفّرش مرتين)
+def obfuscateWebAssets = tasks.register("obfuscateWebAssets", Exec) {
+    dependsOn syncWebAssets
+    onlyIf { obfuscateOn }
+    workingDir webRoot
+    commandLine "node", "tools/obfuscator/obfuscate-web.js", new File(webAssets, "www").absolutePath
+}
+
+tasks.named("preBuild") { dependsOn syncWebAssets, obfuscateWebAssets }
 
 dependencies {
     // تسجيل الدخول بجوجل + صلاحية درايف بشكل أصلي (جوجل بتمنع تسجيل الدخول جوه WebView)
