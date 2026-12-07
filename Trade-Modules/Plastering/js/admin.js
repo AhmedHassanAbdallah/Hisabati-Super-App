@@ -32,7 +32,7 @@
       const q = clientSearch.trim();
       const list = S.db().clients.filter(c => !q || [c.name, c.phone, c.address].some(x => String(x || '').includes(q))).map(c => ({ c, s: clientStats(c) }));
       const box = document.getElementById('cList');
-      if (box) box.innerHTML = list.map(x => `<button type="button" class="row-card" data-act="go" data-view="client" data-args="${x.c.id}"><span class="av">${esc(U.initials(x.c.name))}</span><span class="rc-info"><span class="n">${esc(x.c.name)}</span><span class="m">${[x.c.phone, x.s.ps.length + ' مشروع'].filter(Boolean).map(esc).join(' · ')}</span></span><span class="rc-amt ${x.s.due > 0.009 ? 'due' : 'ok'}">${money(x.s.due)}<small>${x.s.due > 0.009 ? 'متبقي' : 'خالص'}</small></span></button>`).join('') || '<div class="empty"><p>لا يوجد عملاء</p></div>';
+      if (box) box.innerHTML = list.map(x => `<div class="row-card" role="button" tabindex="0" data-act="go" data-view="client" data-args="${x.c.id}"><span class="av">${esc(U.initials(x.c.name))}</span><span class="rc-info"><span class="n">${esc(x.c.name)}</span><span class="m">${[x.c.phone, x.s.ps.length + ' مشروع'].filter(Boolean).map(esc).join(' · ')}</span></span><span class="rc-amt ${x.s.due > 0.009 ? 'due' : 'ok'}">${money(x.s.due)}<small>${x.s.due > 0.009 ? 'متبقي' : 'خالص'}</small></span><button type="button" class="az-cust-del" data-act="delClient" data-cid="${x.c.id}" aria-label="حذف العميل" title="حذف العميل">${icon('trash')}</button></div>`).join('') || '<div class="empty"><p>لا يوجد عملاء</p></div>';
     }
   };
   U.VIEWS.client = {

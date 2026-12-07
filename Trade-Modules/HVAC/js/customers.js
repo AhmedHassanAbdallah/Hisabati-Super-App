@@ -56,10 +56,12 @@ function renderLedger() {
           <div class="inv-info"><div class="n"><span class="nm">${esc(c.name)}</span></div><div class="m">${meta}</div></div>
           ${amt}
           <button type="button" class="btn btn-soft btn-icon q-pay" data-pay="${esc(c.id)}" aria-label="تسجيل دفعة من ${esc(c.name)}" style="background:var(--success-soft);color:var(--success)">${icon('cash')}</button>
+          <button type="button" class="az-cust-del" data-cdel="${esc(c.id)}" aria-label="حذف العميل" title="حذف العميل">${icon('trash')}</button>
         </div>`;
     }).join('');
     box.querySelectorAll('.cust-card').forEach(el => { el.onclick = () => openPage('customer', el.dataset.id); });
     box.querySelectorAll('.q-pay').forEach(b => { b.onclick = e => { e.stopPropagation(); openPaymentForm(null, { customerId: b.dataset.pay }); }; });
+    box.querySelectorAll('[data-cdel]').forEach(b => { b.onclick = e => { e.stopPropagation(); deleteCustomer(b.dataset.cdel); }; });
   }
   renderBackupLine();
 }

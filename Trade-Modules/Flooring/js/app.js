@@ -672,9 +672,13 @@
     const a = Fin.customerAccount(db(), c);
     return `<div class="cust-card" data-cust="${c.id}"><div class="inv-avatar">${initial(c.name)}</div>
       <div class="inv-info"><div class="n">${esc(c.name)}</div><div class="m">${esc(c.phone || 'بدون رقم')} · ${a.projects.length} مشروع</div></div>
-      <div class="cust-amt ${a.balance > 0 ? 'due' : 'ok'}">${fmt(Math.abs(a.balance))}<small>${a.balance > 0 ? 'متبقي عليه' : (a.balance < 0 ? 'له عندك' : 'خالص')}</small></div></div>`;
+      <div class="cust-amt ${a.balance > 0 ? 'due' : 'ok'}">${fmt(Math.abs(a.balance))}<small>${a.balance > 0 ? 'متبقي عليه' : (a.balance < 0 ? 'له عندك' : 'خالص')}</small></div>
+      <button type="button" class="az-cust-del" data-cdel="${c.id}" aria-label="حذف العميل" title="حذف العميل">${icon('trash')}</button></div>`;
   }
-  function bindCustomerCards(el) { el.querySelectorAll('[data-cust]').forEach(c => { c.onclick = () => openCustomer(c.dataset.cust); }); }
+  function bindCustomerCards(el) {
+    el.querySelectorAll('[data-cust]').forEach(c => { c.onclick = () => openCustomer(c.dataset.cust); });
+    el.querySelectorAll('[data-cdel]').forEach(b => { b.onclick = e => { e.stopPropagation(); deleteCustomer(by('customers', b.dataset.cdel), 0); }; });
+  }
   function openCustomers() {
     let q = '';
     UI.openPage({
@@ -739,7 +743,7 @@
       d.notes.forEach(n => { if (n.customerId === c.id) n.customerId = null; });
       Store.remove('customers', c.id);
       commit('🗑️ تم حذف العميل');
-      UI.closeThen(layers || 1);
+      if (layers) UI.closeThen(layers); else { UI.refreshPages(); refreshView(); }
     }, { yes: 'حذف' });
   }
   function openCustomer(id) {

@@ -316,8 +316,9 @@
     const m = String(e && e.message || e);
     if (m === 'not-configured') return 'تسجيل الدخول بجوجل هيتفعّل قريباً.';
     if (m === 'android-not-configured') return 'تسجيل الدخول بجوجل لسه بيتجهز على تطبيق الأندرويد (كود 10).';
-    if (/^auth-failed-\d+$/.test(m)) return 'ما قدرناش نسجّل الدخول بجوجل (كود ' + m.slice(12) + ') — جرّب تاني.';
-    if (m === 'auth-failed' || m === 'native-failed' || m === 'consent-required') return 'ما قدرناش نسجّل الدخول بجوجل — جرّب تاني.';
+    const af = /^auth-failed-(nodata-(-?\d+)|\d+)(?:@([0-9A-F:?]+))?$/.exec(m);
+    if (af) return 'ما قدرناش نسجّل الدخول بجوجل (كود ' + (af[2] != null ? '8/' + af[2] : af[1]) + (af[3] ? ' · ' + af[3] : '') + ') — جرّب تاني.';
+    if (m === 'auth-failed' || /^auth-failed@/.test(m) || m === 'native-failed' || m === 'consent-required') return 'ما قدرناش نسجّل الدخول بجوجل — جرّب تاني.';
     if (m === 'offline' || /Failed to fetch|NetworkError/.test(m)) return 'مفيش إنترنت — اتأكد من الاتصال وجرّب تاني.';
     if (m === 'drive-not-granted') return 'لازم توافق على صلاحية جوجل درايف علشان نقدر نحفظ النسخة.';
     if (m === 'popup_closed' || m === 'access_denied' || m === 'popup_failed_to_open') return 'اتلغى تسجيل الدخول.';

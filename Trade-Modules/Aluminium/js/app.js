@@ -171,7 +171,7 @@
     js.forEach(function (j) { if (isOffer(j)) return; var r = J(j); due += r.remaining; tot += r.total; });
     return '<div class="cust-card" data-act="openCust" data-id="' + esc(c.id) + '"><div class="inv-avatar">' + esc((c.name || '؟').trim().charAt(0)) + '</div>'
       + '<div class="inv-info"><div class="n">' + esc(c.name) + '</div><div class="m">' + esc([c.phone, js.length + ' مشروع'].filter(Boolean).join(' · ')) + '</div></div>'
-      + '<div class="cust-amt ' + (due > 0.005 ? 'due' : 'ok') + '">' + esc(money(Math.max(due, 0))) + '<small>' + (due > 0.005 ? 'متبقي' : (tot ? 'خالص' : '—')) + '</small></div></div>';
+      + '<div class="cust-amt ' + (due > 0.005 ? 'due' : 'ok') + '">' + esc(money(Math.max(due, 0))) + '<small>' + (due > 0.005 ? 'متبقي' : (tot ? 'خالص' : '—')) + '</small></div>' + '<button type="button" class="az-cust-del" data-act="delCust" data-cid="' + esc(c.id) + '" aria-label="حذف العميل" title="حذف العميل">' + ic('trash') + '</button></div>';
   }
   function sortedJobs() { return db.jobs.slice().sort(function (a, b) { return String(b.updatedAt || b.createdAt).localeCompare(String(a.updatedAt || a.createdAt)); }); }
   function row(l, v, cls) { return '<div class="sum-row' + (cls ? ' ' + cls : '') + '"><span>' + esc(l) + '</span><strong>' + esc(v) + '</strong></div>'; }
@@ -1302,13 +1302,14 @@
     var el = $('custPage'); el.classList.add('open'); el.scrollTop = 0;
     pushLayer({ type: 'page', hide: function () { el.classList.remove('open'); openCustId = null; } });
   }
-  function delCust() {
-    var c = getCust(openCustId); if (!c) return;
+  function delCust(b) {
+    var fromList = !!(b && b.dataset && b.dataset.cid);
+    var c = getCust(fromList ? b.dataset.cid : openCustId); if (!c) return;
     var n = jobsOf(c.id).length;
     confirmDlg('حذف العميل؟', n ? 'هيتمسح ' + c.name + ' ومعاه ' + n + ' مشروع. مش هينفع ترجّعهم.' : 'هيتمسح ' + c.name + '.', 'أيوه، امسح').then(function (ok) {
       if (!ok) return;
       db.jobs = db.jobs.filter(function (j) { return j.customerId !== c.id; }); db.customers = db.customers.filter(function (x) { return x.id !== c.id; });
-      saveDb(); closeTop(function () { refresh(); toast('اتمسح العميل'); });
+      saveDb(); if (fromList) { refresh(); toast('اتمسح العميل'); } else closeTop(function () { refresh(); toast('اتمسح العميل'); });
     });
   }
 

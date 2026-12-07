@@ -3042,10 +3042,12 @@
             <div class="inv-info"><div class="n">${esc(c.name)}</div><div class="m">${meta}</div></div>
             ${amt}
             <button type="button" class="btn btn-soft btn-icon q-pay" data-pay="${esc(c.id)}" aria-label="تسجيل دفعة من ${esc(c.name)}" style="background:var(--success-soft);color:var(--success)">${icon('cash')}</button>
+            <button type="button" class="az-cust-del" data-cdel="${esc(c.id)}" aria-label="حذف العميل" title="حذف العميل">${icon('trash')}</button>
           </div>`;
       }).join('');
       box.querySelectorAll('.cust-card').forEach(el => { el.onclick = () => openCustomer(el.dataset.id); });
       box.querySelectorAll('.q-pay').forEach(b => { b.onclick = e => { e.stopPropagation(); openCustomer(b.dataset.pay); setTimeout(() => openTxn('payment'), 60); }; });
+      box.querySelectorAll('[data-cdel]').forEach(b => { b.onclick = e => { e.stopPropagation(); deleteCustomer(b.dataset.cdel); }; });
     }
     renderBackupLine();
   }

@@ -294,7 +294,20 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
      wf.extras = wf.extras.filter(x => String(x.name || '').trim() || x.price > 0);
      wf.gypsum = wf.gypsum.filter(g => g.width > 0 && g.length > 0);
      wf.linears = wf.linears.filter(x => x.length > 0);
-@@ -3855,6 +3862,8 @@
+@@ -3746,10 +3753,12 @@
+             <div class="inv-info"><div class="n">${esc(c.name)}</div><div class="m">${meta}</div></div>
+             ${amt}
+             <button type="button" class="btn btn-soft btn-icon q-pay" data-pay="${esc(c.id)}" aria-label="تسجيل دفعة من ${esc(c.name)}" style="background:var(--success-soft);color:var(--success)">${icon('cash')}</button>
++            <button type="button" class="az-cust-del" data-cdel="${esc(c.id)}" aria-label="حذف العميل" title="حذف العميل">${icon('trash')}</button>
+           </div>`;
+       }).join('');
+       box.querySelectorAll('.cust-card').forEach(el => { el.onclick = () => openCustomer(el.dataset.id); });
+       box.querySelectorAll('.q-pay').forEach(b => { b.onclick = e => { e.stopPropagation(); openCustomer(b.dataset.pay); setTimeout(() => openTxn('payment'), 60); }; });
++      box.querySelectorAll('[data-cdel]').forEach(b => { b.onclick = e => { e.stopPropagation(); deleteCustomer(b.dataset.cdel); }; });
+     }
+     renderBackupLine();
+   }
+@@ -3855,6 +3864,8 @@
        </section>`;
  
      if (c.note) html += `<div class="note" style="margin-bottom:14px"><strong>ملاحظات:</strong> ${esc(c.note)}</div>`;
@@ -303,7 +316,7 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
  
      html += `
        <div class="segmented" style="margin-bottom:12px">
-@@ -5036,7 +5045,7 @@
+@@ -5036,7 +5047,7 @@
      return `
        <footer class="inv-foot">
          <span ${CE}>شكراً لثقتكم — <b>${esc(appData.techName || '')}</b>${appData.techPhone ? ` · <span dir="ltr">${esc(appData.techPhone)}</span>` : ''}</span>
@@ -312,7 +325,7 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
        </footer>`;
    }
    const signHTML = (a, b) => `<div class="inv-sign"><div ${CE}>${a}</div><div ${CE}>${b}</div></div>`;
-@@ -5155,6 +5164,29 @@
+@@ -5155,6 +5166,29 @@
      } else {
        noteItems = termsList(inv);
        if (!noteItems.length) noteItems = contract ? ['الحساب بنظام المقاولة الإجمالية حسب الاتفاق.'] : ['الحساب حسب المقاسات الفعلية بعد خصم الفتحات.', 'إجمالي كل بند = الكمية × سعر الوحدة.'];
@@ -342,7 +355,7 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
      }
      const settled = DOC_TYPES[type].billing && round2(t.netRemaining) <= 0 && t.grandTotal > 0;
      html += `<div class="inv-bottom"><div class="inv-side">${settled ? `<div style="text-align:center"><span class="paid-stamp" ${CE}>تم السداد بالكامل ✓</span></div>` : ''}${notesBoxHTML(type === 'quote' ? 'شروط العرض' : type === 'estimate' ? 'طريقة الحساب' : 'ملاحظات وشروط', noteItems)}${signHTML('توقيع القائم بالأعمال', type === 'quote' ? 'موافقة العميل' : 'اعتماد العميل')}</div>${totalsBoxHTML(inv, t, type)}</div>`;
-@@ -5259,6 +5291,8 @@
+@@ -5259,6 +5293,8 @@
      return html;
    }
    function showPreview(html, jobName, shareFn, autoPrint) {
@@ -351,7 +364,7 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
      document.getElementById('printSheet').innerHTML = html;
      printJobName = jobName;
      previewShare = shareFn || null;
-@@ -5294,7 +5328,7 @@
+@@ -5294,7 +5330,7 @@
    }
    function sharePreviewWhatsApp() {
      if (previewShare) previewShare();
@@ -360,7 +373,7 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
    }
    function triggerSystemPrint() { window.print(); }
  
-@@ -5457,7 +5491,7 @@
+@@ -5457,7 +5493,7 @@
    function exportBackupJSON() {
      syncLinkedInvoices();
      downloadJSON(Object.assign({}, appData, { app: BACKUP_APP_ID, backupVersion: 1, appVersion: APP_VERSION, exportedAt: new Date().toISOString(), customers, settings, matLists, notes }),
@@ -369,7 +382,7 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
      showAppToast('✔️ تم تنزيل النسخة الكاملة (المشاريع + النوتة + الخامات + الملاحظات)');
    }
    function exportLedgerJSON() {
-@@ -5480,7 +5514,7 @@
+@@ -5480,7 +5516,7 @@
      });
      return { added, updated };
    }
@@ -378,7 +391,7 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
    function isElectricalBackup(o) {
      if (!o || typeof o !== 'object') return false;
      if (o.app === BACKUP_APP_ID) return false;
-@@ -5493,7 +5527,7 @@
+@@ -5493,7 +5529,7 @@
      reader.onload = function (e) {
        let imported;
        try { imported = JSON.parse(e.target.result); } catch (err) { showAppToast('⚠️ ملف النسخة الاحتياطية غير صالح.'); return; }
@@ -387,7 +400,7 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
        if (imported && imported.type === 'hesabaty-painting-ledger' && Array.isArray(imported.customers)) {
          showAppConfirm(`استعادة نوتة بها ${imported.customers.length} عميل؟ سيتم دمجها مع النوتة الحالية دون حذف أي سجل.`, () => {
            const r = mergeCustomers(imported.customers);
-@@ -5752,7 +5786,7 @@
+@@ -5752,7 +5788,7 @@
      if (state === 'start') txt.textContent = 'بيبدأ التحميل...';
      else if (state === 'progress') txt.textContent = `جاري التحميل ${Math.round(pct)}%`;
      else if (state === 'install') { txt.textContent = 'تم التحميل ✓ — اضغط «تثبيت» في الشاشة اللي ظهرت'; btn.disabled = false; btn.innerHTML = `${icon('download')} تثبيت التحديث`; }
@@ -396,7 +409,7 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
      else if (state === 'failed') { txt.textContent = 'التحميل وقف — تأكد من الإنترنت وجرب تاني'; btn.disabled = false; }
    };
    // يستدعيها التطبيق كل ما ترجع له
-@@ -5780,5 +5814,6 @@
+@@ -5780,5 +5816,6 @@
    initApp();
    initServiceWorker();
  </script>

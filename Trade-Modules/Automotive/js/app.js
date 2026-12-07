@@ -210,7 +210,7 @@
     var nv = vehsOf(c.id).length;
     return '<div class="cust-card" data-act="openCust" data-id="' + esc(c.id) + '"><div class="inv-avatar">' + esc((c.name || '؟').trim().charAt(0)) + '</div>'
       + '<div class="inv-info"><div class="n">' + esc(c.name) + '</div><div class="m">' + esc([c.phone, nv + ' مركبة', jobsOf(c.id).length + ' أمر شغل'].filter(Boolean).join(' · ')) + '</div></div>'
-      + '<div class="cust-amt ' + (due > 0.005 ? 'due' : 'ok') + '">' + esc(money(due)) + '<small>' + (due > 0.005 ? 'متبقي' : 'خالص') + '</small></div></div>';
+      + '<div class="cust-amt ' + (due > 0.005 ? 'due' : 'ok') + '">' + esc(money(due)) + '<small>' + (due > 0.005 ? 'متبقي' : 'خالص') + '</small></div>' + '<button type="button" class="az-cust-del" data-act="delCust" data-cid="' + esc(c.id) + '" aria-label="حذف العميل" title="حذف العميل">' + ic('trash') + '</button></div>';
   }
   function sortedJobs() { return db.jobs.slice().sort(function (a, b) { return String(b.updatedAt || b.createdAt).localeCompare(String(a.updatedAt || a.createdAt)); }); }
 
@@ -1009,12 +1009,13 @@
       + '<div class="btn-row" style="margin-top:12px"><button type="button" class="btn btn-primary" data-act="statement">' + ic('receipt') + ' كشف حساب PDF</button><button type="button" class="btn btn-danger" data-act="delCust">' + ic('trash') + ' حذف العميل</button></div></div>';
     var el = $('custPage'), st = el.scrollTop; el.innerHTML = html; el.scrollTop = st;
   }
-  function delCust() {
-    var c = getCust(openCustId); if (!c) return; var n = jobsOf(c.id).length, nv = vehsOf(c.id).length;
+  function delCust(b) {
+    var fromList = !!(b && b.dataset && b.dataset.cid);
+    var c = getCust(fromList ? b.dataset.cid : openCustId); if (!c) return; var n = jobsOf(c.id).length, nv = vehsOf(c.id).length;
     confirmDlg('حذف العميل؟', 'هيتمسح ' + c.name + (nv ? ' و' + nv + ' مركبة' : '') + (n ? ' و' + n + ' أمر شغل' : '') + '. مش هينفع ترجّعهم.', 'أيوه، امسح').then(function (ok) {
       if (!ok) return;
       db.jobs = db.jobs.filter(function (j) { return j.customerId !== c.id; }); db.vehicles = db.vehicles.filter(function (v) { return v.customerId !== c.id; }); db.customers = db.customers.filter(function (x) { return x.id !== c.id; });
-      saveDb(); closeTop(function () { refresh(); toast('اتمسح العميل'); });
+      saveDb(); if (fromList) { refresh(); toast('اتمسح العميل'); } else closeTop(function () { refresh(); toast('اتمسح العميل'); });
     });
   }
 

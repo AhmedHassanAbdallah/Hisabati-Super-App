@@ -135,7 +135,24 @@ Binary files Flooring/icons/icon-maskable-512.png and Trade-Modules/Flooring/ico
    let currentView = 'home';
    function switchView(key) {
      if (UI.depth()) { UI.closeAllThen(() => switchView(key)); return; }
-@@ -709,11 +709,7 @@
+@@ -672,9 +672,13 @@
+     const a = Fin.customerAccount(db(), c);
+     return `<div class="cust-card" data-cust="${c.id}"><div class="inv-avatar">${initial(c.name)}</div>
+       <div class="inv-info"><div class="n">${esc(c.name)}</div><div class="m">${esc(c.phone || 'بدون رقم')} · ${a.projects.length} مشروع</div></div>
+-      <div class="cust-amt ${a.balance > 0 ? 'due' : 'ok'}">${fmt(Math.abs(a.balance))}<small>${a.balance > 0 ? 'متبقي عليه' : (a.balance < 0 ? 'له عندك' : 'خالص')}</small></div></div>`;
+-  }
+-  function bindCustomerCards(el) { el.querySelectorAll('[data-cust]').forEach(c => { c.onclick = () => openCustomer(c.dataset.cust); }); }
++      <div class="cust-amt ${a.balance > 0 ? 'due' : 'ok'}">${fmt(Math.abs(a.balance))}<small>${a.balance > 0 ? 'متبقي عليه' : (a.balance < 0 ? 'له عندك' : 'خالص')}</small></div>
++      <button type="button" class="az-cust-del" data-cdel="${c.id}" aria-label="حذف العميل" title="حذف العميل">${icon('trash')}</button></div>`;
++  }
++  function bindCustomerCards(el) {
++    el.querySelectorAll('[data-cust]').forEach(c => { c.onclick = () => openCustomer(c.dataset.cust); });
++    el.querySelectorAll('[data-cdel]').forEach(b => { b.onclick = e => { e.stopPropagation(); deleteCustomer(by('customers', b.dataset.cdel), 0); }; });
++  }
+   function openCustomers() {
+     let q = '';
+     UI.openPage({
+@@ -709,11 +713,7 @@
          ]);
          bindActions(body, {
            cancel: () => UI.back(),
@@ -148,7 +165,7 @@ Binary files Flooring/icons/icon-maskable-512.png and Trade-Modules/Flooring/ico
            save: () => {
              Object.assign(st, UI.readForm(body));
              if (!st.name) { UI.toast('⚠️ اكتب اسم العميل', 'err'); return; }
-@@ -723,6 +719,28 @@
+@@ -723,6 +723,28 @@
          });
        }
      });
@@ -172,12 +189,12 @@ Binary files Flooring/icons/icon-maskable-512.png and Trade-Modules/Flooring/ico
 +      d.notes.forEach(n => { if (n.customerId === c.id) n.customerId = null; });
 +      Store.remove('customers', c.id);
 +      commit('🗑️ تم حذف العميل');
-+      UI.closeThen(layers || 1);
++      if (layers) UI.closeThen(layers); else { UI.refreshPages(); refreshView(); }
 +    }, { yes: 'حذف' });
    }
    function openCustomer(id) {
      UI.openPage({
-@@ -740,18 +758,21 @@
+@@ -740,18 +762,21 @@
            <div class="btn-row" style="margin-bottom:10px"><button type="button" class="btn btn-accent" data-act="pay">${icon('cash')} تسجيل دفعة</button><button type="button" class="btn btn-soft" data-act="proj">${icon('briefcase')} مشروع جديد</button></div>
            <div class="btn-row" style="margin-bottom:14px"><button type="button" class="btn btn-ghost" data-act="stmt">${icon('printer')} كشف حساب PDF</button><button type="button" class="btn btn-wa" data-act="wa">${icon('send')} كشف واتساب</button></div>
            ${c.phone ? `<a class="btn btn-ghost" style="margin-bottom:14px" href="tel:${esc(c.phone)}">${icon('phone')} اتصال بالعميل</a>` : ''}

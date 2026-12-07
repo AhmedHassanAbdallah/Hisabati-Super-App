@@ -258,7 +258,20 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
    }
  
    function openSinglePagePreview(autoPrint = false) {
-@@ -3113,6 +3147,8 @@
+@@ -3008,10 +3042,12 @@
+             <div class="inv-info"><div class="n">${esc(c.name)}</div><div class="m">${meta}</div></div>
+             ${amt}
+             <button type="button" class="btn btn-soft btn-icon q-pay" data-pay="${esc(c.id)}" aria-label="تسجيل دفعة من ${esc(c.name)}" style="background:var(--success-soft);color:var(--success)">${icon('cash')}</button>
++            <button type="button" class="az-cust-del" data-cdel="${esc(c.id)}" aria-label="حذف العميل" title="حذف العميل">${icon('trash')}</button>
+           </div>`;
+       }).join('');
+       box.querySelectorAll('.cust-card').forEach(el => { el.onclick = () => openCustomer(el.dataset.id); });
+       box.querySelectorAll('.q-pay').forEach(b => { b.onclick = e => { e.stopPropagation(); openCustomer(b.dataset.pay); setTimeout(() => openTxn('payment'), 60); }; });
++      box.querySelectorAll('[data-cdel]').forEach(b => { b.onclick = e => { e.stopPropagation(); deleteCustomer(b.dataset.cdel); }; });
+     }
+     renderBackupLine();
+   }
+@@ -3113,6 +3149,8 @@
        </section>`;
  
      if (c.note) html += `<div class="note" style="margin-bottom:14px"><strong>ملاحظات:</strong> ${esc(c.note)}</div>`;
@@ -267,7 +280,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
  
      // صفحتان منفصلتان: حساب الشغل / حساب الخامات
      html += `
-@@ -3957,6 +3993,8 @@
+@@ -3957,6 +3995,8 @@
      if (!l) return;
      if (!l.items.length) { showAppToast('⚠️ ضيف الخامات الأول قبل الطباعة'); return; }
      buildMatListHTML(l);
@@ -276,7 +289,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      printJobName = 'كشف خامات ' + matListName(l);
      openOverlay('preview');
      const modal = document.getElementById('printPreviewModal');
-@@ -4087,7 +4125,7 @@
+@@ -4087,7 +4127,7 @@
    function exportBackupJSON() {
      syncLinkedInvoices();
      downloadJSON(Object.assign({}, appData, { app: 'hesabaty', backupVersion: 3, exportedAt: new Date().toISOString(), customers, settings, matLists }),
@@ -285,7 +298,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      showAppToast('✔️ تم تنزيل النسخة الكاملة (الفواتير + النوتة + كشوفات الخامات)');
    }
    // نسخة النوتة فقط
-@@ -4390,7 +4428,7 @@
+@@ -4390,7 +4430,7 @@
      if (state === 'start') txt.textContent = 'بيبدأ التحميل...';
      else if (state === 'progress') txt.textContent = `جاري التحميل ${Math.round(pct)}%`;
      else if (state === 'install') { txt.textContent = 'تم التحميل ✓ — اضغط «تثبيت» في الشاشة اللي ظهرت'; btn.disabled = false; btn.innerHTML = `${icon('download')} تثبيت التحديث`; }
@@ -294,7 +307,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      else if (state === 'failed') { txt.textContent = 'التحميل وقف — تأكد من الإنترنت وجرب تاني'; btn.disabled = false; }
    };
    // يستدعيها التطبيق كل ما ترجع له
-@@ -4419,5 +4457,6 @@
+@@ -4419,5 +4459,6 @@
    initApp();
    initServiceWorker();
  </script>

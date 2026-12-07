@@ -610,3 +610,32 @@ button → confirm → customer removed; no page errors — all passed.
 * Flooring `tests/e2e-modules.js` used to assert the old block («مربوط»); it now deletes «م. سامي» (who has projects) from the
   customer page and checks the projects stay with `customerId = null`.
 * `tools/run-trade-suites.sh`: 26/26 PASS (flooring-modules after the test update). launcher.e2e 275/275, launcher.offline 34/34, guide 154/154.
+
+## 37. 3.0.5 → 3.0.6 — trash button on every customer card + sign-in diagnostics
+
+**Direct delete from the customer list (all 14 sections).** Every customer card in the list now has a red trash button
+(`.az-cust-del`, styled once in `Shared-Assets/brand/section-theme.css`, same size/colours as Electrical's `.card-del` on invoices).
+It calls the section's existing delete (same confirm text, same data rules) without opening the customer page:
+
+| Section | Where | Handler |
+|---|---|---|
+| Electrical, Painting | ledger list (next to the pay button) | `deleteCustomer(id)` |
+| HVAC, Plumbing | ledger list (next to the pay button) | `deleteCustomer(id)` |
+| Flooring | customers page + home cards | `deleteCustomer(c, 0)` — stays on the list (`refreshPages` + `refreshView`) |
+| Gypsum | customers page | `deleteCustomer(id, true)` — stays on the list (`refreshPages`) |
+| Plastering | clients list (card is now a `div role=button`, a button cannot contain a button) | `delClient` |
+| 7 native sections | `custCard` (customers tab; Automotive: «العملاء» sub-tab of المركبات) | `delCust(b)` — `data-cid` from the list, `openCustId` from the page |
+
+Browser check (scratch script, 390 px): in each of the 14 sections a seeded customer shows exactly one trash button inside the
+viewport; click → the section's confirm → customer gone from the screen, no page errors — 14/14.
+
+**Google sign-in diagnostics.** `getAuthorizationResultFromIntent(null)` throws status 8 (internal error), so the «كود 8» seen in
+3.0.2 meant «Google's screen closed without returning anything» — the classic sign of an installed build whose signing SHA-1
+isn't registered as an Android OAuth client. Errors are now `auth-failed-<code>@<first 3 bytes of the installed SHA-1>`
+(`auth-failed-nodata-<resultCode>@…` when the screen returned nothing) and the launcher shows e.g.
+«ما قدرناش نسجّل الدخول بجوجل (كود 8/0 · 5B:EA:9F)». 5B:EA:9F = Play signing key, F3:67:70 = upload key (direct APK);
+anything else (e.g. Internal app sharing) needs its own Android client.
+
+Tests: `tools/run-trade-suites.sh` 26/26 (Metalwork e2e now clicks the customer page's own delete — `#custPage [data-act=delCust]` —
+because the list card behind the page has a `delCust` button too; 123/123). launcher.e2e 275/275, launcher.offline 34/34,
+native-mode 14/14, cloud-backup 43/43, settings 32/32, guide 154/154. The Java change compiles in CI (no Android SDK locally).

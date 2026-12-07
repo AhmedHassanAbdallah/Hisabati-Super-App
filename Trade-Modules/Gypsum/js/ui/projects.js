@@ -388,7 +388,7 @@ function renderCustomers() {
   let due = 0; DB().customers.forEach(c => { due += customerStats(c).due; });
   $('custHero').innerHTML = `<div class="hero-label">إجمالي المتبقي عند العملاء</div><div class="hero-value">${fmt(due)}<small>${esc(cur().sym)}</small></div>
     <div class="hero-stats"><div class="hero-stat"><span>عدد العملاء</span><strong>${DB().customers.length}</strong></div><div class="hero-stat"><span>المشروعات</span><strong>${DB().projects.length}</strong></div><div class="hero-stat"><span>الدفعات</span><strong>${DB().payments.length}</strong></div></div>`;
-  $('custList').innerHTML = list.length ? list.map(c => { const s = customerStats(c); return `<div class="cust-card" onclick="openCustomer('${c.id}')"><div class="inv-avatar">${initial(c.name)}</div><div class="inv-info"><div class="n">${esc(c.name)}</div><div class="m">${esc([c.phone, s.projects.length + ' مشروع'].filter(Boolean).join(' · '))}</div></div><div class="cust-amt ${s.due > 0 ? 'due' : 'ok'}">${fmt(Math.abs(s.due))}<small>${s.due > 0 ? 'متبقي' : s.due < 0 ? 'دفع زيادة' : 'خالص'}</small></div></div>`; }).join('')
+  $('custList').innerHTML = list.length ? list.map(c => { const s = customerStats(c); return `<div class="cust-card" onclick="openCustomer('${c.id}')"><div class="inv-avatar">${initial(c.name)}</div><div class="inv-info"><div class="n">${esc(c.name)}</div><div class="m">${esc([c.phone, s.projects.length + ' مشروع'].filter(Boolean).join(' · '))}</div></div><div class="cust-amt ${s.due > 0 ? 'due' : 'ok'}">${fmt(Math.abs(s.due))}<small>${s.due > 0 ? 'متبقي' : s.due < 0 ? 'دفع زيادة' : 'خالص'}</small></div><button type="button" class="az-cust-del" data-cdel="${c.id}" onclick="event.stopPropagation();deleteCustomer('${c.id}', true)" aria-label="حذف العميل" title="حذف العميل">${icon('trash')}</button></div>`; }).join('')
     : `<div class="empty"><div class="big">${icon('users')}</div><p>${DB().customers.length ? 'مفيش نتيجة' : 'العملاء بيتضافوا تلقائي مع المشروعات، أو ضيف عميل جديد'}</p></div>`;
 }
 function openCustomerEdit(id) {
@@ -410,14 +410,14 @@ function saveCustomer(id) {
   persist(); closeSheet(); refreshPages(); renderAll(); toast('✔️ اتحفظ');
   if (!id) openCustomer(c.id);
 }
-function deleteCustomer(id) {
+function deleteCustomer(id, stay) {
   const c = byId('customers', id), n = DB().projects.filter(p => p.customerId === id).length;
   ask(`حذف العميل «${c.name}»؟${n ? `\nمشروعاته (${n}) هتفضل موجودة من غير عميل.` : ''}`, () => {
     const d = DB();
     d.customers = d.customers.filter(x => x.id !== id);
     d.projects.forEach(p => { if (p.customerId === id) p.customerId = null; });
     d.payments.forEach(p => { if (p.customerId === id) p.customerId = null; });
-    persist(); closeSheet(true); closeAll(); renderAll(); toast('🗑️ تم حذف العميل');
+    persist(); closeSheet(true); if (stay) refreshPages(); else closeAll(); renderAll(); toast('🗑️ تم حذف العميل');
   }, 'حذف');
 }
 function openCustomer(id) {

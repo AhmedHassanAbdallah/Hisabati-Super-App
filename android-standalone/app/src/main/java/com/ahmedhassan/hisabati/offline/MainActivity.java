@@ -613,12 +613,19 @@ public class MainActivity extends Activity {
             pendingAuthId = null;
             if (id == null) return;
             // حتى لو الشاشة رجعت «إلغاء»، جوجل بتحط سبب الخطأ الحقيقي في الـ Intent — نقراه علشان نعرض كوده بدل «اتلغى»
+            // شاشة جوجل اتقفلت من غير ما ترجّع أي نتيجة (ده اللي كان بيظهر «كود 8»): غالباً بصمة التطبيق المتثبّت
+            // مش متسجّلة في Google Cloud — نرجّع أول جزء من البصمة علشان نعرف النسخة المتثبّتة اتوقّعت بأنهي مفتاح
+            if (data == null) {
+                Log.w(TAG, "google auth: no result (resultCode " + resultCode + ", sha1 " + appSha1() + ")");
+                deliverAuth(id, null, null, "auth-failed-nodata-" + resultCode + "@" + shortSha());
+                return;
+            }
             try {
                 AuthorizationResult r = Identity.getAuthorizationClient(this).getAuthorizationResultFromIntent(data);
                 if (r.getAccessToken() != null) deliverAuth(id, r.getAccessToken(), TextUtils.join(" ", r.getGrantedScopes()), null);
                 else deliverAuth(id, null, null, resultCode == RESULT_OK ? "auth-failed" : "access_denied");
             } catch (ApiException e) {
-                deliverAuth(id, null, null, authError(e));
+                deliverAuth(id, null, null, withSha(authError(e)));
             } catch (Exception e) {
                 Log.w(TAG, "google auth result unreadable (resultCode " + resultCode + ")", e);
                 deliverAuth(id, null, null, resultCode == RESULT_OK ? "auth-failed" : "access_denied");
@@ -996,7 +1003,7 @@ public class MainActivity extends Activity {
                         deliverAuth(id, r.getAccessToken(), TextUtils.join(" ", r.getGrantedScopes()), null);
                     }
                 })
-                .addOnFailureListener(e -> deliverAuth(id, null, null, authError(e)));
+                .addOnFailureListener(e -> deliverAuth(id, null, null, withSha(authError(e))));
     }
 
     private static String authError(Exception e) {
@@ -1011,6 +1018,28 @@ public class MainActivity extends Activity {
         Log.w(TAG, "google auth failed", e);
         return "auth-failed";
     }
+
+    /** بصمة SHA-1 لشهادة توقيع النسخة المتثبّتة (للتشخيص بس — نفس البصمة اللي بتتسجّل في Google Cloud) */
+    private String appSha1() {
+        try {
+            android.content.pm.Signature[] sigs;
+            if (Build.VERSION.SDK_INT >= 28) {
+                PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), PackageManager.GET_SIGNING_CERTIFICATES);
+                sigs = pi.signingInfo.getApkContentsSigners();
+            } else {
+                PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), PackageManager.GET_SIGNATURES);
+                sigs = pi.signatures;
+            }
+            byte[] d = java.security.MessageDigest.getInstance("SHA-1").digest(sigs[0].toByteArray());
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < d.length; i++) { if (i > 0) sb.append(':'); sb.append(String.format(java.util.Locale.US, "%02X", d[i])); }
+            return sb.toString();
+        } catch (Exception e) {
+            return "";
+        }
+    }
+    private String shortSha() { String s = appSha1(); return s.length() >= 8 ? s.substring(0, 8) : "?"; }
+    private String withSha(String err) { return err != null && err.startsWith("auth-failed") ? err + "@" + shortSha() : err; }
 
     private void deliverAuth(String id, String token, String scopes, String error) {
         js("window.__hisabatiAuthResult && window.__hisabatiAuthResult(" + q(id) + "," + q(token) + "," + q(scopes) + "," + q(error) + ")");

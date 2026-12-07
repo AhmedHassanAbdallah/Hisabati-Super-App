@@ -293,7 +293,7 @@ const digits = s => { const m = String(s || '').replace(/,/g, '').match(/-?\d+(\
   check('حذف البند بعد التأكيد', (await calc()).items.length === 6);
   await page.evaluate(() => history.back()); await sleep(300);
   await page.click('#navBtn-customers'); await sleep(200); await page.click('#custList .cust-card'); await sleep(300);
-  await act('delCust'); await page.click('#dlgYes'); await sleep(500);
+  await page.click('#custPage [data-act="delCust"]:visible'); await sleep(260); await page.click('#dlgYes'); await sleep(500);
   check('حذف العميل مسح حساباته', await page.evaluate(() => window.MetalApp.db.customers.length === 0 && window.MetalApp.db.jobs.length === 0));
   check('مفاتيح التخزين كلها hmetal_ أو arzaqi_ (مش بتلمس أقسام تانية)', await page.evaluate(() => Object.keys(localStorage).every(k => /^(hmetal_|arzaqi_)/.test(k))));
 
