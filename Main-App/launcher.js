@@ -312,8 +312,31 @@
   let backupsState = 'idle';   // idle | loading | error
   let busy = false;
 
+  // بصمة توقيع النسخة المتثبّتة (تطبيق الأندرويد بس) — جوجل بيقبل تسجيل الدخول بس من نسخ بصمتها متسجّلة في Google Cloud
+  function appSha1() {
+    try { return window.HisabatiNative && typeof window.HisabatiNative.appSigningSha1 === 'function' ? String(window.HisabatiNative.appSigningSha1() || '') : ''; } catch (e) { return ''; }
+  }
+  async function copyText(t) {
+    try { if (window.HisabatiNative && typeof window.HisabatiNative.copyText === 'function') { window.HisabatiNative.copyText(t); return true; } } catch (e) {}
+    try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
+    try {
+      const a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly', ''); a.style.position = 'fixed'; a.style.opacity = '0';
+      document.body.appendChild(a); a.select(); const ok = document.execCommand('copy'); a.remove(); return ok;
+    } catch (e) { return false; }
+  }
+  async function copySha() { const s = appSha1(); if (s) toast(await copyText(s) ? 'اتنسخت البصمة ✔' : 'ما قدرناش ننسخ — اكتبها من الشاشة'); }
+  let shaOpen = false;
+  async function showShaHelp() {
+    const s = appSha1();
+    if (!s || shaOpen) return;
+    shaOpen = true;
+    try {
+      if (await ask('بصمة توقيع التطبيق', 'جوجل ما قبلش تسجيل الدخول من النسخة دي.\nبصمتها (SHA-1):\n\u2066' + s + '\u2069\nانسخها وابعتها للمطوّر علشان يسجّلها.', 'نسخ البصمة')) await copySha();
+    } finally { shaOpen = false; }
+  }
   function cloudError(e) {
     const m = String(e && e.message || e);
+    if (/^auth-failed.*@/.test(m)) setTimeout(showShaHelp, 1200);
     if (m === 'not-configured') return 'تسجيل الدخول بجوجل هيتفعّل قريباً.';
     if (m === 'android-not-configured') return 'تسجيل الدخول بجوجل لسه بيتجهز على تطبيق الأندرويد (كود 10).';
     const af = /^auth-failed-(nodata-(-?\d+)|\d+)(?:@([0-9A-F:?]+))?$/.exec(m);
@@ -535,6 +558,7 @@
       case 'open-profile': openLayer('profile', openLayerName() === 'settings'); break;
       case 'open-settings': openLayer('settings'); break;
       case 'open-dev': openLayer('dev', openLayerName() === 'settings'); break;
+      case 'copy-sha': copySha(); break;
       case 'open-trade-pick': openLayer('trade', openLayerName() === 'settings'); break;
       case 'pick-trade': pickTrade(a.dataset.v); break;
       case 'toggle-drop': toggleDrop(); break;
@@ -855,6 +879,7 @@
             <img src="${esc((CFG.developer || {}).photo || '../Shared-Assets/images/developer.jpg')}" alt="" width="44" height="44">
             <span class="set-row-t"><strong>عن المطوّر</strong><small>${esc((CFG.developer || {}).name || '')} · واتساب وفيسبوك</small></span>${icon('chev', 'set-chev')}</button>
           <a class="set-link" href="./privacy.html">${icon('shield')}<span class="set-row-t"><strong>سياسة الخصوصية</strong><small>بياناتك على جهازك وبس</small></span>${icon('chev', 'set-chev')}</a>
+          ${appSha1() ? `<div class="set-sha"><span class="set-row-t"><strong>بصمة توقيع التطبيق (SHA-1)</strong><small class="sha-v" dir="ltr">${esc(appSha1())}</small></span><button class="bk-btn" type="button" data-act="copy-sha">نسخ</button></div>` : ''}
           <p class="set-ver">أرزقي | Arzoqi${ver ? ' · الإصدار ' + esc(ver) : ''}</p>
         </div>
       </section>`;

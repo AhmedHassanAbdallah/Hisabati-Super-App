@@ -639,3 +639,19 @@ anything else (e.g. Internal app sharing) needs its own Android client.
 Tests: `tools/run-trade-suites.sh` 26/26 (Metalwork e2e now clicks the customer page's own delete — `#custPage [data-act=delCust]` —
 because the list card behind the page has a `delCust` button too; 123/123). launcher.e2e 275/275, launcher.offline 34/34,
 native-mode 14/14, cloud-backup 43/43, settings 32/32, guide 154/154. The Java change compiles in CI (no Android SDK locally).
+
+## 38. 3.0.6 → 3.0.7 — full signing fingerprint with a copy button
+
+3.0.6 on the phone reported «كود 8 · C6:23:67» — a signing key that is neither the Play app signing key on the App signing page
+(which itself has been upgraded to a new «quantum-ready» key, the old `5B:EA:9F` is now listed under previous keys) nor the upload
+key `F3:67:70`. To register it without hunting through Play Console, the app now shows the whole SHA-1:
+
+* `NativeBridge.appSigningSha1()` (same `appSha1()` used by the diagnostics) and `NativeBridge.copyText()` (ClipboardManager,
+  no permission).
+* Sign-in failure (`auth-failed…@…`): after the toast, a dialog «بصمة توقيع التطبيق» with the full SHA-1 (LTR-isolated) and
+  «نسخ البصمة».
+* Settings ← عن التطبيق: a row «بصمة توقيع التطبيق (SHA-1)» with «نسخ» (Android app only; the web build shows nothing).
+
+Browser check with a stubbed bridge: toast, dialog with the full value inside the 390 px viewport, copy from the dialog and from
+settings, no row on the web build, no page errors — 11/11. launcher.e2e 275/275, launcher.offline 34/34, native-mode 14/14,
+cloud-backup 43/43, settings 32/32, guide 154/154.

@@ -355,7 +355,7 @@ body[data-view="app"] .home { display: none; }
 .confirm { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 20px; background: rgba(0,17,16,.6); }
 .confirm-box { width: min(100%, 380px); background: var(--surface); border-radius: 22px; padding: 20px; box-shadow: var(--shadow-md); animation: pop .2s ease both; }
 .confirm-box strong { display: block; font-size: 17px; font-weight: 900; }
-.confirm-box p { margin: 8px 0 16px; font-size: 14px; line-height: 1.8; color: var(--muted); font-weight: 600; white-space: pre-line; }
+.confirm-box p { margin: 8px 0 16px; font-size: 14px; line-height: 1.8; color: var(--muted); font-weight: 600; white-space: pre-line; overflow-wrap: anywhere; }
 .confirm-actions { display: flex; gap: 8px; }
 .confirm-actions .btn { flex: 1; }
 @keyframes pop { from { transform: scale(.94); opacity: 0; } }
@@ -615,3 +615,8 @@ body[data-view="app"] .home { display: none; }
 .runner { background: var(--bg); }
 .runner-bar { color: var(--text); background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); }
 .bar-btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); border-radius: 12px; }
+
+/* بصمة توقيع التطبيق (الإعدادات ← عن التطبيق) */
+.set-sha { display: flex; align-items: center; gap: 10px; padding: 12px 2px 4px; border-top: 1px solid var(--border); margin-top: 6px; }
+.set-sha .set-row-t { flex: 1; min-width: 0; }
+.set-sha .sha-v { display: block; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; line-height: 1.6; word-break: break-all; text-align: left; }

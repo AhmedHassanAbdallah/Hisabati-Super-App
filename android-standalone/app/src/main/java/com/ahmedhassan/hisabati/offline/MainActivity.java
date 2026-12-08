@@ -954,6 +954,23 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean isNative() { return true; }
 
+        /** بصمة SHA-1 الكاملة لتوقيع النسخة المتثبّتة — بتتعرض في الإعدادات ولما تسجيل الدخول بجوجل يفشل */
+        @JavascriptInterface
+        public String appSigningSha1() { return appSha1(); }
+
+        /** نسخ نص للحافظة (زرار «نسخ البصمة») — من غير أي إذن */
+        @JavascriptInterface
+        public void copyText(final String text) {
+            handler.post(() -> {
+                try {
+                    android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                    if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("SHA-1", text == null ? "" : text));
+                } catch (Exception e) {
+                    Log.w(TAG, "copy failed", e);
+                }
+            });
+        }
+
         @JavascriptInterface
         public String appVersion() { return MainActivity.this.appVersion(); }
 
