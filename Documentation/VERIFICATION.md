@@ -655,3 +655,7 @@ key `F3:67:70`. To register it without hunting through Play Console, the app now
 Browser check with a stubbed bridge: toast, dialog with the full value inside the 390 px viewport, copy from the dialog and from
 settings, no row on the web build, no page errors — 11/11. launcher.e2e 275/275, launcher.offline 34/34, native-mode 14/14,
 cloud-backup 43/43, settings 32/32, guide 154/154.
+
+**Result (8 Dec 2026):** the full SHA-1 read from 3.0.7 on the phone was `C6:23:67:ED:1C:99:B0:98:B1:19:DE:63:AE:E3:19:89:1C:EE:70:37`.
+After it was added as an Android OAuth client («Arzoqi - Play 2», package `com.ahmedhassan.arzaqi`) Google sign-in works on the
+Play-installed app. Cause of the whole «اتلغى» / «كود 8» saga: Play signed the app with a key whose SHA-1 was not registered.
