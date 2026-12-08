@@ -614,10 +614,10 @@ public class MainActivity extends Activity {
             if (id == null) return;
             // حتى لو الشاشة رجعت «إلغاء»، جوجل بتحط سبب الخطأ الحقيقي في الـ Intent — نقراه علشان نعرض كوده بدل «اتلغى»
             // شاشة جوجل اتقفلت من غير ما ترجّع أي نتيجة (ده اللي كان بيظهر «كود 8»): غالباً بصمة التطبيق المتثبّت
-            // مش متسجّلة في Google Cloud — نرجّع أول جزء من البصمة علشان نعرف النسخة المتثبّتة اتوقّعت بأنهي مفتاح
+            // مش متسجّلة في Google Cloud — البصمة بتتكتب في سجل الأندرويد (logcat) بس، مش بتظهر للمستخدم
             if (data == null) {
                 Log.w(TAG, "google auth: no result (resultCode " + resultCode + ", sha1 " + appSha1() + ")");
-                deliverAuth(id, null, null, "auth-failed-nodata-" + resultCode + "@" + shortSha());
+                deliverAuth(id, null, null, "auth-failed-nodata-" + resultCode);
                 return;
             }
             try {
@@ -954,22 +954,6 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean isNative() { return true; }
 
-        /** بصمة SHA-1 الكاملة لتوقيع النسخة المتثبّتة — بتتعرض في الإعدادات ولما تسجيل الدخول بجوجل يفشل */
-        @JavascriptInterface
-        public String appSigningSha1() { return appSha1(); }
-
-        /** نسخ نص للحافظة (زرار «نسخ البصمة») — من غير أي إذن */
-        @JavascriptInterface
-        public void copyText(final String text) {
-            handler.post(() -> {
-                try {
-                    android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
-                    if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("SHA-1", text == null ? "" : text));
-                } catch (Exception e) {
-                    Log.w(TAG, "copy failed", e);
-                }
-            });
-        }
 
         @JavascriptInterface
         public String appVersion() { return MainActivity.this.appVersion(); }
@@ -1036,7 +1020,7 @@ public class MainActivity extends Activity {
         return "auth-failed";
     }
 
-    /** بصمة SHA-1 لشهادة توقيع النسخة المتثبّتة (للتشخيص بس — نفس البصمة اللي بتتسجّل في Google Cloud) */
+    /** بصمة SHA-1 لشهادة توقيع النسخة المتثبّتة (للسجل بس — نفس البصمة اللي بتتسجّل في Google Cloud) */
     private String appSha1() {
         try {
             android.content.pm.Signature[] sigs;
@@ -1055,8 +1039,7 @@ public class MainActivity extends Activity {
             return "";
         }
     }
-    private String shortSha() { String s = appSha1(); return s.length() >= 8 ? s.substring(0, 8) : "?"; }
-    private String withSha(String err) { return err != null && err.startsWith("auth-failed") ? err + "@" + shortSha() : err; }
+    private String withSha(String err) { if (err != null && err.startsWith("auth-failed")) Log.w(TAG, "google auth failed, app sha1 " + appSha1()); return err; }
 
     private void deliverAuth(String id, String token, String scopes, String error) {
         js("window.__hisabatiAuthResult && window.__hisabatiAuthResult(" + q(id) + "," + q(token) + "," + q(scopes) + "," + q(error) + ")");

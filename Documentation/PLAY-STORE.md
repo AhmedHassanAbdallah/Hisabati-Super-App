@@ -112,7 +112,7 @@
 2. https://console.cloud.google.com ← نفس المشروع ← **Google Auth Platform → Clients → Create client** ←
    Application type: **Android** ← Package name: `com.ahmedhassan.arzaqi` ← SHA-1: البصمة اللي نسختها ← Create.
 3. ولو لسه ما عملتهوش: عميل Android تاني بنفس الباكدج وبصمة مفتاح الرفع `F3:67:70:A9:02:F5:A1:CF:2D:A7:86:49:0A:AA:76:38:A6:34:81:1D` (للـ APK اللي على GitHub).
-   **كل البصمات اللي لازم تبقى متسجّلة كعملاء Android (نفس الباكدج `com.ahmedhassan.arzaqi`)** — من 3.0.7 التطبيق بيعرض بصمته كاملة في الإعدادات ← عن التطبيق بزرار «نسخ»:
+   **كل البصمات اللي لازم تبقى متسجّلة كعملاء Android (نفس الباكدج `com.ahmedhassan.arzaqi`)** — البصمة بتتعرف من Play Console أو من سجل الأندرويد (logcat) لما تسجيل الدخول يفشل:
 
    | البصمة (SHA-1) | النسخ اللي موقّعة بيها |
    |---|---|
