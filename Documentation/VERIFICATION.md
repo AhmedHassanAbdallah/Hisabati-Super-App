@@ -688,3 +688,22 @@ section that renders the unified invoice. Each section's calculation code stays 
 * **Tests:** `tests/agreement.e2e.js` runs 21 generic checks: words, dates, persistence, custom text, stale notice, reset,
   print media, the paid, full and none variants, currency from the `money()` symbol, and no toggle on quotes or statements.
   It also covers the clause inside the real preview of all 14 sections (toggle, text, due date, print). All pass.
+
+## 41. 3.0.9 → 3.0.10 — agreement clause on every invoice + signature layout
+
+* **Eligibility widened.** 3.0.9 showed the toggle only on billable invoices with a total above zero, so an empty invoice and Plastering's
+  «فاتورة مصنعية» / «فاتورة توريد» (not billable) had no toggle. The toggle now appears when either condition holds:
+  * the document is billable;
+  * its label contains «فاتورة» or «مستخلص».
+
+  Any document matching `كشف|تقرير|إيصال|عرض سعر|مقايسة|أمر شغل|أمر تشغيل|تقدير`, or with a `statement:` key, is still excluded. An invoice
+  with no payment tracking gets a neutral wording («يلتزم العميل بسداد المبلغ المستحق عليه كاملًا في موعد أقصاه …») that says nothing
+  about what was paid.
+* **Signatures:** each party block is two columns. The right column holds the party label, with the name under it. The left column holds the
+  word «التوقيع» on the same row as the label, then 40 px of writing space, then the signature line.
+* **Live names:** a name typed by hand into the invoice header or client line updates the clause text and the signature name at once.
+* **Dates:** `arDate` also accepts `yyyy/mm/dd` and `dd/mm/yyyy`, so the default payment date (the invoice date) is written in Arabic in
+  every section.
+* **Tests:** `tests/agreement.e2e.js` adds checks for estimates, internal reports, the non-billable wording, empty invoices,
+  header-name sync, and the signature geometry (same row, left of the label, ≥ 36 px gap). A real-data pass opens each section's
+  invoice with no forced totals and confirms exactly one toggle. It also opens Plastering, Metalwork and Plumbing quotes and confirms none. All pass.

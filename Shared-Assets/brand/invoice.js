@@ -149,15 +149,18 @@
       + '<span class="az-foot-brand"><b>أرزقي</b><i aria-hidden="true"></i>'
       + '<img src="' + BASE + 'arzoqi-wordmark-light.png" alt="Arzoqi"></span></footer>';
 
-    // ---------- بند الاتفاق (اختياري): الفواتير النهائية بس — مش عروض الأسعار ولا المقايسات ولا كشوف الحساب ----------
+    // ---------- بند الاتفاق (اختياري): في كل الفواتير — مش عروض الأسعار ولا المقايسات ولا الكشوف والتقارير والإيصالات ----------
     var agree = '', agreeOn = false;
-    if (key && m.billable && m.agreement !== false && !/^statement:/.test(String(m.docKey)) && total > 0) {
+    var dl = String(m.docLabel || '');
+    var notInvoice = /^statement:/.test(String(m.docKey)) || /كشف|تقرير|إيصال|عرض سعر|مقايسة|أمر شغل|أمر تشغيل|تقدير/.test(dl);
+    if (key && (m.agreement === true || (m.agreement !== false && !notInvoice && (m.billable || /فاتورة|مستخلص/.test(dl))))) {
       var cu = currencyOf(m);
       var ap = {
         biz: name || '', client: c.name || '', defDate: m.date || '',
         total: money(total), paid: money(Math.max(0, paid)), rem: money(Math.max(0, remaining)),
         totalW: tafqeet(total, cu), paidW: tafqeet(Math.max(0, paid), cu), remW: tafqeet(Math.max(0, remaining), cu),
-        state: paid <= 0.005 ? 'none' : (remaining <= 0.005 ? 'full' : 'part')
+        // open: مستند من غير حساب مدفوعات (زي فاتورة مصنعية لجزء من المشروع) — النص ما بيقولش اتدفع كام
+        state: !m.billable ? 'open' : (paid <= 0.005 ? 'none' : (remaining <= 0.005 && total > 0 ? 'full' : 'part'))
       };
       var ag = ex.agree || {};
       agreeOn = !!ag.on;
@@ -177,8 +180,8 @@
         + '<div class="az-agree-t">بند اتفاق</div>'
         + '<div class="az-agree-txt" ' + CE + ' data-az-agree="' + esc(key) + '">' + esc(txt) + '</div>'
         + '<div class="az-agree-sign">'
-        + '<div><span>الطرف الأول (القائم بالأعمال)</span><b ' + CE + '>' + esc(name || '') + '</b><i>التوقيع</i></div>'
-        + '<div><span>الطرف الثاني (العميل)</span><b ' + CE + '>' + esc(c.name || '') + '</b><i>التوقيع</i></div>'
+        + agreeParty('الطرف الأول (القائم بالأعمال)', name, 'biz')
+        + agreeParty('الطرف الثاني (العميل)', c.name, 'client')
         + '</div></section>';
     }
 
@@ -286,7 +289,7 @@
     v = Math.abs(Number(v) || 0);
     var dec = cu.dec || 0, p = Math.pow(10, dec);
     var all = Math.round(v * p), ip = Math.floor(all / p), fp = all - ip * p;
-    if (!ip && !fp) return 'لا شيء';
+    if (!ip && !fp) return 'صفر ' + cu.n.one;
     var s = [];
     if (ip) s.push(counted(ip, cu.n));
     if (fp) s.push(cu.sub ? counted(fp, cu.sub) : (fp + ' من ' + p));
@@ -297,17 +300,26 @@
   function arDigits(s) { return String(s).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
   /** 2027-11-16 → ١٦ نوفمبر سنة ٢٠٢٧ */
   function arDate(iso) {
-    var mt = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
-    if (!mt) return '';
-    return arDigits(Number(mt[3])) + ' ' + MONTHS[Number(mt[2]) - 1] + ' سنة ' + arDigits(mt[1]);
+    var s = String(iso || '').trim(), y, mo, d, mt;
+    if ((mt = /^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/.exec(s))) { y = mt[1]; mo = mt[2]; d = mt[3]; }
+    else if ((mt = /^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/.exec(s))) { y = mt[3]; mo = mt[2]; d = mt[1]; }
+    else return '';
+    if (Number(mo) < 1 || Number(mo) > 12) return '';
+    return arDigits(Number(d)) + ' ' + MONTHS[Number(mo) - 1] + ' سنة ' + arDigits(y);
   }
   var BLANK = '……………………';
+  /** خانة طرف: الصفة والاسم يمين، و«التوقيع» شمال في نفس السطر وتحتها مسافة للإمضا والخط */
+  function agreeParty(label, nm, who) {
+    return '<div class="az-agree-party"><div class="az-ap-who"><span>' + label + '</span><b ' + CE + ' data-az-agree-n="' + who + '">' + esc(nm || '') + '</b></div>'
+      + '<div class="az-ap-sig"><span>التوقيع</span><i></i></div></div>';
+  }
   function agreeText(ap, ag) {
     var when = arDate(ag.paidDate) || arDate(ap.defDate) || ap.defDate || BLANK;
     var due = arDate(ag.dueDate) || BLANK;
     var s = 'اتفقت أنا القائم بالأعمال/ ' + (ap.biz || BLANK) + ' الموقّع أدناه، والعميل/ ' + (ap.client || BLANK) + ' الموقّع أدناه، '
       + 'على أن كامل مصنعية وقيمة الأعمال موضوع هذه الفاتورة مبلغ وقدره ' + ap.total + ' (' + ap.totalW + ')';
-    if (ap.state === 'full') s += '، وقد تم سداد كامل المبلغ بتاريخ ' + when + '، ولا يوجد أي مبلغ متبقٍ على العميل.';
+    if (ap.state === 'open') s += '، ويلتزم العميل بسداد المبلغ المستحق عليه كاملًا في موعد أقصاه ' + due + '.';
+    else if (ap.state === 'full') s += '، وقد تم سداد كامل المبلغ بتاريخ ' + when + '، ولا يوجد أي مبلغ متبقٍ على العميل.';
     else if (ap.state === 'none') s += '، ولم يتم سداد أي مبلغ حتى تاريخ ' + when + '، ويلتزم العميل بسداد كامل المبلغ في موعد أقصاه ' + due + '.';
     else s += '، وتم سداد مبلغ ' + ap.paid + ' (' + ap.paidW + ') بتاريخ ' + when + '، ويلتزم العميل بسداد باقي المبلغ وقدره '
       + ap.rem + ' (' + ap.remW + ') كاملًا في موعد أقصاه ' + due + '.';
@@ -332,7 +344,21 @@
   }
   function agreeState(p) { var ag = extraFor(p.key).agree || {}; var o = {}; for (var k in ag) o[k] = ag[k]; return o; }
   function agreeSave(p, ag) { saveExtra(p.key, { agree: ag }); }
+  // الاسم اللي مكتوب في رأس الفاتورة وسطر العميل دلوقتي (حتى لو اتكتب بإيدك في المعاينة)
+  function liveNames(p) {
+    var bn = p.inv.querySelector('.az-biz-name'), cn2 = p.inv.querySelector('.az-client .az-c b');
+    var b = bn ? bn.innerText.trim() : '', c = cn2 ? cn2.innerText.trim() : '';
+    if (b === 'اسم الصنايعي') b = '';
+    if (/^[-—–]*$/.test(c)) c = '';
+    if (b !== p.ap.biz || c !== p.ap.client) {
+      p.ap.biz = b; p.ap.client = c;
+      p.ui.setAttribute('data-az-agree-p', JSON.stringify(p.ap));
+      var nb = p.inv.querySelector('[data-az-agree-n="biz"]'), nc = p.inv.querySelector('[data-az-agree-n="client"]');
+      if (nb) nb.textContent = b; if (nc) nc.textContent = c;
+    }
+  }
   function agreeRefresh(p, ag) {
+    liveNames(p);
     var base = agreeText(p.ap, ag);
     if (!ag.custom) p.txt.textContent = base;
     var st = p.ui.querySelector('.az-agree-stale');
@@ -341,7 +367,13 @@
   function onAgree(e) {
     var t = e.target; if (!t || !t.closest) return;
     var inUi = t.closest('[data-az-agree-ui]'), inTxt = t.closest('[data-az-agree]');
-    if (!inUi && !inTxt) return;
+    if (!inUi && !inTxt) {
+      // تعديل اسم الصنايعي أو العميل في رأس الفاتورة → يتحدّث في البند والتوقيعات
+      if (e.type === 'input' && t.closest('.az-biz-name, .az-client .az-c')) {
+        var q = agreeParts(t); if (q) agreeRefresh(q, agreeState(q));
+      }
+      return;
+    }
     var p = agreeParts(t); if (!p) return;
     var ag = agreeState(p);
     if (e.type === 'click') {
@@ -357,7 +389,7 @@
     } else if (t.hasAttribute('data-az-agree-on')) {
       ag.on = !!t.checked;
       p.ui.classList.toggle('on', ag.on); p.sec.classList.toggle('off', !ag.on); p.inv.classList.toggle('az-agree-on', ag.on);
-      agreeSave(p, ag);
+      agreeSave(p, ag); agreeRefresh(p, ag);
     } else if (t.hasAttribute('data-az-agree-f')) {
       ag[t.getAttribute('data-az-agree-f')] = t.value || '';
       agreeSave(p, ag); agreeRefresh(p, ag);

@@ -79,7 +79,23 @@ Object.assign(C, {
   await mk({ docKey: 'inv:4', currency: '', sym: 'ر.س', totals: { lines: [], total: 1500.5, paid: 0 } }); await p.locator('[data-az-agree-on]').check();
   t = await p.locator('.az-agree-txt').innerText(); ok(t.includes('ألف وخمسمائة ريال سعودي وخمسون هللةً'), 'currency from money() symbol');
   // excluded docs
-  await mk({ docKey: 'quote:1', billable: false }); ok(await p.locator('.az-agree-ui').count() === 0, 'no toggle on quote');
+  await mk({ docKey: 'quote:1', billable: false, docLabel: 'عرض سعر' }); ok(await p.locator('.az-agree-ui').count() === 0, 'no toggle on quote');
+  await mk({ docKey: 'est:1', billable: false, docLabel: 'مقايسة تأسيس سباكة' }); ok(await p.locator('.az-agree-ui').count() === 0, 'no toggle on estimate');
+  await mk({ docKey: 'rep:1', billable: true, docLabel: 'تقرير داخلي' }); ok(await p.locator('.az-agree-ui').count() === 0, 'no toggle on internal report');
+  // فاتورة من غير حساب مدفوعات (زي فاتورة مصنعية لجزء من مشروع المحارة) → البند موجود بصيغة من غير «اتدفع»
+  await mk({ docKey: 'invl:1', billable: false, docLabel: 'فاتورة مصنعية', totals: { lines: [], total: 4000 } }); await p.locator('[data-az-agree-on]').check();
+  t = await p.locator('.az-agree-txt').innerText(); ok(t.includes('أربعة آلاف جنيه مصري') && t.includes('بسداد المبلغ المستحق عليه كاملًا') && !t.includes('تم سداد'), 'non-billable invoice: open wording');
+  // فاتورة فاضية (لسه مفيش بنود) → البند برضه موجود
+  await mk({ docKey: 'inv:0', totals: { lines: [], total: 0, paid: 0 } }); ok(await p.locator('.az-agree-ui').count() === 1, 'toggle on empty invoice too');
+  // الاسم اتكتب بإيده في رأس الفاتورة → يظهر في البند والتوقيع
+  await mk({ docKey: 'inv:5', business: { name: '' } }); await p.evaluate(() => { try { localStorage.removeItem('arzaqi_profile_v1'); } catch (e) {} });
+  await mk({ docKey: 'inv:5', business: { name: '' } }); await p.locator('[data-az-agree-on]').check();
+  await p.locator('.az-biz-name').click(); await p.keyboard.press('Control+A'); await p.keyboard.type('أحمد حسن عبدالله');
+  t = await p.locator('.az-agree-txt').innerText();
+  ok(t.includes('بالأعمال/ أحمد حسن عبدالله') && (await p.locator('[data-az-agree-n="biz"]').innerText()) === 'أحمد حسن عبدالله', 'name typed in header → clause + signature');
+  // «التوقيع» في نفس سطر صفة الطرف، والخط تحتها بمسافة للإمضا
+  const lay = await p.evaluate(() => [...document.querySelectorAll('.az-agree-party')].map(x => { const l = x.querySelector('.az-ap-who span').getBoundingClientRect(), s = x.querySelector('.az-ap-sig span').getBoundingClientRect(), i = x.querySelector('.az-ap-sig i').getBoundingClientRect(); return { sameRow: Math.abs(l.top - s.top) < 4, leftOf: s.right <= l.left + 1, gap: i.bottom - s.bottom, word: x.querySelector('.az-ap-sig span').textContent }; }));
+  ok(lay.length === 2 && lay.every(x => x.sameRow && x.leftOf && x.gap >= 36 && x.word === 'التوقيع'), 'signature word beside party label, line below with writing space ' + JSON.stringify(lay));
   await mk({ docKey: 'statement:c1' }); ok(await p.locator('.az-agree-ui').count() === 0, 'no toggle on statement');
   ok(!errs.length, 'no page errors ' + errs.join(' | '));
   }
@@ -110,6 +126,28 @@ Object.assign(C, {
     }
     if (errs.length) { ok = false; why.push('errs=' + errs.join('|')); }
     console.log((ok ? '✔ ' : '✘ ') + sec + ' ' + why.join(' ; ')); if (!ok) fails++;
+    await ctx.close();
+  }
+  // بيانات حقيقية من غير أي تعديل: كل الأقسام بتعرض الاختيار في الفاتورة، ومش في عرض السعر
+  const REAL = Object.assign({}, C, {
+    Plastering: () => { const S = UI.S; S.db().clients.push({ id: 'c1', name: 'م. خالد' }); const pr = S.newProject({ clientId: 'c1' }); Docs.openDoc('inv_labor', { pid: pr.id }); },
+    Gypsum: () => { openPrint({ id: 'g1', type: 'labor_inv', number: 1, date: '2026-12-09', doc: { rows: [], totals: { subtotal: 900, paid: 0 } }, client: { name: 'م. خالد' } }); }
+  });
+  const QUOTE = {
+    Plastering: () => { const S = UI.S; S.db().clients.push({ id: 'c1', name: 'م. خالد' }); const pr = S.newProject({ clientId: 'c1' }); Docs.openDoc('quote', { pid: pr.id }); },
+    Metalwork: () => { const A = window.MetalApp; A.db.customers.push({ id: 'c1', name: 'م. خالد' }); A.db.jobs.push({ id: 'j1', number: 'MTL-0001', customerId: 'c1', title: '', date: '2026-11-22', items: [], materials: [], consumables: [], payments: [], discount: {} }); A.openPreview({ doc: 'quote', jobId: 'j1' }); },
+    Plumbing: () => { DB.docs.push(NORMALIZERS.docs({ id: 'd1', docType: 'quote', number: 'Q-1', clientName: 'م. خالد', lines: [] })); settings.currentDocId = 'd1'; openDocPreview(false); }
+  };
+  for (const [sec, fn] of Object.entries(REAL).concat(Object.entries(QUOTE).map(([k, f]) => [k + ':quote', f]))) {
+    const isQ = sec.endsWith(':quote'), dir = sec.split(':')[0];
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+    await ctx.addInitScript(() => { window.print = () => {}; });
+    const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+    await p.goto(BASE + 'Trade-Modules/' + dir + '/'); await p.waitForTimeout(1100);
+    await p.evaluate(f => (0, eval)('(' + f + ')')(), fn.toString()); await p.waitForTimeout(900);
+    const n = await p.locator('[data-az-agree-on]:visible').count(), inv = await p.locator('.az-inv:visible').count();
+    const good = inv > 0 && (isQ ? n === 0 : n === 1) && !errs.length;
+    console.log((good ? '✔ ' : '✘ ') + 'real ' + sec + ' toggle=' + n + ' inv=' + inv + (errs.length ? ' errs=' + errs.join('|') : '')); if (!good) fails++;
     await ctx.close();
   }
   await b.close(); console.log(fails ? 'FAIL ' + fails : 'ALL OK'); process.exit(fails ? 1 : 0);
