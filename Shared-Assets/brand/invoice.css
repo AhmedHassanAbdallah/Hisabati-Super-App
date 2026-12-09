@@ -122,12 +122,17 @@
 .az-inv .az-agree.off { display: none !important; }
 .az-inv .az-agree-t { display: inline-block; font-size: 12.5px; font-weight: 900; color: #fff !important; background: var(--az-b8) !important; border-radius: 6px; padding: 1px 10px; margin-bottom: 6px; }
 .az-inv .az-agree-txt { font-size: 12.5px; line-height: 1.9; text-align: justify; white-space: pre-wrap; outline: none; min-height: 1.9em; color: var(--az-ink) !important; }
-.az-inv .az-agree-sign { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 22px; margin-top: 12px; }
-.az-inv .az-agree-party { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: start; font-size: 11.5px; }
-.az-inv .az-ap-who { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.az-inv .az-ap-who span, .az-inv .az-ap-sig span { color: var(--az-mut) !important; font-weight: 800; }
+.az-inv .az-agree-sign { display: grid; grid-template-columns: 1fr 1fr; margin-top: 12px; }
+/* كل طرف: صفته واسمه، وجنبه على طول «التوقيع» وتحتها مسافة للإمضا والخط */
+.az-inv .az-agree-party { display: flex; align-items: flex-start; gap: 14px; padding: 2px 14px 4px; min-width: 0; font-size: 11.5px; }
+.az-inv .az-agree-party:first-child { padding-inline-start: 0; }
+.az-inv .az-agree-party:last-child { padding-inline-end: 0; }
+/* فاصل قائم خفيف بين الطرفين */
+.az-inv .az-agree-party + .az-agree-party { border-inline-start: 1px solid #c9dfdc; }
+.az-inv .az-ap-who { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 0 1 auto; }
+.az-inv .az-ap-who span, .az-inv .az-ap-sig span { color: var(--az-mut) !important; font-weight: 800; white-space: nowrap; }
 .az-inv .az-ap-who b { font-weight: 900; color: var(--az-ink) !important; min-height: 1.4em; outline: none; }
-.az-inv .az-ap-sig { display: flex; flex-direction: column; align-items: stretch; text-align: center; }
+.az-inv .az-ap-sig { display: flex; flex-direction: column; text-align: center; flex: 0 0 34%; min-width: 92px; max-width: 150px; }
 /* مسافة كفاية للإمضا بين كلمة «التوقيع» والخط */
 .az-inv .az-ap-sig i { display: block; height: 40px; border-bottom: 1.5px solid #94bab7; }
 /* لما البند يتفعل، توقيعاته بتغني عن سطر التوقيع اللي جنب الحساب */

@@ -243,8 +243,10 @@ function pickDocType(customerId = null, projectId = null) {
   openOverlay('docType');
 }
 
-function deleteCurrentDoc() {
-  const d = getCurrentDoc();
+function deleteCurrentDoc() { const d = getCurrentDoc(); if (d) deleteDoc(d.id, false); }
+// حذف مستند — من صفحته أو مباشرة من زرار السلة على الكارت في القايمة
+function deleteDoc(id, fromList) {
+  const d = DB.docs.find(x => x.id === id);
   if (!d) return;
   const pays = paymentsOf(d.id);
   showAppConfirm(`حذف ${docTypeInfo(d.docType).label} ${d.number} (${docTitle(d)}) نهائياً؟${pays.length ? ` وهتتحذف معاها ${pays.length} دفعة مسجلة عليها.` : ''}`, () => {
@@ -255,9 +257,10 @@ function deleteCurrentDoc() {
     DB.visits.forEach(v => { if (v.docId === d.id) v.docId = null; });
     DB.contracts.forEach(c => { c.docIds = c.docIds.filter(x => x !== d.id); });
     DB.docs = DB.docs.filter(x => x.id !== d.id);
-    settings.currentDocId = DB.docs.length ? DB.docs[0].id : null;
+    if (!fromList || settings.currentDocId === d.id) settings.currentDocId = DB.docs.length ? DB.docs[0].id : null;
     saveAll();
-    closeEverythingThen(() => { refreshAll(); showAppToast('تم حذف المستند'); });
+    if (fromList) { refreshAll(); showAppToast('تم حذف المستند'); }
+    else closeEverythingThen(() => { refreshAll(); showAppToast('تم حذف المستند'); });
   });
 }
 function duplicateCurrentDoc() {
@@ -1073,9 +1076,13 @@ function docCardHTML(d) {
         <div class="m"><span dir="ltr">${esc(d.number)}</span> · ${esc(fmtDate(d.date))} · ${d.lines.length} بند · ${money(t.total)}</div>
       </div>
       ${amt}
+      <button type="button" class="az-cust-del" data-ddel="${esc(d.id)}" aria-label="حذف المستند" title="حذف المستند">${icon('trash')}</button>
     </div>`;
 }
-function bindDocCards(box) { box.querySelectorAll('.inv-card[data-doc]').forEach(el => { el.onclick = () => openDoc(el.dataset.doc); }); }
+function bindDocCards(box) {
+  box.querySelectorAll('.inv-card[data-doc]').forEach(el => { el.onclick = () => openDoc(el.dataset.doc); });
+  box.querySelectorAll('[data-ddel]').forEach(b => { b.onclick = e => { e.stopPropagation(); deleteDoc(b.dataset.ddel, true); }; });
+}
 function setDocsTab(tab) { docsTab = tab === 'mat' ? 'mat' : 'docs'; renderDocsView(); fitStats(document.getElementById('view-docs')); }
 function renderDocsView() {
   document.getElementById('docsTabInv').classList.toggle('on', docsTab === 'docs');

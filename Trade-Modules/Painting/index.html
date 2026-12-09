@@ -3448,9 +3448,30 @@
             <div class="m">${esc(inv.date || '')}${inv.clientPhone ? ' · <span dir="ltr">' + esc(inv.clientPhone) + '</span>' : ''} · ${invoiceMeta(inv, t)}</div>
           </div>
           ${amt}
+          <button type="button" class="az-cust-del" data-pdel="${esc(inv.id)}" aria-label="حذف المشروع" title="حذف المشروع">${icon('trash')}</button>
         </div>`;
   }
-  function bindInvoiceCards(box) { box.querySelectorAll('.inv-card').forEach(el => { el.onclick = () => openInvoice(el.dataset.id); }); }
+  function bindInvoiceCards(box) {
+    box.querySelectorAll('.inv-card').forEach(el => { el.onclick = () => openInvoice(el.dataset.id); });
+    box.querySelectorAll('[data-pdel]').forEach(b => { b.onclick = e => { e.stopPropagation(); deleteProject(b.dataset.pdel); }; });
+  }
+  // حذف مشروع مباشرة من الكارت (زي حذف الفاتورة في قسم الكهرباء) — الملاحظات والكشوفات والدفعات بتفضل بدون ربط
+  function deleteProject(id) {
+    const inv = appData.invoices.find(i => i.id === id);
+    if (!inv) return;
+    showAppConfirm(`حذف مشروع "${inv.clientName || 'بدون اسم'}${inv.projectName ? ' — ' + inv.projectName : ''}" نهائياً؟`, () => {
+      detachProjectRefs(id);
+      appData.invoices = appData.invoices.filter(i => i.id !== id);
+      if (!appData.invoices.length) createNewInvoice(false);
+      else if (appData.currentId === id) appData.currentId = appData.invoices[0].id;
+      saveToStorage();
+      renderAll();
+      renderInvoiceList();
+      if (currentView === 'docs') setDocsTab(docsTab);
+      if (currentCustomerId && overlayStack.includes('customer')) renderCustomerPage();
+      showAppToast('تم حذف المشروع');
+    });
+  }
 
   function renderInvoiceList() {
     const q = (document.getElementById('invoiceSearch').value || '').trim();
@@ -4230,9 +4251,13 @@
     const pl = projectLabel(n.projectId);
     if (pl) meta.push('مشروع: ' + pl);
     return `<div class="inv-card" data-note="${esc(n.id)}" style="padding:10px 12px">${sw}
-      <div class="inv-info"><div class="n">${esc(noteTitle(n))}<span class="mode-badge${n.kind === 'color' ? ' decor' : n.kind === 'appointment' ? ' items' : ''}">${K.label}</span></div><div class="m">${esc(meta.filter(Boolean).join(' · '))}</div></div></div>`;
+      <div class="inv-info"><div class="n">${esc(noteTitle(n))}<span class="mode-badge${n.kind === 'color' ? ' decor' : n.kind === 'appointment' ? ' items' : ''}">${K.label}</span></div><div class="m">${esc(meta.filter(Boolean).join(' · '))}</div></div><button type="button" class="az-cust-del" data-ndel="${esc(n.id)}" aria-label="حذف الملاحظة" title="حذف الملاحظة">${icon('trash')}</button></div>`;
   }
-  function bindNoteCards(box) { if (box) box.querySelectorAll('[data-note]').forEach(el => { el.onclick = () => openNote(el.dataset.note); }); }
+  function bindNoteCards(box) {
+    if (!box) return;
+    box.querySelectorAll('[data-note]').forEach(el => { el.onclick = () => openNote(el.dataset.note); });
+    box.querySelectorAll('[data-ndel]').forEach(b => { b.onclick = e => { e.stopPropagation(); const id = b.dataset.ndel; showAppConfirm('حذف هذه الملاحظة نهائياً؟', () => { notes = notes.filter(n => n.id !== id); saveNotes(); refreshNotesUI(); showAppToast('تم حذف الملاحظة'); }); }; });
+  }
   function renderNotesList() {
     const fbox = document.getElementById('noteFilter');
     fbox.innerHTML = `<button type="button" class="chip${noteFilter === 'all' ? ' on' : ''}" data-f="all">الكل</button>` + Object.keys(NOTE_KINDS).map(k => `<button type="button" class="chip${noteFilter === k ? ' on' : ''}" data-f="${k}">${NOTE_KINDS[k].label}</button>`).join('');
@@ -4490,9 +4515,30 @@
           <div class="inv-avatar" style="background:linear-gradient(135deg,var(--orange-400),var(--orange-600))">${icon('bucket')}</div>
           <div class="inv-info"><div class="n">${esc(matListName(l))}</div><div class="m">${esc(fmtDate(l.date))} · ${st.count} صنف · ${buyer}${proj ? ' · ' + esc(proj) : ''}</div></div>
           ${amt}
+          <button type="button" class="az-cust-del" data-mdel="${esc(l.id)}" aria-label="حذف الكشف" title="حذف الكشف">${icon('trash')}</button>
         </div>`;
   }
-  function bindMatListCards(box) { if (box) box.querySelectorAll('[data-mat]').forEach(el => { el.onclick = () => openMatList(el.dataset.mat); }); }
+  function bindMatListCards(box) {
+    if (!box) return;
+    box.querySelectorAll('[data-mat]').forEach(el => { el.onclick = () => openMatList(el.dataset.mat); });
+    box.querySelectorAll('[data-mdel]').forEach(b => { b.onclick = e => { e.stopPropagation(); deleteMatListById(b.dataset.mdel); }; });
+  }
+  function deleteMatListById(id) {
+    const l = getMatList(id);
+    if (!l) return;
+    const led = matListLedgerAmount(l);
+    const extra = led.sum > 0 && led.holder ? ` وهتتشال خاماته (${fmt(led.sum)} ${CUR}) من نوتة "${led.holder.name}"` : '';
+    showAppConfirm(`حذف كشف خامات "${matListName(l)}" نهائياً${extra}؟`, () => {
+      l.buyer = null;
+      syncMatListToLedger(l);
+      matLists = matLists.filter(x => x.id !== l.id);
+      saveMatLists(); saveCustomers(); saveToStorage();
+      renderAll();
+      if (currentView === 'docs') setDocsTab(docsTab);
+      if (currentCustomerId && overlayStack.includes('customer')) renderCustomerPage();
+      showAppToast('تم حذف الكشف');
+    });
+  }
   function renderMatLists() {
     let mineTotal = 0, me = 0, incl = 0;
     matLists.forEach(l => { if (l.buyer === 'me') { me++; mineTotal += matListStats(l).total; } else if (l.buyer === 'mine') incl++; });

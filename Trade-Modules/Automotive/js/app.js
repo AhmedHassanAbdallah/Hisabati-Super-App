@@ -197,13 +197,18 @@
       + '<div class="inv-info"><div class="n">' + esc(custName(j)) + '<span class="status-badge ' + st[2] + '">' + esc(st[1]) + '</span></div>'
       + '<div class="m">' + esc([vehTitle(v), v && v.plate, j.number, fmtDate(j.date)].filter(Boolean).join(' · ')) + '</div>'
       + (j.complaint ? '<div class="job-kinds"><span class="kind-tag">' + esc(String(j.complaint).slice(0, 48)) + '</span></div>' : '') + '</div>'
-      + '<div class="inv-amount">' + esc(money(r.total)) + amt + '</div></div>';
+      + '<div class="inv-amount">' + esc(money(r.total)) + amt + '</div>' + jobDelBtn(j, act) + '</div>';
+  }
+  // زرار حذف مباشر على الكارت (في القوايم بس — مش في شاشات الاختيار)
+  function jobDelBtn(j, act) {
+    var a = act || (pickInvoice ? 'pickedInvoice' : 'openJob');
+    return a === 'openJob' ? '<button type="button" class="az-cust-del" data-act="delJob" data-jid="' + esc(j.id) + '" aria-label="حذف" title="حذف">' + ic('trash') + '</button>' : '';
   }
   function vehCard(v, act) {
     var c = getCust(v.customerId), js = jobsOfVeh(v.id), open = js.filter(C.isOpen).length;
     return '<div class="veh-card" data-act="' + (act || 'openVeh') + '" data-id="' + esc(v.id) + '"><span class="v-ic">' + ic(vehIcon(v)) + '</span>'
       + '<div class="v-info"><div class="v-name">' + esc(vehTitle(v)) + '</div><div class="veh-mini">' + plateHTML(v) + '<span>' + esc([c && c.name, (K.CLASSES[v.cls] || K.CLASSES.car).label + (v.type ? ' · ' + v.type : ''), v.odo ? fq(v.odo) + ' كم' : ''].filter(Boolean).join(' · ')) + '</span></div></div>'
-      + '<div class="cust-amt ' + (open ? 'due' : 'ok') + '">' + js.length + '<small>' + (open ? open + ' مفتوح' : 'أمر شغل') + '</small></div></div>';
+      + '<div class="cust-amt ' + (open ? 'due' : 'ok') + '">' + js.length + '<small>' + (open ? open + ' مفتوح' : 'أمر شغل') + '</small></div>' + ((act || 'openVeh') === 'openVeh' ? '<button type="button" class="az-cust-del" data-act="delVeh" data-vid="' + esc(v.id) + '" aria-label="حذف المركبة" title="حذف المركبة">' + ic('trash') + '</button>' : '') + '</div>';
   }
   function custCard(c) {
     var due = 0; jobsOf(c.id).forEach(function (j) { if (j.status === 'cancelled') return; var r = J(j); if ((j.status === 'delivered' || j.status === 'ready') && r.remaining > 0) due += r.remaining; });
@@ -930,16 +935,17 @@
     j.date = $('f_date').value || j.date; j.number = $('f_num').value.trim() || j.number;
     touch(j); saveDb(); closeTop(function () { refresh(); toast('اتحفظ'); });
   }
-  function delJob() {
-    var j = findJob(); if (!j) return;
+  function delJob(b) {
+    var fromList = !!(b && b.dataset && b.dataset.jid);
+    var j = fromList ? getJob(b.dataset.jid) : findJob(); if (!j) return;
     var doIt = function () {
       confirmDlg('حذف أمر الشغل؟', 'هيتمسح أمر الشغل ' + (j.number || '') + ' بكل بنوده ودفعاته، وقطع الغيار اللي من المخزن هترجع للرصيد. مش هينفع ترجّعه.', 'أيوه، امسح').then(function (ok) {
         if (!ok) return;
         db.jobs = db.jobs.filter(function (x) { return x.id !== j.id; }); saveDb();
-        closeTop(function () { refresh(); toast('اتمسح أمر الشغل'); });
+        if (fromList) { refresh(); toast('اتمسح أمر الشغل'); } else closeTop(function () { refresh(); toast('اتمسح أمر الشغل'); });
       });
     };
-    if (topLayer() && topLayer().type === 'sheet') closeTop(doIt); else doIt();
+    if (!fromList && topLayer() && topLayer().type === 'sheet') closeTop(doIt); else doIt();
   }
 
   // ====================================================================
@@ -972,13 +978,14 @@
       + '<button type="button" class="btn btn-danger" data-act="delVeh" style="margin-top:14px">' + ic('trash') + ' حذف المركبة</button></div>';
     var el = $('vehPage'), st = el.scrollTop; el.innerHTML = html; el.scrollTop = st;
   }
-  function delVeh() {
-    var v = getVeh(openVehId); if (!v) return; var n = jobsOfVeh(v.id).length;
+  function delVeh(b) {
+    var fromList = !!(b && b.dataset && b.dataset.vid);
+    var v = getVeh(fromList ? b.dataset.vid : openVehId); if (!v) return; var n = jobsOfVeh(v.id).length;
     confirmDlg('حذف المركبة؟', n ? 'المركبة ليها ' + n + ' أمر شغل — هيفضلوا محفوظين من غير مركبة.' : 'هتتمسح ' + vehTitle(v) + '.', 'أيوه، امسح').then(function (ok) {
       if (!ok) return;
       db.jobs.forEach(function (j) { if (j.vehicleId === v.id) j.vehicleId = ''; });
       db.vehicles = db.vehicles.filter(function (x) { return x.id !== v.id; }); saveDb();
-      closeTop(function () { refresh(); toast('اتمسحت المركبة'); });
+      if (fromList) { refresh(); toast('اتمسحت المركبة'); } else closeTop(function () { refresh(); toast('اتمسحت المركبة'); });
     });
   }
 

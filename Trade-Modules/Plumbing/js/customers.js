@@ -264,9 +264,13 @@ function projectCardHTML(p) {
       <div class="inv-info"><div class="n"><span class="nm">${esc(p.name)}</span>${projStatusPill(p.status)}</div>
         <div class="m">${[c ? esc(c.name) : '', esc(p.propType), p.address ? esc(p.address) : '', `${st.docs.length} مستند`].filter(Boolean).join(' · ')}</div></div>
       <div class="inv-amount"${st.remaining > 0 ? '' : ' style="color:var(--muted)"'}>${fmt(st.billDocs.length ? st.remaining : st.estimates)}<small>${CUR} ${st.billDocs.length ? 'متبقي' : 'مقايسات'}</small></div>
+      <button type="button" class="az-cust-del" data-pjdel="${esc(p.id)}" aria-label="حذف المشروع" title="حذف المشروع">${icon('trash')}</button>
     </div>`;
 }
-function bindProjectCards(box) { box.querySelectorAll('.inv-card[data-proj]').forEach(el => { el.onclick = () => openPage('project', el.dataset.proj); }); }
+function bindProjectCards(box) {
+  box.querySelectorAll('.inv-card[data-proj]').forEach(el => { el.onclick = () => openPage('project', el.dataset.proj); });
+  box.querySelectorAll('[data-pjdel]').forEach(b => { b.onclick = e => { e.stopPropagation(); deleteProject(b.dataset.pjdel); }; });
+}
 function openProjectForm(id, customerId, addToDoc) {
   const ex = id ? getProject(id) : null;
   const p = ex ? Object.assign({}, ex) : NORMALIZERS.projects({ id: uid('pr_'), customerId: customerId || null, name: '', startDate: todayISO(), status: 'new' });

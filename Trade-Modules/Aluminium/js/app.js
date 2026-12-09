@@ -164,7 +164,12 @@
       + '<div class="inv-info"><div class="n">' + esc(custName(j)) + '<span class="status-badge ' + st[1] + '">' + st[0] + '</span></div>'
       + '<div class="m">' + esc([j.title, j.number, fmtDate(j.date), j.items.length + ' بند'].filter(Boolean).join(' · ')) + '</div>'
       + (cats.length ? '<div class="job-kinds">' + cats.slice(0, 4).map(function (c) { return '<span class="kind-tag">' + esc(c) + '</span>'; }).join('') + '</div>' : '') + '</div>'
-      + '<div class="inv-amount">' + esc(money(r.total)) + amt + '</div></div>';
+      + '<div class="inv-amount">' + esc(money(r.total)) + amt + '</div>' + jobDelBtn(j, act) + '</div>';
+  }
+  // زرار حذف مباشر على الكارت (في القوايم بس — مش في شاشات الاختيار)
+  function jobDelBtn(j, act) {
+    var a = act || (pickInvoice ? 'pickedInvoice' : 'openJob');
+    return a === 'openJob' ? '<button type="button" class="az-cust-del" data-act="delJob" data-jid="' + esc(j.id) + '" aria-label="حذف" title="حذف">' + ic('trash') + '</button>' : '';
   }
   function custCard(c) {
     var js = jobsOf(c.id), due = 0, tot = 0;
@@ -1283,16 +1288,17 @@
     var go = function () { refresh(); openJob(n.id); toast('اتعمل مشروع مشابه: ' + n.number); };
     if (topLayer() && topLayer().type === 'sheet') closeTop(function () { closeTop(go); }); else closeTop(go);
   }
-  function delJob() {
-    var j = getJob(openJobId); if (!j) return;
+  function delJob(b) {
+    var fromList = !!(b && b.dataset && b.dataset.jid);
+    var j = fromList ? getJob(b.dataset.jid) : getJob(openJobId); if (!j) return;
     var doIt = function () {
       confirmDlg('حذف المشروع؟', 'هيتمسح مشروع ' + custName(j) + ' ' + (j.number || '') + ' بكل بنوده وخاماته ودفعاته. مش هينفع ترجّعه.', 'أيوه، امسح').then(function (ok) {
         if (!ok) return;
         db.jobs = db.jobs.filter(function (x) { return x.id !== j.id; }); saveDb();
-        closeTop(function () { refresh(); toast('اتمسح المشروع'); });
+        if (fromList) { refresh(); toast('اتمسح المشروع'); } else closeTop(function () { refresh(); toast('اتمسح المشروع'); });
       });
     };
-    if (topLayer() && topLayer().type === 'sheet') closeTop(doIt); else doIt();
+    if (!fromList && topLayer() && topLayer().type === 'sheet') closeTop(doIt); else doIt();
   }
 
   // ---------------- صفحة العميل ----------------

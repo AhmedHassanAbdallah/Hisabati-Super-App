@@ -707,3 +707,27 @@ section that renders the unified invoice. Each section's calculation code stays 
 * **Tests:** `tests/agreement.e2e.js` adds checks for estimates, internal reports, the non-billable wording, empty invoices,
   header-name sync, and the signature geometry (same row, left of the label, ≥ 36 px gap). A real-data pass opens each section's
   invoice with no forced totals and confirms exactly one toggle. It also opens Plastering, Metalwork and Plumbing quotes and confirms none. All pass.
+
+## 42. 3.0.10 → 3.0.11 — direct delete on every list card + signature spacing
+
+* **Delete from the list.** A red trash button (`.az-cust-del`, the same one customer cards got in 3.0.6) sits on each card. Tapping it asks for
+  confirmation, then deletes the item while staying on the same page. The delete logic is the section's own (same cascade or unlinking as its
+  in-page delete):
+
+  | Section | Cards |
+  |---|---|
+  | Painting | Projects (`deleteProject(id)`); material lists (`deleteMatListById`, which also pulls the list's amount out of the ledger like before); notes |
+  | HVAC, Plumbing | Every document card (`deleteDoc(id, fromList)`; `deleteCurrentDoc` now calls it) |
+  | Plumbing | Project cards (existing `deleteProject`) |
+  | Flooring | Project cards (`confirmDeleteProject`) |
+  | Gypsum | Project cards (`deleteProject(id, stay)`) |
+  | Plastering | Project rows (now a `div role=button` holding the button; `removeProject` is shared with the edit sheet) |
+  | Metalwork, Carpentry, Masonry, LowCurrent, Aluminium, Marble, Automotive | Job / project cards (`delJob(b)` with `data-jid`; hidden in "pick a job" sheets) |
+  | Automotive | Vehicle cards (`delVeh(b)` with `data-vid`) |
+
+  Electrical (invoices, material lists) and all customer lists already had the button.
+* **Agreement signatures:** each party block is a flex row: label and name, then «التوقيع» right next to it (≤ 20 px), with 40 px of
+  writing space above the line. A thin vertical divider (`border-inline-start`) separates the two parties.
+* **Tests:**
+  * New `tests/list-delete.e2e.js` passes 17/17. It covers every card type above, all inside a 390 px viewport, and checks that the item is gone, the button count drops, and there are no errors.
+  * `tests/agreement.e2e.js` now also checks the signature distance and the divider.

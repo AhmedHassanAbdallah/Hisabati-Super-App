@@ -28,6 +28,7 @@ function projectCardHTML(p) {
     <div class="inv-info"><div class="n">${esc(projName(p))}${statusBadge(p.status)}</div>
       <div class="m">${esc([c && c.name !== projName(p) ? c.name : '', p.workType, fmtDate(p.startDate)].filter(Boolean).join(' · ') || `${p.items.length} بند`)}</div></div>
     <div class="inv-amount">${fmt(t.revenue)}<small>${t.due > 0 ? 'متبقي ' + fmt(t.due) : t.revenue > 0 ? 'خالص' : cur().sym}</small></div>
+    <button type="button" class="az-cust-del" onclick="event.stopPropagation();deleteProject('${p.id}', true)" aria-label="حذف المشروع" title="حذف المشروع">${icon('trash')}</button>
   </div>`;
 }
 function renderProjects() {
@@ -92,7 +93,7 @@ function saveProjectEdit(id) {
   renderAll(); refreshPages();
   if (cb) cb(p.id); else if (!id) openProject(p.id);
 }
-function deleteProject(id) {
+function deleteProject(id, stay) {
   const p = byId('projects', id); if (!p) return;
   const d = DB();
   const pays = d.payments.filter(x => x.projectId === id).length;
@@ -101,7 +102,9 @@ function deleteProject(id) {
     ['payments', 'expenses', 'attendance'].forEach(k => { d[k] = d[k].filter(x => x.projectId !== id); });
     d.notes.forEach(n => { if (n.projectId === id) n.projectId = null; });
     d.docs.forEach(n => { if (n.projectId === id) n.projectId = null; });
-    persist(); closeSheet(true); closeAll(); renderAll(); toast('اتحذف المشروع');
+    // stay: الحذف من زرار السلة في القايمة — نفضل في نفس الصفحة
+    if (stay) { persist(); refreshPages(); renderAll(); } else { persist(); closeSheet(true); closeAll(); renderAll(); }
+    toast('اتحذف المشروع');
   }, 'حذف');
 }
 /** اختيار مشروع (من الحاسبة) */

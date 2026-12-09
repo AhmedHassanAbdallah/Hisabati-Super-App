@@ -94,8 +94,10 @@ Object.assign(C, {
   t = await p.locator('.az-agree-txt').innerText();
   ok(t.includes('بالأعمال/ أحمد حسن عبدالله') && (await p.locator('[data-az-agree-n="biz"]').innerText()) === 'أحمد حسن عبدالله', 'name typed in header → clause + signature');
   // «التوقيع» في نفس سطر صفة الطرف، والخط تحتها بمسافة للإمضا
-  const lay = await p.evaluate(() => [...document.querySelectorAll('.az-agree-party')].map(x => { const l = x.querySelector('.az-ap-who span').getBoundingClientRect(), s = x.querySelector('.az-ap-sig span').getBoundingClientRect(), i = x.querySelector('.az-ap-sig i').getBoundingClientRect(); return { sameRow: Math.abs(l.top - s.top) < 4, leftOf: s.right <= l.left + 1, gap: i.bottom - s.bottom, word: x.querySelector('.az-ap-sig span').textContent }; }));
-  ok(lay.length === 2 && lay.every(x => x.sameRow && x.leftOf && x.gap >= 36 && x.word === 'التوقيع'), 'signature word beside party label, line below with writing space ' + JSON.stringify(lay));
+  const lay = await p.evaluate(() => [...document.querySelectorAll('.az-agree-party')].map(x => { const l = x.querySelector('.az-ap-who span').getBoundingClientRect(), s = x.querySelector('.az-ap-sig span').getBoundingClientRect(), i = x.querySelector('.az-ap-sig i').getBoundingClientRect(); return { sameRow: Math.abs(l.top - s.top) < 4, leftOf: s.right <= l.left + 1, near: Math.round(x.querySelector('.az-ap-who').getBoundingClientRect().left - x.querySelector('.az-ap-sig').getBoundingClientRect().right), gap: i.bottom - s.bottom, word: x.querySelector('.az-ap-sig span').textContent }; }));
+  ok(lay.length === 2 && lay.every(x => x.sameRow && x.leftOf && x.near <= 20 && x.gap >= 36 && x.word === 'التوقيع'), 'signature beside (and close to) its party, line below with writing space ' + JSON.stringify(lay));
+  const sep = await p.evaluate(() => { const b = document.querySelectorAll('.az-agree-party')[1]; const st = getComputedStyle(b); return parseFloat(st.borderRightWidth) || parseFloat(st.borderLeftWidth); });
+  ok(sep >= 1, 'thin vertical divider between the two parties');
   await mk({ docKey: 'statement:c1' }); ok(await p.locator('.az-agree-ui').count() === 0, 'no toggle on statement');
   ok(!errs.length, 'no page errors ' + errs.join(' | '));
   }

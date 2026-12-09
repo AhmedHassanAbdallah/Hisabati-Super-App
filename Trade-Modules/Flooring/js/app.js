@@ -142,9 +142,13 @@
       <div class="inv-info"><div class="n">${esc(p.name || 'مشروع')}</div>
         <div class="m">${cn ? esc(cn) + ' · ' : ''}${statusBadge(p.status)}${p.dueDate ? ' · تسليم ' + esc(fmtDate(p.dueDate)) : ''}</div></div>
       <div class="inv-amount">${money(f.value)}<small class="${f.remaining > 0 ? 'due' : ''}">${f.remaining > 0 ? 'متبقي ' + fmt(f.remaining) : (f.value ? 'خالص' : '')}</small></div>
+      <button type="button" class="az-cust-del" data-delproject="${esc(p.id)}" aria-label="حذف المشروع" title="حذف المشروع">${icon('trash')}</button>
     </div>`;
   }
-  function bindProjectCards(el) { el.querySelectorAll('[data-project]').forEach(c => { c.onclick = () => openProject(c.dataset.project); }); }
+  function bindProjectCards(el) {
+    el.querySelectorAll('[data-project]').forEach(c => { c.onclick = () => openProject(c.dataset.project); });
+    el.querySelectorAll('[data-delproject]').forEach(b => { b.onclick = ev => { ev.stopPropagation(); confirmDeleteProject(b.dataset.delproject, () => { const top = UI.topPage(); if (top) top.refresh(); else refreshView(); }); }; });
+  }
   function renderProjects(el) {
     const q = projSearch.trim();
     let list = db().projects.slice().sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
