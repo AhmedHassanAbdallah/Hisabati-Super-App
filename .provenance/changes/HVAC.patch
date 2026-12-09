@@ -333,7 +333,33 @@ Binary files HVAC/icons/icon-maskable-512.png and Trade-Modules/HVAC/icons/icon-
     محرك المحاسبة: الفواتير والمقايسات وعروض الأسعار، البنود بطرق
     الحساب المختلفة، المدفوعات (عربون ودفعات)، وربط المخزون.
     © 2026 أحمد حسن عبدالله - جميع الحقوق محفوظة.
-@@ -859,7 +859,7 @@
+@@ -190,8 +190,10 @@
+ }
+ let pendingDocCustomer = null;
+ 
+-function deleteCurrentDoc() {
+-  const d = getCurrentDoc();
++function deleteCurrentDoc() { const d = getCurrentDoc(); if (d) deleteDoc(d.id, false); }
++// حذف مستند — من صفحته أو مباشرة من زرار السلة على الكارت في القايمة
++function deleteDoc(id, fromList) {
++  const d = DB.docs.find(x => x.id === id);
+   if (!d) return;
+   const pays = paymentsOf(d.id);
+   showAppConfirm(`حذف ${docTypeInfo(d.docType).label} ${d.number} (${docTitle(d)}) نهائياً؟${pays.length ? ` وهتتحذف معاها ${pays.length} دفعة مسجلة عليها.` : ''}`, () => {
+@@ -202,9 +204,10 @@
+     DB.visits.forEach(v => { if (v.docId === d.id) v.docId = null; });
+     DB.contracts.forEach(c => { c.docIds = c.docIds.filter(x => x !== d.id); });
+     DB.docs = DB.docs.filter(x => x.id !== d.id);
+-    settings.currentDocId = DB.docs.length ? DB.docs[0].id : null;
++    if (!fromList || settings.currentDocId === d.id) settings.currentDocId = DB.docs.length ? DB.docs[0].id : null;
+     saveAll();
+-    closeEverythingThen(() => { refreshAll(); showAppToast('تم حذف المستند'); });
++    if (fromList) { refreshAll(); showAppToast('تم حذف المستند'); }
++    else closeEverythingThen(() => { refreshAll(); showAppToast('تم حذف المستند'); });
+   });
+ }
+ function duplicateCurrentDoc() {
+@@ -859,7 +862,7 @@
    const t = computeDoc(d);
    const item = (ic, cls, title, sub, fn) => `<button type="button" class="action-item" data-fn="${fn}"><span class="a-ic ${cls}">${icon(ic)}</span><span>${title}${sub ? `<small>${sub}</small>` : ''}</span></button>`;
    const acts = {
@@ -342,7 +368,7 @@ Binary files HVAC/icons/icon-maskable-512.png and Trade-Modules/HVAC/icons/icon-
      pay: () => openPaymentForm(null, { docId: d.id, kind: t.payments.length ? 'payment' : 'deposit' }),
      rcpt: () => t.payments.length && openReceiptPreview(t.payments[t.payments.length - 1].id),
      conv: () => convertCurrentDoc('install'), dup: duplicateCurrentDoc, cust: () => d.customerId && openPage('customer', d.customerId),
-@@ -868,7 +868,8 @@
+@@ -868,7 +871,8 @@
    const box = document.getElementById('actionsList');
    box.innerHTML = [
      item('eye', 'orange', `معاينة ${esc(info.label)}`, 'عدّل أي كلمة أو رقم قبل الطباعة', 'prev'),
@@ -352,6 +378,21 @@ Binary files HVAC/icons/icon-maskable-512.png and Trade-Modules/HVAC/icons/icon-
      item('send', 'green', 'إرسال عبر واتساب', '', 'wa'),
      item('copy', '', 'نسخ كنص', '', 'copy'),
      info.billable ? item('cash', 'green', t.payments.length ? 'تسجيل دفعة' : 'تسجيل عربون', `المتبقي ${money(t.remaining)}`, 'pay') : item('swap', 'orange', 'تحويل لفاتورة تركيب', 'بنفس البنود', 'conv'),
+@@ -900,9 +904,13 @@
+         <div class="m"><span dir="ltr">${esc(d.number)}</span> · ${esc(fmtDate(d.date))} · ${d.lines.length} بند · ${money(t.total)}</div>
+       </div>
+       ${amt}
++      <button type="button" class="az-cust-del" data-ddel="${esc(d.id)}" aria-label="حذف المستند" title="حذف المستند">${icon('trash')}</button>
+     </div>`;
+ }
+-function bindDocCards(box) { box.querySelectorAll('.inv-card[data-doc]').forEach(el => { el.onclick = () => openDoc(el.dataset.doc); }); }
++function bindDocCards(box) {
++  box.querySelectorAll('.inv-card[data-doc]').forEach(el => { el.onclick = () => openDoc(el.dataset.doc); });
++  box.querySelectorAll('[data-ddel]').forEach(b => { b.onclick = e => { e.stopPropagation(); deleteDoc(b.dataset.ddel, true); }; });
++}
+ function setDocsTab(tab) { docsTab = tab === 'mat' ? 'mat' : 'docs'; renderDocsView(); fitStats(document.getElementById('view-docs')); }
+ function renderDocsView() {
+   document.getElementById('docsTabInv').classList.toggle('on', docsTab === 'docs');
 --- HVAC/js/modules.js
 +++ Trade-Modules/HVAC/js/modules.js
 @@ -1,5 +1,5 @@

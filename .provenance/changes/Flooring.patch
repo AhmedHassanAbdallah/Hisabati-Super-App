@@ -135,7 +135,22 @@ Binary files Flooring/icons/icon-maskable-512.png and Trade-Modules/Flooring/ico
    let currentView = 'home';
    function switchView(key) {
      if (UI.depth()) { UI.closeAllThen(() => switchView(key)); return; }
-@@ -672,9 +672,13 @@
+@@ -142,9 +142,13 @@
+       <div class="inv-info"><div class="n">${esc(p.name || 'مشروع')}</div>
+         <div class="m">${cn ? esc(cn) + ' · ' : ''}${statusBadge(p.status)}${p.dueDate ? ' · تسليم ' + esc(fmtDate(p.dueDate)) : ''}</div></div>
+       <div class="inv-amount">${money(f.value)}<small class="${f.remaining > 0 ? 'due' : ''}">${f.remaining > 0 ? 'متبقي ' + fmt(f.remaining) : (f.value ? 'خالص' : '')}</small></div>
++      <button type="button" class="az-cust-del" data-delproject="${esc(p.id)}" aria-label="حذف المشروع" title="حذف المشروع">${icon('trash')}</button>
+     </div>`;
+   }
+-  function bindProjectCards(el) { el.querySelectorAll('[data-project]').forEach(c => { c.onclick = () => openProject(c.dataset.project); }); }
++  function bindProjectCards(el) {
++    el.querySelectorAll('[data-project]').forEach(c => { c.onclick = () => openProject(c.dataset.project); });
++    el.querySelectorAll('[data-delproject]').forEach(b => { b.onclick = ev => { ev.stopPropagation(); confirmDeleteProject(b.dataset.delproject, () => { const top = UI.topPage(); if (top) top.refresh(); else refreshView(); }); }; });
++  }
+   function renderProjects(el) {
+     const q = projSearch.trim();
+     let list = db().projects.slice().sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+@@ -672,9 +676,13 @@
      const a = Fin.customerAccount(db(), c);
      return `<div class="cust-card" data-cust="${c.id}"><div class="inv-avatar">${initial(c.name)}</div>
        <div class="inv-info"><div class="n">${esc(c.name)}</div><div class="m">${esc(c.phone || 'بدون رقم')} · ${a.projects.length} مشروع</div></div>
@@ -152,7 +167,7 @@ Binary files Flooring/icons/icon-maskable-512.png and Trade-Modules/Flooring/ico
    function openCustomers() {
      let q = '';
      UI.openPage({
-@@ -709,11 +713,7 @@
+@@ -709,11 +717,7 @@
          ]);
          bindActions(body, {
            cancel: () => UI.back(),
@@ -165,7 +180,7 @@ Binary files Flooring/icons/icon-maskable-512.png and Trade-Modules/Flooring/ico
            save: () => {
              Object.assign(st, UI.readForm(body));
              if (!st.name) { UI.toast('⚠️ اكتب اسم العميل', 'err'); return; }
-@@ -723,6 +723,28 @@
+@@ -723,6 +727,28 @@
          });
        }
      });
@@ -194,7 +209,7 @@ Binary files Flooring/icons/icon-maskable-512.png and Trade-Modules/Flooring/ico
    }
    function openCustomer(id) {
      UI.openPage({
-@@ -740,18 +762,21 @@
+@@ -740,18 +766,21 @@
            <div class="btn-row" style="margin-bottom:10px"><button type="button" class="btn btn-accent" data-act="pay">${icon('cash')} تسجيل دفعة</button><button type="button" class="btn btn-soft" data-act="proj">${icon('briefcase')} مشروع جديد</button></div>
            <div class="btn-row" style="margin-bottom:14px"><button type="button" class="btn btn-ghost" data-act="stmt">${icon('printer')} كشف حساب PDF</button><button type="button" class="btn btn-wa" data-act="wa">${icon('send')} كشف واتساب</button></div>
            ${c.phone ? `<a class="btn btn-ghost" style="margin-bottom:14px" href="tel:${esc(c.phone)}">${icon('phone')} اتصال بالعميل</a>` : ''}

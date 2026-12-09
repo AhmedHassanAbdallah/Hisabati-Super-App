@@ -294,7 +294,39 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
      wf.extras = wf.extras.filter(x => String(x.name || '').trim() || x.price > 0);
      wf.gypsum = wf.gypsum.filter(g => g.width > 0 && g.length > 0);
      wf.linears = wf.linears.filter(x => x.length > 0);
-@@ -3746,10 +3753,12 @@
+@@ -3441,9 +3448,30 @@
+             <div class="m">${esc(inv.date || '')}${inv.clientPhone ? ' · <span dir="ltr">' + esc(inv.clientPhone) + '</span>' : ''} · ${invoiceMeta(inv, t)}</div>
+           </div>
+           ${amt}
++          <button type="button" class="az-cust-del" data-pdel="${esc(inv.id)}" aria-label="حذف المشروع" title="حذف المشروع">${icon('trash')}</button>
+         </div>`;
+   }
+-  function bindInvoiceCards(box) { box.querySelectorAll('.inv-card').forEach(el => { el.onclick = () => openInvoice(el.dataset.id); }); }
++  function bindInvoiceCards(box) {
++    box.querySelectorAll('.inv-card').forEach(el => { el.onclick = () => openInvoice(el.dataset.id); });
++    box.querySelectorAll('[data-pdel]').forEach(b => { b.onclick = e => { e.stopPropagation(); deleteProject(b.dataset.pdel); }; });
++  }
++  // حذف مشروع مباشرة من الكارت (زي حذف الفاتورة في قسم الكهرباء) — الملاحظات والكشوفات والدفعات بتفضل بدون ربط
++  function deleteProject(id) {
++    const inv = appData.invoices.find(i => i.id === id);
++    if (!inv) return;
++    showAppConfirm(`حذف مشروع "${inv.clientName || 'بدون اسم'}${inv.projectName ? ' — ' + inv.projectName : ''}" نهائياً؟`, () => {
++      detachProjectRefs(id);
++      appData.invoices = appData.invoices.filter(i => i.id !== id);
++      if (!appData.invoices.length) createNewInvoice(false);
++      else if (appData.currentId === id) appData.currentId = appData.invoices[0].id;
++      saveToStorage();
++      renderAll();
++      renderInvoiceList();
++      if (currentView === 'docs') setDocsTab(docsTab);
++      if (currentCustomerId && overlayStack.includes('customer')) renderCustomerPage();
++      showAppToast('تم حذف المشروع');
++    });
++  }
+ 
+   function renderInvoiceList() {
+     const q = (document.getElementById('invoiceSearch').value || '').trim();
+@@ -3746,10 +3774,12 @@
              <div class="inv-info"><div class="n">${esc(c.name)}</div><div class="m">${meta}</div></div>
              ${amt}
              <button type="button" class="btn btn-soft btn-icon q-pay" data-pay="${esc(c.id)}" aria-label="تسجيل دفعة من ${esc(c.name)}" style="background:var(--success-soft);color:var(--success)">${icon('cash')}</button>
@@ -307,7 +339,7 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
      }
      renderBackupLine();
    }
-@@ -3855,6 +3864,8 @@
+@@ -3855,6 +3885,8 @@
        </section>`;
  
      if (c.note) html += `<div class="note" style="margin-bottom:14px"><strong>ملاحظات:</strong> ${esc(c.note)}</div>`;
@@ -316,7 +348,56 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
  
      html += `
        <div class="segmented" style="margin-bottom:12px">
-@@ -5036,7 +5047,7 @@
+@@ -4219,9 +4251,13 @@
+     const pl = projectLabel(n.projectId);
+     if (pl) meta.push('مشروع: ' + pl);
+     return `<div class="inv-card" data-note="${esc(n.id)}" style="padding:10px 12px">${sw}
+-      <div class="inv-info"><div class="n">${esc(noteTitle(n))}<span class="mode-badge${n.kind === 'color' ? ' decor' : n.kind === 'appointment' ? ' items' : ''}">${K.label}</span></div><div class="m">${esc(meta.filter(Boolean).join(' · '))}</div></div></div>`;
+-  }
+-  function bindNoteCards(box) { if (box) box.querySelectorAll('[data-note]').forEach(el => { el.onclick = () => openNote(el.dataset.note); }); }
++      <div class="inv-info"><div class="n">${esc(noteTitle(n))}<span class="mode-badge${n.kind === 'color' ? ' decor' : n.kind === 'appointment' ? ' items' : ''}">${K.label}</span></div><div class="m">${esc(meta.filter(Boolean).join(' · '))}</div></div><button type="button" class="az-cust-del" data-ndel="${esc(n.id)}" aria-label="حذف الملاحظة" title="حذف الملاحظة">${icon('trash')}</button></div>`;
++  }
++  function bindNoteCards(box) {
++    if (!box) return;
++    box.querySelectorAll('[data-note]').forEach(el => { el.onclick = () => openNote(el.dataset.note); });
++    box.querySelectorAll('[data-ndel]').forEach(b => { b.onclick = e => { e.stopPropagation(); const id = b.dataset.ndel; showAppConfirm('حذف هذه الملاحظة نهائياً؟', () => { notes = notes.filter(n => n.id !== id); saveNotes(); refreshNotesUI(); showAppToast('تم حذف الملاحظة'); }); }; });
++  }
+   function renderNotesList() {
+     const fbox = document.getElementById('noteFilter');
+     fbox.innerHTML = `<button type="button" class="chip${noteFilter === 'all' ? ' on' : ''}" data-f="all">الكل</button>` + Object.keys(NOTE_KINDS).map(k => `<button type="button" class="chip${noteFilter === k ? ' on' : ''}" data-f="${k}">${NOTE_KINDS[k].label}</button>`).join('');
+@@ -4479,9 +4515,30 @@
+           <div class="inv-avatar" style="background:linear-gradient(135deg,var(--orange-400),var(--orange-600))">${icon('bucket')}</div>
+           <div class="inv-info"><div class="n">${esc(matListName(l))}</div><div class="m">${esc(fmtDate(l.date))} · ${st.count} صنف · ${buyer}${proj ? ' · ' + esc(proj) : ''}</div></div>
+           ${amt}
++          <button type="button" class="az-cust-del" data-mdel="${esc(l.id)}" aria-label="حذف الكشف" title="حذف الكشف">${icon('trash')}</button>
+         </div>`;
+   }
+-  function bindMatListCards(box) { if (box) box.querySelectorAll('[data-mat]').forEach(el => { el.onclick = () => openMatList(el.dataset.mat); }); }
++  function bindMatListCards(box) {
++    if (!box) return;
++    box.querySelectorAll('[data-mat]').forEach(el => { el.onclick = () => openMatList(el.dataset.mat); });
++    box.querySelectorAll('[data-mdel]').forEach(b => { b.onclick = e => { e.stopPropagation(); deleteMatListById(b.dataset.mdel); }; });
++  }
++  function deleteMatListById(id) {
++    const l = getMatList(id);
++    if (!l) return;
++    const led = matListLedgerAmount(l);
++    const extra = led.sum > 0 && led.holder ? ` وهتتشال خاماته (${fmt(led.sum)} ${CUR}) من نوتة "${led.holder.name}"` : '';
++    showAppConfirm(`حذف كشف خامات "${matListName(l)}" نهائياً${extra}؟`, () => {
++      l.buyer = null;
++      syncMatListToLedger(l);
++      matLists = matLists.filter(x => x.id !== l.id);
++      saveMatLists(); saveCustomers(); saveToStorage();
++      renderAll();
++      if (currentView === 'docs') setDocsTab(docsTab);
++      if (currentCustomerId && overlayStack.includes('customer')) renderCustomerPage();
++      showAppToast('تم حذف الكشف');
++    });
++  }
+   function renderMatLists() {
+     let mineTotal = 0, me = 0, incl = 0;
+     matLists.forEach(l => { if (l.buyer === 'me') { me++; mineTotal += matListStats(l).total; } else if (l.buyer === 'mine') incl++; });
+@@ -5036,7 +5093,7 @@
      return `
        <footer class="inv-foot">
          <span ${CE}>شكراً لثقتكم — <b>${esc(appData.techName || '')}</b>${appData.techPhone ? ` · <span dir="ltr">${esc(appData.techPhone)}</span>` : ''}</span>
@@ -325,7 +406,7 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
        </footer>`;
    }
    const signHTML = (a, b) => `<div class="inv-sign"><div ${CE}>${a}</div><div ${CE}>${b}</div></div>`;
-@@ -5155,6 +5166,29 @@
+@@ -5155,6 +5212,29 @@
      } else {
        noteItems = termsList(inv);
        if (!noteItems.length) noteItems = contract ? ['الحساب بنظام المقاولة الإجمالية حسب الاتفاق.'] : ['الحساب حسب المقاسات الفعلية بعد خصم الفتحات.', 'إجمالي كل بند = الكمية × سعر الوحدة.'];
@@ -355,7 +436,7 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
      }
      const settled = DOC_TYPES[type].billing && round2(t.netRemaining) <= 0 && t.grandTotal > 0;
      html += `<div class="inv-bottom"><div class="inv-side">${settled ? `<div style="text-align:center"><span class="paid-stamp" ${CE}>تم السداد بالكامل ✓</span></div>` : ''}${notesBoxHTML(type === 'quote' ? 'شروط العرض' : type === 'estimate' ? 'طريقة الحساب' : 'ملاحظات وشروط', noteItems)}${signHTML('توقيع القائم بالأعمال', type === 'quote' ? 'موافقة العميل' : 'اعتماد العميل')}</div>${totalsBoxHTML(inv, t, type)}</div>`;
-@@ -5259,6 +5293,8 @@
+@@ -5259,6 +5339,8 @@
      return html;
    }
    function showPreview(html, jobName, shareFn, autoPrint) {
@@ -364,7 +445,7 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
      document.getElementById('printSheet').innerHTML = html;
      printJobName = jobName;
      previewShare = shareFn || null;
-@@ -5294,7 +5330,7 @@
+@@ -5294,7 +5376,7 @@
    }
    function sharePreviewWhatsApp() {
      if (previewShare) previewShare();
@@ -373,7 +454,7 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
    }
    function triggerSystemPrint() { window.print(); }
  
-@@ -5457,7 +5493,7 @@
+@@ -5457,7 +5539,7 @@
    function exportBackupJSON() {
      syncLinkedInvoices();
      downloadJSON(Object.assign({}, appData, { app: BACKUP_APP_ID, backupVersion: 1, appVersion: APP_VERSION, exportedAt: new Date().toISOString(), customers, settings, matLists, notes }),
@@ -382,7 +463,7 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
      showAppToast('✔️ تم تنزيل النسخة الكاملة (المشاريع + النوتة + الخامات + الملاحظات)');
    }
    function exportLedgerJSON() {
-@@ -5480,7 +5516,7 @@
+@@ -5480,7 +5562,7 @@
      });
      return { added, updated };
    }
@@ -391,7 +472,7 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
    function isElectricalBackup(o) {
      if (!o || typeof o !== 'object') return false;
      if (o.app === BACKUP_APP_ID) return false;
-@@ -5493,7 +5529,7 @@
+@@ -5493,7 +5575,7 @@
      reader.onload = function (e) {
        let imported;
        try { imported = JSON.parse(e.target.result); } catch (err) { showAppToast('⚠️ ملف النسخة الاحتياطية غير صالح.'); return; }
@@ -400,7 +481,7 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
        if (imported && imported.type === 'hesabaty-painting-ledger' && Array.isArray(imported.customers)) {
          showAppConfirm(`استعادة نوتة بها ${imported.customers.length} عميل؟ سيتم دمجها مع النوتة الحالية دون حذف أي سجل.`, () => {
            const r = mergeCustomers(imported.customers);
-@@ -5752,7 +5788,7 @@
+@@ -5752,7 +5834,7 @@
      if (state === 'start') txt.textContent = 'بيبدأ التحميل...';
      else if (state === 'progress') txt.textContent = `جاري التحميل ${Math.round(pct)}%`;
      else if (state === 'install') { txt.textContent = 'تم التحميل ✓ — اضغط «تثبيت» في الشاشة اللي ظهرت'; btn.disabled = false; btn.innerHTML = `${icon('download')} تثبيت التحديث`; }
@@ -409,7 +490,7 @@ Binary files Painting/icons/icon-maskable-512.png and Trade-Modules/Painting/ico
      else if (state === 'failed') { txt.textContent = 'التحميل وقف — تأكد من الإنترنت وجرب تاني'; btn.disabled = false; }
    };
    // يستدعيها التطبيق كل ما ترجع له
-@@ -5780,5 +5816,6 @@
+@@ -5780,5 +5862,6 @@
    initApp();
    initServiceWorker();
  </script>

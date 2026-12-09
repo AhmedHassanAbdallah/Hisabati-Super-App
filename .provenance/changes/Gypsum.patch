@@ -376,7 +376,35 @@ Binary files Gypsum/icons/icon-maskable-512.png and Trade-Modules/Gypsum/icons/i
   * © 2026 أحمد حسن عبدالله - جميع الحقوق محفوظة.
   */
  'use strict';
-@@ -290,7 +290,7 @@
+@@ -28,6 +28,7 @@
+     <div class="inv-info"><div class="n">${esc(projName(p))}${statusBadge(p.status)}</div>
+       <div class="m">${esc([c && c.name !== projName(p) ? c.name : '', p.workType, fmtDate(p.startDate)].filter(Boolean).join(' · ') || `${p.items.length} بند`)}</div></div>
+     <div class="inv-amount">${fmt(t.revenue)}<small>${t.due > 0 ? 'متبقي ' + fmt(t.due) : t.revenue > 0 ? 'خالص' : cur().sym}</small></div>
++    <button type="button" class="az-cust-del" onclick="event.stopPropagation();deleteProject('${p.id}', true)" aria-label="حذف المشروع" title="حذف المشروع">${icon('trash')}</button>
+   </div>`;
+ }
+ function renderProjects() {
+@@ -92,7 +93,7 @@
+   renderAll(); refreshPages();
+   if (cb) cb(p.id); else if (!id) openProject(p.id);
+ }
+-function deleteProject(id) {
++function deleteProject(id, stay) {
+   const p = byId('projects', id); if (!p) return;
+   const d = DB();
+   const pays = d.payments.filter(x => x.projectId === id).length;
+@@ -101,7 +102,9 @@
+     ['payments', 'expenses', 'attendance'].forEach(k => { d[k] = d[k].filter(x => x.projectId !== id); });
+     d.notes.forEach(n => { if (n.projectId === id) n.projectId = null; });
+     d.docs.forEach(n => { if (n.projectId === id) n.projectId = null; });
+-    persist(); closeSheet(true); closeAll(); renderAll(); toast('اتحذف المشروع');
++    // stay: الحذف من زرار السلة في القايمة — نفضل في نفس الصفحة
++    if (stay) { persist(); refreshPages(); renderAll(); } else { persist(); closeSheet(true); closeAll(); renderAll(); }
++    toast('اتحذف المشروع');
+   }, 'حذف');
+ }
+ /** اختيار مشروع (من الحاسبة) */
+@@ -290,7 +293,7 @@
  let itemDraft = null;
  function openItemSheet(pid, iid) {
    const p = byId('projects', pid);
@@ -385,7 +413,7 @@ Binary files Gypsum/icons/icon-maskable-512.png and Trade-Modules/Gypsum/icons/i
    itemDraft = { pid, it };
    openSheet(iid ? 'تعديل بند' : 'بند جديد', itemFormHTML(it, pid), { focus: iid ? null : '[data-k=name]' });
    bindItemLive();
-@@ -306,7 +306,7 @@
+@@ -306,7 +309,7 @@
  }
  function itemLive() { const a = HGf.itemAmounts(itemRead()); $('itemLive').textContent = money(a.client) + (a.cost ? ` (تكلفة ${fmt(a.cost)})` : ''); }
  function itemRebuild(keep) { if (!keep) itemDraft.it = itemRead(); $('sheetBody').innerHTML = itemFormHTML(itemDraft.it, itemDraft.pid); hydrateIcons($('sheetBody')); bindItemLive(); }
@@ -394,7 +422,7 @@ Binary files Gypsum/icons/icon-maskable-512.png and Trade-Modules/Gypsum/icons/i
  function itemPickStock(sel) {
    const s = byId('stock', sel.value); if (!s) return;
    const it = itemRead();
-@@ -388,7 +388,7 @@
+@@ -388,7 +391,7 @@
    let due = 0; DB().customers.forEach(c => { due += customerStats(c).due; });
    $('custHero').innerHTML = `<div class="hero-label">إجمالي المتبقي عند العملاء</div><div class="hero-value">${fmt(due)}<small>${esc(cur().sym)}</small></div>
      <div class="hero-stats"><div class="hero-stat"><span>عدد العملاء</span><strong>${DB().customers.length}</strong></div><div class="hero-stat"><span>المشروعات</span><strong>${DB().projects.length}</strong></div><div class="hero-stat"><span>الدفعات</span><strong>${DB().payments.length}</strong></div></div>`;
@@ -403,7 +431,7 @@ Binary files Gypsum/icons/icon-maskable-512.png and Trade-Modules/Gypsum/icons/i
      : `<div class="empty"><div class="big">${icon('users')}</div><p>${DB().customers.length ? 'مفيش نتيجة' : 'العملاء بيتضافوا تلقائي مع المشروعات، أو ضيف عميل جديد'}</p></div>`;
  }
  function openCustomerEdit(id) {
-@@ -410,14 +410,14 @@
+@@ -410,14 +413,14 @@
    persist(); closeSheet(); refreshPages(); renderAll(); toast('✔️ اتحفظ');
    if (!id) openCustomer(c.id);
  }
@@ -420,7 +448,7 @@ Binary files Gypsum/icons/icon-maskable-512.png and Trade-Modules/Gypsum/icons/i
    }, 'حذف');
  }
  function openCustomer(id) {
-@@ -443,10 +443,12 @@
+@@ -443,10 +446,12 @@
        <button type="button" class="btn btn-wa" onclick="sendCustomerStatement('${id}')">${icon('send')} واتساب</button>
      </div>
      ${c.notes ? `<div class="note-card"><div class="nt">ملاحظات العميل</div><div class="nb">${esc(c.notes)}</div></div>` : ''}

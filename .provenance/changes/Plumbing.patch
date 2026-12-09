@@ -325,6 +325,21 @@ Binary files Plumbing/icons/icon-maskable-512.png and Trade-Modules/Plumbing/ico
      <div class="segmented seg-5" style="grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:12px" id="custTabs">
        <button type="button" data-t="acc" class="${custTab === 'acc' ? 'on' : ''}">الحساب</button>
        <button type="button" data-t="proj" class="${custTab === 'proj' ? 'on' : ''}">مشاريع ${st.projects.length || ''}</button>
+@@ -261,9 +264,13 @@
+       <div class="inv-info"><div class="n"><span class="nm">${esc(p.name)}</span>${projStatusPill(p.status)}</div>
+         <div class="m">${[c ? esc(c.name) : '', esc(p.propType), p.address ? esc(p.address) : '', `${st.docs.length} مستند`].filter(Boolean).join(' · ')}</div></div>
+       <div class="inv-amount"${st.remaining > 0 ? '' : ' style="color:var(--muted)"'}>${fmt(st.billDocs.length ? st.remaining : st.estimates)}<small>${CUR} ${st.billDocs.length ? 'متبقي' : 'مقايسات'}</small></div>
++      <button type="button" class="az-cust-del" data-pjdel="${esc(p.id)}" aria-label="حذف المشروع" title="حذف المشروع">${icon('trash')}</button>
+     </div>`;
+ }
+-function bindProjectCards(box) { box.querySelectorAll('.inv-card[data-proj]').forEach(el => { el.onclick = () => openPage('project', el.dataset.proj); }); }
++function bindProjectCards(box) {
++  box.querySelectorAll('.inv-card[data-proj]').forEach(el => { el.onclick = () => openPage('project', el.dataset.proj); });
++  box.querySelectorAll('[data-pjdel]').forEach(b => { b.onclick = e => { e.stopPropagation(); deleteProject(b.dataset.pjdel); }; });
++}
+ function openProjectForm(id, customerId, addToDoc) {
+   const ex = id ? getProject(id) : null;
+   const p = ex ? Object.assign({}, ex) : NORMALIZERS.projects({ id: uid('pr_'), customerId: customerId || null, name: '', startDate: todayISO(), status: 'new' });
 --- Plumbing/js/docs.js
 +++ Trade-Modules/Plumbing/js/docs.js
 @@ -1,5 +1,5 @@
@@ -334,7 +349,33 @@ Binary files Plumbing/icons/icon-maskable-512.png and Trade-Modules/Plumbing/ico
     محرك المحاسبة: المقايسات والفواتير وعروض الأسعار، البنود بطرق
     الحساب المختلفة (نقطة، حمام، مطبخ، متر، قطعة، يومية، مقاولة، زيارة،
     متر مكعب، مراحل، توريد وتركيب)، منع تكرار البنود، المدفوعات، والمخزون.
-@@ -1028,7 +1028,7 @@
+@@ -243,8 +243,10 @@
+   openOverlay('docType');
+ }
+ 
+-function deleteCurrentDoc() {
+-  const d = getCurrentDoc();
++function deleteCurrentDoc() { const d = getCurrentDoc(); if (d) deleteDoc(d.id, false); }
++// حذف مستند — من صفحته أو مباشرة من زرار السلة على الكارت في القايمة
++function deleteDoc(id, fromList) {
++  const d = DB.docs.find(x => x.id === id);
+   if (!d) return;
+   const pays = paymentsOf(d.id);
+   showAppConfirm(`حذف ${docTypeInfo(d.docType).label} ${d.number} (${docTitle(d)}) نهائياً؟${pays.length ? ` وهتتحذف معاها ${pays.length} دفعة مسجلة عليها.` : ''}`, () => {
+@@ -255,9 +257,10 @@
+     DB.visits.forEach(v => { if (v.docId === d.id) v.docId = null; });
+     DB.contracts.forEach(c => { c.docIds = c.docIds.filter(x => x !== d.id); });
+     DB.docs = DB.docs.filter(x => x.id !== d.id);
+-    settings.currentDocId = DB.docs.length ? DB.docs[0].id : null;
++    if (!fromList || settings.currentDocId === d.id) settings.currentDocId = DB.docs.length ? DB.docs[0].id : null;
+     saveAll();
+-    closeEverythingThen(() => { refreshAll(); showAppToast('تم حذف المستند'); });
++    if (fromList) { refreshAll(); showAppToast('تم حذف المستند'); }
++    else closeEverythingThen(() => { refreshAll(); showAppToast('تم حذف المستند'); });
+   });
+ }
+ function duplicateCurrentDoc() {
+@@ -1028,7 +1031,7 @@
    const t = computeDoc(d);
    const item = (ic, cls, title, sub, fn) => `<button type="button" class="action-item" data-fn="${fn}"><span class="a-ic ${cls}">${icon(ic)}</span><span>${title}${sub ? `<small>${sub}</small>` : ''}</span></button>`;
    const acts = {
@@ -343,7 +384,7 @@ Binary files Plumbing/icons/icon-maskable-512.png and Trade-Modules/Plumbing/ico
      pay: () => openPaymentForm(null, { docId: d.id, kind: t.payments.length ? 'payment' : 'deposit' }),
      rcpt: () => t.payments.length && openReceiptPreview(t.payments[t.payments.length - 1].id),
      conv: () => convertCurrentDoc('invoice'), fin: () => convertCurrentDoc('final'), dup: duplicateCurrentDoc,
-@@ -1038,7 +1038,8 @@
+@@ -1038,7 +1041,8 @@
    const box = document.getElementById('actionsList');
    box.innerHTML = [
      item('eye', 'orange', `معاينة ${esc(info.label)}`, 'عدّل أي كلمة أو رقم قبل الطباعة', 'prev'),
@@ -353,6 +394,21 @@ Binary files Plumbing/icons/icon-maskable-512.png and Trade-Modules/Plumbing/ico
      item('send', 'green', 'إرسال عبر واتساب', '', 'wa'),
      item('copy', '', 'نسخ كنص', '', 'copy'),
      info.billable ? item('cash', 'green', t.payments.length ? 'تسجيل دفعة' : 'تسجيل عربون', `المتبقي ${money(t.remaining)}`, 'pay') : item('swap', 'orange', 'تحويل لفاتورة أعمال', 'بنفس البنود', 'conv'),
+@@ -1072,9 +1076,13 @@
+         <div class="m"><span dir="ltr">${esc(d.number)}</span> · ${esc(fmtDate(d.date))} · ${d.lines.length} بند · ${money(t.total)}</div>
+       </div>
+       ${amt}
++      <button type="button" class="az-cust-del" data-ddel="${esc(d.id)}" aria-label="حذف المستند" title="حذف المستند">${icon('trash')}</button>
+     </div>`;
+ }
+-function bindDocCards(box) { box.querySelectorAll('.inv-card[data-doc]').forEach(el => { el.onclick = () => openDoc(el.dataset.doc); }); }
++function bindDocCards(box) {
++  box.querySelectorAll('.inv-card[data-doc]').forEach(el => { el.onclick = () => openDoc(el.dataset.doc); });
++  box.querySelectorAll('[data-ddel]').forEach(b => { b.onclick = e => { e.stopPropagation(); deleteDoc(b.dataset.ddel, true); }; });
++}
+ function setDocsTab(tab) { docsTab = tab === 'mat' ? 'mat' : 'docs'; renderDocsView(); fitStats(document.getElementById('view-docs')); }
+ function renderDocsView() {
+   document.getElementById('docsTabInv').classList.toggle('on', docsTab === 'docs');
 --- Plumbing/js/modules.js
 +++ Trade-Modules/Plumbing/js/modules.js
 @@ -1,5 +1,5 @@

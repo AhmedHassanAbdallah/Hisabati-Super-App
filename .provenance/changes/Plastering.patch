@@ -336,7 +336,30 @@ Binary files Plastering/icons/icon-maskable-512.png and Trade-Modules/Plastering
           ${(out.actions || []).map(a => `<button type="button" class="icon-btn${a.accent ? ' accent' : ''}" data-act="${esc(a.act)}"${a.data ? Object.keys(a.data).map(k => ` data-${k}="${esc(a.data[k])}"`).join('') : ''} aria-label="${esc(a.label || '')}">${icon(a.icon)}</button>`).join('')}`;
 --- Plastering/js/views.js
 +++ Trade-Modules/Plastering/js/views.js
-@@ -70,7 +70,7 @@
+@@ -19,11 +19,20 @@
+ 
+   function projectRow(p) {
+     const r = pcalc(p);
+-    return `<button type="button" class="row-card" data-act="openProject" data-pid="${p.id}">
++    return `<div class="row-card" role="button" tabindex="0" data-act="openProject" data-pid="${p.id}">
+       <span class="av">${esc(U.initials(p.name))}</span>
+       <span class="rc-info"><span class="n">${esc(p.name)} ${statusBadge(p.status)}</span><span class="m">${[clientName(p), p.address, p.items.length + ' بند'].filter(Boolean).map(esc).join(' · ')}</span></span>
+       <span class="rc-amt ${r.remaining > 0.009 ? 'due' : 'ok'}">${money(r.remaining)}<small>${r.remaining > 0.009 ? 'متبقي من ' + U.fmt(r.net) : 'خالص · ' + U.fmt(r.net)}</small></span>
+-    </button>`;
++      <button type="button" class="az-cust-del" data-act="delProjectRow" data-pid="${p.id}" aria-label="حذف المشروع" title="حذف المشروع">${icon('trash')}</button>
++    </div>`;
++  }
++  // حذف المشروع — نفس اللي بيحصل من شاشة تعديل المشروع
++  function removeProject(p) {
++    const d2 = S.db();
++    d2.projects = d2.projects.filter(x => x.id !== p.id);
++    d2.movements = d2.movements.filter(m => m.projectId !== p.id);
++    d2.workerPays.forEach(w => { if (w.projectId === p.id) w.projectId = ''; });
++    S.save(); U.toast('تم حذف المشروع');
+   }
+ 
+   /* ================= الرئيسية ================= */
+@@ -70,7 +79,7 @@
        </div>
        <div class="home-row"><h2 class="home-h" style="margin:0">آخر المشروعات</h2><button type="button" class="link-btn" data-act="go" data-view="projects">عرض الكل</button></div>
        ${ps.length ? ps.slice(-5).reverse().map(projectRow).join('') : `<div class="empty"><div class="big">${icon('trowel')}</div><p>ابدأ أول مشروع: سجّل العميل، احسب المساحات، واختار البنود (محارة، جرافيت، معجون، واجهات).</p><button type="button" class="btn btn-accent" data-act="newProject">${icon('plus')} مشروع جديد</button></div>`}`;
@@ -345,6 +368,29 @@ Binary files Plastering/icons/icon-maskable-512.png and Trade-Modules/Plastering
      }
    };
  
+@@ -341,13 +350,7 @@
+         { k: 'matCostMode', label: 'تكلفة الخامات في الربح', type: 'select', half: true, options: [['estimate', 'تقديري من المقايسة'], ['actual', 'فعلي (المخزن + المشتريات)']] },
+         { k: 'notes', label: 'ملاحظات', type: 'textarea' }
+       ],
+-      onDelete: isNew ? null : () => {
+-        const d2 = S.db();
+-        d2.projects = d2.projects.filter(x => x.id !== p.id);
+-        d2.movements = d2.movements.filter(m => m.projectId !== p.id);
+-        d2.workerPays.forEach(w => { if (w.projectId === p.id) w.projectId = ''; });
+-        S.save(); U.toast('تم حذف المشروع'); U.go('projects');
+-      },
++      onDelete: isNew ? null : () => { removeProject(p); U.go('projects'); },
+       deleteConfirm: 'حذف المشروع نهائياً بكل بنوده ودفعاته ومصروفاته؟',
+       onOpen(sh) {
+         const cs = sh.querySelector('#f_clientId');
+@@ -483,6 +486,7 @@
+   }
+ 
+   Object.assign(U.ACTIONS, {
++    delProjectRow(el) { const p = S.project(el.dataset.pid); if (!p) return; U.confirmBox(`حذف مشروع «${p.name}» نهائياً بكل بنوده ودفعاته ومصروفاته؟`, () => { removeProject(p); U.render(true); }, { yes: 'حذف' }); },
+     openProject(el) { U.go('project', el.dataset.pid); },
+     projTab(el) { U.replace('project', el.dataset.pid, el.dataset.tab); },
+     projFilter(el) { projFilter = el.dataset.v; U.rerender(); },
 --- Plastering/manifest.json
 +++ Trade-Modules/Plastering/manifest.json
 @@ -1,7 +1,7 @@
