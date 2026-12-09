@@ -667,3 +667,24 @@ bridge methods, and errors no longer carry `@<sha>` (the message keeps the code,
 written to logcat on a failed sign-in (`google auth failed, app sha1 …`), never shown to the user. Browser check: toast without a
 fingerprint, no dialog, no row in settings — 4/4. launcher.e2e 275/275, launcher.offline 34/34, native-mode 14/14,
 cloud-backup 43/43, settings 32/32.
+
+## 40. 3.0.8 → 3.0.9 — optional agreement clause («بند اتفاق») on final invoices
+
+One change in the shared `Shared-Assets/brand/invoice.js` `render()` (plus styles in `invoice.css`), so it applies to every
+section that renders the unified invoice. Each section's calculation code stays the same.
+
+* **Where it shows:** only on billable invoices with a total above zero. It is not shown on quotes or estimates (`billable:false`), on customer
+  statements (`docKey` starting with `statement:`), or on any document that passes `agreement:false`.
+* **Default state:** OFF. A screen-only bar (`.az-noprint`) under the totals has a checkbox «بند اتفاق بين الطرفين — اختياري».
+  When ticked, it shows inputs for the payment date (defaults to the invoice date) and for the last due date of the remainder (blank → «……» to fill
+  by hand). It also shows a «رجّع النص الأصلي» button.
+* **Clause text:** generated from the invoice: the craftsman's name, the client's name, and the total, paid and remaining amounts. Each amount is
+  written in figures and in correct Arabic words («فقط … لا غير»), using the invoice currency (23 currencies, with subunits such as قرش,
+  هللة, فلس and بيسة). Dates are written as «١٦ نوفمبر سنة ٢٠٢٧». There are three wordings: partly paid, nothing paid, and fully paid (the fully paid wording
+  has no due date). Under the clause are signature lines for both parties. While the clause is on, they replace the small signature row next to the totals.
+* **Editable:** the clause is `contenteditable`, and every edit is saved per invoice in `arzaqi_inv_extra_v1` (the same store as
+  the warranty field). If the amounts change after a manual edit, an amber notice suggests pressing «رجّع النص الأصلي».
+* **Print / PDF:** the controls are hidden by `@media print`. The clause is printed only when it is ON.
+* **Tests:** `tests/agreement.e2e.js` runs 21 generic checks: words, dates, persistence, custom text, stale notice, reset,
+  print media, the paid, full and none variants, currency from the `money()` symbol, and no toggle on quotes or statements.
+  It also covers the clause inside the real preview of all 14 sections (toggle, text, due date, print). All pass.

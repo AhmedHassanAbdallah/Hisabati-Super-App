@@ -149,9 +149,169 @@
       + '<span class="az-foot-brand"><b>أرزقي</b><i aria-hidden="true"></i>'
       + '<img src="' + BASE + 'arzoqi-wordmark-light.png" alt="Arzoqi"></span></footer>';
 
-    return '<div class="az-inv' + (paidInFull ? ' az-is-paid' : '') + '">' + head + client + chips
+    // ---------- بند الاتفاق (اختياري): الفواتير النهائية بس — مش عروض الأسعار ولا المقايسات ولا كشوف الحساب ----------
+    var agree = '', agreeOn = false;
+    if (key && m.billable && m.agreement !== false && !/^statement:/.test(String(m.docKey)) && total > 0) {
+      var cu = currencyOf(m);
+      var ap = {
+        biz: name || '', client: c.name || '', defDate: m.date || '',
+        total: money(total), paid: money(Math.max(0, paid)), rem: money(Math.max(0, remaining)),
+        totalW: tafqeet(total, cu), paidW: tafqeet(Math.max(0, paid), cu), remW: tafqeet(Math.max(0, remaining), cu),
+        state: paid <= 0.005 ? 'none' : (remaining <= 0.005 ? 'full' : 'part')
+      };
+      var ag = ex.agree || {};
+      agreeOn = !!ag.on;
+      var base = agreeText(ap, ag);
+      var txt = ag.custom && ag.text ? ag.text : base;
+      var stale = !!(ag.custom && ag.base && ag.base !== base);
+      agree = '<div class="az-agree-ui az-noprint' + (agreeOn ? ' on' : '') + '" data-az-agree-ui="' + esc(key) + '" data-az-agree-p="' + esc(JSON.stringify(ap)) + '">'
+        + '<label class="az-agree-tg"><input type="checkbox" data-az-agree-on' + (agreeOn ? ' checked' : '') + '><span><b>بند اتفاق بين الطرفين</b> — اختياري: الفاتورة تبقى زي العقد بينك وبين العميل</span></label>'
+        + '<div class="az-agree-opts">'
+        + '<label>تاريخ السداد <input type="date" data-az-agree-f="paidDate" value="' + esc(ag.paidDate || '') + '"></label>'
+        + (ap.state === 'full' ? '' : '<label>آخر ميعاد لسداد الباقي <input type="date" data-az-agree-f="dueDate" value="' + esc(ag.dueDate || '') + '"></label>')
+        + '<button type="button" data-az-agree-reset>رجّع النص الأصلي</button>'
+        + '<small class="az-agree-hint">دوس على نص البند وعدّله زي ما انت عايز قبل الطباعة.</small>'
+        + '<small class="az-agree-stale"' + (stale ? '' : ' hidden') + '>المبالغ أو التواريخ اتغيرت بعد ما عدّلت النص — دوس «رجّع النص الأصلي» عشان يتحدّث.</small>'
+        + '</div></div>'
+        + '<section class="az-agree' + (agreeOn ? '' : ' off') + '">'
+        + '<div class="az-agree-t">بند اتفاق</div>'
+        + '<div class="az-agree-txt" ' + CE + ' data-az-agree="' + esc(key) + '">' + esc(txt) + '</div>'
+        + '<div class="az-agree-sign">'
+        + '<div><span>الطرف الأول (القائم بالأعمال)</span><b ' + CE + '>' + esc(name || '') + '</b><i>التوقيع</i></div>'
+        + '<div><span>الطرف الثاني (العميل)</span><b ' + CE + '>' + esc(c.name || '') + '</b><i>التوقيع</i></div>'
+        + '</div></section>';
+    }
+
+    return '<div class="az-inv' + (paidInFull ? ' az-is-paid' : '') + (agreeOn ? ' az-agree-on' : '') + '">' + head + client + chips
       + '<div class="az-body">' + (m.bodyHTML || '') + '</div>'
-      + '<div class="az-bottom">' + side + box + '</div>' + foot + '</div>';
+      + '<div class="az-bottom">' + side + box + '</div>' + agree + foot + '</div>';
+  }
+
+  // ======================================================================
+  // بند الاتفاق: المبلغ بالحروف (تفقيط) + التاريخ بالعربي + النص الافتراضي
+  // ======================================================================
+  // [المفرد، المثنى، الجمع (٣–١٠)، التمييز المنصوب (١١–٩٩)، مؤنث؟] — والعملة الفرعية بنفس الشكل
+  function cn(one, two, few, many, fem) { return { one: one, two: two, few: few, many: many, fem: !!fem }; }
+  function nisba(noun, adj) { // جنيه + مصري
+    return cn(noun[0] + ' ' + adj, noun[1] + ' ' + adj + 'ان', noun[2] + ' ' + adj + 'ة', noun[3] + ' ' + adj + 'ًا');
+  }
+  function nisbaF(noun, adj) { // ليرة + سوري
+    return cn(noun[0] + ' ' + adj + 'ة', noun[1] + ' ' + adj + 'تان', noun[2] + ' ' + adj + 'ة', noun[3] + ' ' + adj + 'ةً', true);
+  }
+  var N = {
+    gineh: ['جنيه', 'جنيهان', 'جنيهات', 'جنيهًا'], riyal: ['ريال', 'ريالان', 'ريالات', 'ريالًا'], dirham: ['درهم', 'درهمان', 'دراهم', 'درهمًا'],
+    dinar: ['دينار', 'ديناران', 'دنانير', 'دينارًا'], lira: ['ليرة', 'ليرتان', 'ليرات', 'ليرةً'], shilling: ['شلن', 'شلنان', 'شلنات', 'شلنًا'],
+    franc: ['فرنك', 'فرنكان', 'فرنكات', 'فرنكًا'], dollar: ['دولار', 'دولاران', 'دولارات', 'دولارًا']
+  };
+  var SUB = {
+    qirsh: cn('قرش', 'قرشان', 'قروش', 'قرشًا'), halala: cn('هللة', 'هللتان', 'هللات', 'هللةً', true), fils: cn('فلس', 'فلسان', 'فلوس', 'فلسًا'),
+    dirham: cn('درهم', 'درهمان', 'دراهم', 'درهمًا'), baisa: cn('بيسة', 'بيستان', 'بيسات', 'بيسةً', true), agora: cn('أغورة', 'أغورتان', 'أغورات', 'أغورةً', true),
+    millime: cn('مليم', 'مليمان', 'مليمات', 'مليمًا'), santim: cn('سنتيم', 'سنتيمان', 'سنتيمات', 'سنتيمًا'), cent: cn('سنت', 'سنتان', 'سنتات', 'سنتًا')
+  };
+  var CUR = {
+    EGP: { sym: 'ج.م', n: nisba(N.gineh, 'مصري'), dec: 2, sub: SUB.qirsh }, SAR: { sym: 'ر.س', n: nisba(N.riyal, 'سعودي'), dec: 2, sub: SUB.halala },
+    AED: { sym: 'د.إ', n: nisba(N.dirham, 'إماراتي'), dec: 2, sub: SUB.fils }, KWD: { sym: 'د.ك', n: nisba(N.dinar, 'كويتي'), dec: 3, sub: SUB.fils },
+    QAR: { sym: 'ر.ق', n: nisba(N.riyal, 'قطري'), dec: 2, sub: SUB.dirham }, BHD: { sym: 'د.ب', n: nisba(N.dinar, 'بحريني'), dec: 3, sub: SUB.fils },
+    OMR: { sym: 'ر.ع', n: nisba(N.riyal, 'عماني'), dec: 3, sub: SUB.baisa }, JOD: { sym: 'د.أ', n: nisba(N.dinar, 'أردني'), dec: 3, sub: SUB.fils },
+    IQD: { sym: 'د.ع', n: nisba(N.dinar, 'عراقي'), dec: 0 }, SYP: { sym: 'ل.س', n: nisbaF(N.lira, 'سوري'), dec: 0 },
+    LBP: { sym: 'ل.ل', n: nisbaF(N.lira, 'لبناني'), dec: 0 }, ILS: { sym: '₪', n: cn('شيكل', 'شيكلان', 'شواكل', 'شيكلًا'), dec: 2, sub: SUB.agora },
+    YER: { sym: 'ر.ي', n: nisba(N.riyal, 'يمني'), dec: 0 }, LYD: { sym: 'د.ل', n: nisba(N.dinar, 'ليبي'), dec: 3, sub: SUB.dirham },
+    TND: { sym: 'د.ت', n: nisba(N.dinar, 'تونسي'), dec: 3, sub: SUB.millime }, DZD: { sym: 'د.ج', n: nisba(N.dinar, 'جزائري'), dec: 2, sub: SUB.santim },
+    MAD: { sym: 'د.م', n: nisba(N.dirham, 'مغربي'), dec: 2, sub: SUB.santim }, SDG: { sym: 'ج.س', n: nisba(N.gineh, 'سوداني'), dec: 2, sub: SUB.qirsh },
+    MRU: { sym: 'أ.م', n: cn('أوقية', 'أوقيتان', 'أوقيات', 'أوقيةً', true), dec: 2 }, SOS: { sym: 'ش.ص', n: nisba(N.shilling, 'صومالي'), dec: 0 },
+    DJF: { sym: 'ف.ج', n: nisba(N.franc, 'جيبوتي'), dec: 0 }, KMF: { sym: 'ف.ق', n: nisba(N.franc, 'قمري'), dec: 0 },
+    USD: { sym: '$', n: nisba(N.dollar, 'أمريكي'), dec: 2, sub: SUB.cent }
+  };
+  // عملة الفاتورة: من «العملة: جنيه مصري (ج.م)» لو القسم باعتها، وإلا من رمز العملة في شكل المبلغ
+  function currencyOf(m) {
+    var hay = String(m.currency || '') + ' ' + (m.money ? String(m.money(1)) : '');
+    var best = null;
+    for (var code in CUR) { var s = CUR[code].sym; if (hay.indexOf(s) >= 0 && (!best || s.length > best.sym.length)) best = CUR[code]; }
+    if (!best) for (var c2 in CUR) if (hay.indexOf(CUR[c2].n.one) >= 0) { best = CUR[c2]; break; }
+    if (best) return best;
+    var sym = (m.money ? String(m.money(1)) : '').replace(/[\d\s.,٠-٩٫٬\-]+/g, ' ').trim();
+    return { sym: sym, n: cn(sym, sym, sym, sym), dec: 2 };
+  }
+
+  var ONES_M = ['', 'واحد', 'اثنان', 'ثلاثة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'ثمانية', 'تسعة', 'عشرة'];
+  var ONES_F = ['', 'واحدة', 'اثنتان', 'ثلاث', 'أربع', 'خمس', 'ست', 'سبع', 'ثماني', 'تسع', 'عشر'];
+  var TENS = ['', '', 'عشرون', 'ثلاثون', 'أربعون', 'خمسون', 'ستون', 'سبعون', 'ثمانون', 'تسعون'];
+  var HUNDS = ['', 'مائة', 'مائتان', 'ثلاثمائة', 'أربعمائة', 'خمسمائة', 'ستمائة', 'سبعمائة', 'ثمانمائة', 'تسعمائة'];
+  /** رقم من ٠ لـ ٩٩٩ بالحروف (fem: المعدود مؤنث) */
+  function below1000(n, fem) {
+    var out = [], h = Math.floor(n / 100), r = n % 100, O = fem ? ONES_F : ONES_M;
+    if (h) out.push(HUNDS[h]);
+    if (r) {
+      if (r <= 10) out.push(O[r]);
+      else if (r === 11) out.push(fem ? 'إحدى عشرة' : 'أحد عشر');
+      else if (r === 12) out.push(fem ? 'اثنتا عشرة' : 'اثنا عشر');
+      else if (r < 20) out.push(O[r - 10] + ' ' + (fem ? 'عشرة' : 'عشر'));
+      else out.push((r % 10 ? O[r % 10] + ' و' : '') + TENS[Math.floor(r / 10)]);
+    }
+    return out.join(' و');
+  }
+  var SCALES = [null, ['ألف', 'ألفان', 'آلاف', 'ألفًا'], ['مليون', 'مليونان', 'ملايين', 'مليونًا'], ['مليار', 'ملياران', 'مليارات', 'مليارًا']];
+  function scaled(g, s, last) {
+    var r = g % 100;
+    if (g === 1) return s[0];
+    if (g === 2) return s[1];
+    if (r >= 3 && r <= 10) return below1000(g, false) + ' ' + s[2];
+    // «اثنا عشر ألفًا وخمسمائة» — لكن لو بعدها العملة على طول: «اثنا عشر ألف جنيه»
+    if (r >= 11) return below1000(g, false) + ' ' + (last ? s[0] : s[3]);
+    if (r === 0) return below1000(g, false) + ' ' + s[0];
+    return below1000(g - r, false) + ' ' + s[0] + ' و' + (r === 1 ? s[0] : s[1]); // ١٠١ ألف = مائة ألف وألف
+  }
+  /** عدد صحيح بالحروف */
+  function intWords(n, fem) {
+    if (!n) return 'صفر';
+    var parts = [], i = 0;
+    while (n > 0 && i < SCALES.length) {
+      var g = n % 1000;
+      if (g) parts.unshift(i ? scaled(g, SCALES[i], !parts.length) : below1000(g, fem));
+      n = Math.floor(n / 1000); i++;
+    }
+    return parts.join(' و');
+  }
+  /** العدد + المعدود بالشكل الصح: جنيه مصري واحد، جنيهان مصريان، ثلاثة جنيهات، أحد عشر جنيهًا، مائة جنيه */
+  function counted(n, f) {
+    if (n === 1) return f.one + ' ' + (f.fem ? 'واحدة' : 'واحد');
+    if (n === 2) return f.two;
+    var r = n % 100, w = intWords(n, f.fem);
+    if (r >= 3 && r <= 10) return w + ' ' + f.few;
+    if (r >= 11) return w + ' ' + f.many;
+    return w + ' ' + f.one;
+  }
+  /** «فقط … لا غير» */
+  function tafqeet(v, cu) {
+    v = Math.abs(Number(v) || 0);
+    var dec = cu.dec || 0, p = Math.pow(10, dec);
+    var all = Math.round(v * p), ip = Math.floor(all / p), fp = all - ip * p;
+    if (!ip && !fp) return 'لا شيء';
+    var s = [];
+    if (ip) s.push(counted(ip, cu.n));
+    if (fp) s.push(cu.sub ? counted(fp, cu.sub) : (fp + ' من ' + p));
+    return 'فقط ' + s.join(' و') + ' لا غير';
+  }
+
+  var MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  function arDigits(s) { return String(s).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
+  /** 2027-11-16 → ١٦ نوفمبر سنة ٢٠٢٧ */
+  function arDate(iso) {
+    var mt = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
+    if (!mt) return '';
+    return arDigits(Number(mt[3])) + ' ' + MONTHS[Number(mt[2]) - 1] + ' سنة ' + arDigits(mt[1]);
+  }
+  var BLANK = '……………………';
+  function agreeText(ap, ag) {
+    var when = arDate(ag.paidDate) || arDate(ap.defDate) || ap.defDate || BLANK;
+    var due = arDate(ag.dueDate) || BLANK;
+    var s = 'اتفقت أنا القائم بالأعمال/ ' + (ap.biz || BLANK) + ' الموقّع أدناه، والعميل/ ' + (ap.client || BLANK) + ' الموقّع أدناه، '
+      + 'على أن كامل مصنعية وقيمة الأعمال موضوع هذه الفاتورة مبلغ وقدره ' + ap.total + ' (' + ap.totalW + ')';
+    if (ap.state === 'full') s += '، وقد تم سداد كامل المبلغ بتاريخ ' + when + '، ولا يوجد أي مبلغ متبقٍ على العميل.';
+    else if (ap.state === 'none') s += '، ولم يتم سداد أي مبلغ حتى تاريخ ' + when + '، ويلتزم العميل بسداد كامل المبلغ في موعد أقصاه ' + due + '.';
+    else s += '، وتم سداد مبلغ ' + ap.paid + ' (' + ap.paidW + ') بتاريخ ' + when + '، ويلتزم العميل بسداد باقي المبلغ وقدره '
+      + ap.rem + ' (' + ap.remW + ') كاملًا في موعد أقصاه ' + due + '.';
+    return s + ' ويُعد هذا الاتفاق بعد توقيع الطرفين عليه ملزمًا لهما، ويحفظ لكل طرف حقوقه قِبَل الطرف الآخر.';
   }
 
   // حفظ الضمان المكتوب في كل فاتورة
@@ -162,6 +322,49 @@
     el.parentNode.parentNode.classList.toggle('empty', !txt);
     saveExtra(el.getAttribute('data-az-warranty'), { warranty: txt });
   });
+
+  // بند الاتفاق: التفعيل والتواريخ وتعديل النص — بيتحفظ لكل فاتورة زي الضمان
+  function agreeParts(el) {
+    var inv = el.closest('.az-inv'); if (!inv) return null;
+    var ui = inv.querySelector('[data-az-agree-ui]'); if (!ui) return null;
+    var ap; try { ap = JSON.parse(ui.getAttribute('data-az-agree-p')); } catch (e) { return null; }
+    return { inv: inv, ui: ui, ap: ap, key: ui.getAttribute('data-az-agree-ui'), sec: inv.querySelector('.az-agree'), txt: inv.querySelector('[data-az-agree]') };
+  }
+  function agreeState(p) { var ag = extraFor(p.key).agree || {}; var o = {}; for (var k in ag) o[k] = ag[k]; return o; }
+  function agreeSave(p, ag) { saveExtra(p.key, { agree: ag }); }
+  function agreeRefresh(p, ag) {
+    var base = agreeText(p.ap, ag);
+    if (!ag.custom) p.txt.textContent = base;
+    var st = p.ui.querySelector('.az-agree-stale');
+    if (st) st.hidden = !(ag.custom && ag.base && ag.base !== base);
+  }
+  function onAgree(e) {
+    var t = e.target; if (!t || !t.closest) return;
+    var inUi = t.closest('[data-az-agree-ui]'), inTxt = t.closest('[data-az-agree]');
+    if (!inUi && !inTxt) return;
+    var p = agreeParts(t); if (!p) return;
+    var ag = agreeState(p);
+    if (e.type === 'click') {
+      if (!inUi) return;
+      e.stopPropagation();
+      if (!t.closest('[data-az-agree-reset]')) return;
+      e.preventDefault();
+      ag.custom = false; delete ag.text; delete ag.base;
+      agreeSave(p, ag); agreeRefresh(p, ag);
+    } else if (inTxt && e.type === 'input') {
+      ag.custom = true; ag.text = p.txt.innerText.replace(/\s+$/, ''); ag.base = agreeText(p.ap, ag);
+      agreeSave(p, ag);
+    } else if (t.hasAttribute('data-az-agree-on')) {
+      ag.on = !!t.checked;
+      p.ui.classList.toggle('on', ag.on); p.sec.classList.toggle('off', !ag.on); p.inv.classList.toggle('az-agree-on', ag.on);
+      agreeSave(p, ag);
+    } else if (t.hasAttribute('data-az-agree-f')) {
+      ag[t.getAttribute('data-az-agree-f')] = t.value || '';
+      agreeSave(p, ag); agreeRefresh(p, ag);
+    } else return;
+    e.stopPropagation(); // ما يوصلش لمستمعات القسم (حفظ تلقائي/إعادة رسم)
+  }
+  ['input', 'change', 'click'].forEach(function (ev) { document.addEventListener(ev, onAgree, true); });
 
   // نوتة العمال واليوميات (مشتركة بين كل الأقسام)
   if (!window.ArzoqiCrew && !document.querySelector('script[data-az-crew]')) {
@@ -301,7 +504,7 @@
     return skin(tmp, o) ? tmp.innerHTML : html;
   }
 
-  window.ArzaqiInvoice = { bizInfo: bizInfo, skinHTML: skinHTML, render: render, profile: profile, esc: esc, kindLines: kindLines, harvest: harvest, wrapSheet: wrapSheet, fieldsFromHTML: fieldsFromHTML, skin: skin };
+  window.ArzaqiInvoice = { bizInfo: bizInfo, skinHTML: skinHTML, render: render, profile: profile, esc: esc, kindLines: kindLines, harvest: harvest, wrapSheet: wrapSheet, fieldsFromHTML: fieldsFromHTML, skin: skin, tafqeet: tafqeet, arDate: arDate, currencies: CUR };
 })();
 
 /* ======================================================================
