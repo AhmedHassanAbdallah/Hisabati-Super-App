@@ -731,3 +731,14 @@ section that renders the unified invoice. Each section's calculation code stays 
 * **Tests:**
   * New `tests/list-delete.e2e.js` passes 17/17. It covers every card type above, all inside a 390 px viewport, and checks that the item is gone, the button count drops, and there are no errors.
   * `tests/agreement.e2e.js` now also checks the signature distance and the divider.
+
+## 43. 3.0.11 → 3.0.12 — disclaimer before enabling the agreement clause
+
+* **Warning popup.** Ticking «بند اتفاق بين الطرفين» no longer enables the clause right away. The checkbox stays unticked and a popup
+  (`.az-agree-warn`, appended to `body`, `az-noprint`) shows: «النص ده نموذج جاهز بيساعد يثبّت الاتفاق، مش استشارة قانونية. لو مبلغ كبير
+  أو اتفاق حساس، الأفضل تراجع الصيغة مع محامي، وتقدر تعدّلها براحتك في كل فاتورة.»
+  * «فهمت، فعّل البند» enables and saves the clause.
+  * «إلغاء», Esc, or a tap outside closes the popup and leaves the clause off. Nothing is saved.
+  * Turning the clause off asks nothing.
+  * The popup lives in `Shared-Assets/brand/invoice.js` and `invoice.css`, so it is the same in all 14 sections. Its events stop at the document capture phase so section listeners (close-on-outside-tap, autosave) never see them.
+* **Tests:** `tests/agreement.e2e.js` checks the popup text, that the clause stays off while the popup is open, the three cancel paths with nothing saved, that the popup is never printed, accept → on, and that turning off asks nothing. The 14-section loop now goes through the popup and checks that the invoice preview stays open.

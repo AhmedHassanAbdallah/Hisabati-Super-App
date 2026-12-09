@@ -364,8 +364,43 @@
     var st = p.ui.querySelector('.az-agree-stale');
     if (st) st.hidden = !(ag.custom && ag.base && ag.base !== base);
   }
+  function agreeApplyOn(p, on) {
+    var ag = agreeState(p); ag.on = on;
+    var cb = p.ui.querySelector('[data-az-agree-on]'); if (cb) cb.checked = on;
+    p.ui.classList.toggle('on', on); p.sec.classList.toggle('off', !on); p.inv.classList.toggle('az-agree-on', on);
+    agreeSave(p, ag); agreeRefresh(p, ag);
+  }
+  // تنبيه قبل التفعيل: النص نموذج مساعد مش استشارة قانونية
+  var warnFor = null;
+  function agreeWarnClose(ok) {
+    var w = document.querySelector('.az-agree-warn'); if (w) w.remove();
+    var p = warnFor; warnFor = null;
+    if (ok && p && p.inv.isConnected) agreeApplyOn(p, true);
+  }
+  function agreeWarn(p) {
+    agreeWarnClose(false); warnFor = p;
+    var w = document.createElement('div');
+    w.className = 'az-agree-warn az-noprint'; w.setAttribute('role', 'alertdialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-labelledby', 'azAgreeWarnT'); w.dir = 'rtl';
+    w.innerHTML = '<div class="az-aw-box"><div class="az-aw-t" id="azAgreeWarnT">⚠️ ملحوظة مهمة</div>'
+      + '<p>النص ده نموذج جاهز بيساعد يثبّت الاتفاق، مش استشارة قانونية. لو مبلغ كبير أو اتفاق حساس، الأفضل تراجع الصيغة مع محامي، وتقدر تعدّلها براحتك في كل فاتورة.</p>'
+      + '<div class="az-aw-btns"><button type="button" data-az-aw="ok">فهمت، فعّل البند</button><button type="button" data-az-aw="no">إلغاء</button></div></div>';
+    document.body.appendChild(w);
+    var b = w.querySelector('[data-az-aw="ok"]'); if (b) b.focus();
+  }
+  function onWarn(e) {
+    var w = e.target && e.target.closest && e.target.closest('.az-agree-warn'); if (!w) return;
+    e.stopPropagation(); // ما يوصلش لمستمعات القسم (قفل الشاشة عند الضغط برا)
+    if (e.type !== 'click') return;
+    var a = e.target.closest('[data-az-aw]');
+    if (a) agreeWarnClose(a.getAttribute('data-az-aw') === 'ok');
+    else if (e.target === w) agreeWarnClose(false);
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && document.querySelector('.az-agree-warn')) { e.stopPropagation(); e.preventDefault(); agreeWarnClose(false); }
+  }, true);
   function onAgree(e) {
     var t = e.target; if (!t || !t.closest) return;
+    if (t.closest('.az-agree-warn')) return onWarn(e);
     var inUi = t.closest('[data-az-agree-ui]'), inTxt = t.closest('[data-az-agree]');
     if (!inUi && !inTxt) {
       // تعديل اسم الصنايعي أو العميل في رأس الفاتورة → يتحدّث في البند والتوقيعات
@@ -387,9 +422,10 @@
       ag.custom = true; ag.text = p.txt.innerText.replace(/\s+$/, ''); ag.base = agreeText(p.ap, ag);
       agreeSave(p, ag);
     } else if (t.hasAttribute('data-az-agree-on')) {
-      ag.on = !!t.checked;
-      p.ui.classList.toggle('on', ag.on); p.sec.classList.toggle('off', !ag.on); p.inv.classList.toggle('az-agree-on', ag.on);
-      agreeSave(p, ag); agreeRefresh(p, ag);
+      if (e.type === 'change') {
+        if (t.checked) { t.checked = false; agreeWarn(p); } // يتفعّل بعد ما يقرا التنبيه ويوافق
+        else agreeApplyOn(p, false);
+      }
     } else if (t.hasAttribute('data-az-agree-f')) {
       ag[t.getAttribute('data-az-agree-f')] = t.value || '';
       agreeSave(p, ag); agreeRefresh(p, ag);

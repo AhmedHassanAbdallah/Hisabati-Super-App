@@ -137,6 +137,14 @@
 .az-inv .az-ap-sig i { display: block; height: 40px; border-bottom: 1.5px solid #94bab7; }
 /* لما البند يتفعل، توقيعاته بتغني عن سطر التوقيع اللي جنب الحساب */
 .az-inv.az-agree-on .az-side .az-sign { display: none; }
+/* تنبيه قبل تفعيل البند (نموذج مساعد مش استشارة قانونية) */
+.az-agree-warn { position: fixed; inset: 0; z-index: 2147483000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(15, 30, 32, .55); font-family: 'Cairo', system-ui, sans-serif; direction: rtl; }
+.az-agree-warn .az-aw-box { width: 100%; max-width: 400px; background: #fff; color: #011c1b; border-radius: 16px; border-top: 5px solid #f2a33a; padding: 16px 18px 14px; box-shadow: 0 18px 50px rgba(0, 0, 0, .3); text-align: right; }
+.az-agree-warn .az-aw-t { font-size: 17px; font-weight: 900; color: #b45309; margin-bottom: 8px; }
+.az-agree-warn p { margin: 0 0 14px; font-size: 14.5px; line-height: 1.9; font-weight: 600; color: #011c1b; }
+.az-agree-warn .az-aw-btns { display: flex; gap: 8px; }
+.az-agree-warn button { flex: 1; font: inherit; font-size: 14px; font-weight: 800; padding: 10px 12px; border-radius: 10px; cursor: pointer; border: 1.5px solid #0b5450; background: #fff; color: #0b5450; min-height: 44px; }
+.az-agree-warn button[data-az-aw="ok"] { background: #0b5450; color: #fff; }
 
 @media print {
   .az-inv .az-noprint, .az-noprint { display: none !important; }

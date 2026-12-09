@@ -2,6 +2,7 @@
  * «بند اتفاق» الاختياري في الفواتير النهائية (Shared-Assets/brand/invoice.js) — في كل الأقسام الـ 14.
  *  - بيظهر بس في الفواتير اللي ليها حساب (مش عروض الأسعار/المقايسات ولا كشوف الحساب)، ومقفول افتراضيًا.
  *  - لما يتفعل: المبلغ الكامل والمدفوع والباقي بالحروف، تاريخ السداد وآخر ميعاد، والنص بيتعدّل وبيتحفظ لكل فاتورة.
+ *  - قبل التفعيل بيظهر تنبيه إن النص نموذج مساعد مش استشارة قانونية؛ «إلغاء» بيسيبه مقفول.
  *  - أدوات التحكم ما بتتطبعش، والبند نفسه بيتطبع بس لو متفعّل.
  * usage: node tests/agreement.e2e.js http://127.0.0.1:8790/
  */
@@ -35,10 +36,26 @@ Object.assign(C, {
     h.innerHTML = ArzaqiInvoice.render(Object.assign({ section: 'tst', docKey: 'inv:1', docLabel: 'فاتورة', number: 'INV-1', date: '2026-12-09', billable: true, currency: 'جنيه مصري (ج.م)',
       business: { name: 'أحمد للحدادة' }, client: { name: 'محمود علي' }, bodyHTML: '<p>بنود</p>', totals: { lines: [['المصنعية', 12500]], total: 12500, paid: 5000 }, money }, o));
   }, o);
+  const agreeOn = async () => { await p.locator('[data-az-agree-on]').click(); await p.locator('[data-az-aw="ok"]').click(); };
   await mk({});
   ok(await p.locator('.az-agree-ui').count() === 1, 'toggle shown on billable invoice');
   ok(!(await p.locator('.az-agree').isVisible()), 'clause hidden by default');
-  await p.locator('[data-az-agree-on]').check();
+  // تنبيه قبل التفعيل: «إلغاء» و Esc و الضغط برا يسيبوه مقفول، «فهمت» يفعّله
+  const W = '.az-agree-warn', WT = 'النص ده نموذج جاهز بيساعد يثبّت الاتفاق، مش استشارة قانونية. لو مبلغ كبير أو اتفاق حساس، الأفضل تراجع الصيغة مع محامي، وتقدر تعدّلها براحتك في كل فاتورة.';
+  await p.locator('[data-az-agree-on]').click();
+  ok(await p.locator(W).isVisible() && (await p.locator(W + ' p').innerText()).trim() === WT, 'warning popup shown with the disclaimer text');
+  ok(!(await p.locator('[data-az-agree-on]').isChecked()) && !(await p.locator('.az-agree').isVisible()), 'not enabled while warning is open');
+  await p.locator('[data-az-aw="no"]').click();
+  ok(!(await p.locator(W).count()) && !(await p.locator('[data-az-agree-on]').isChecked()) && !(await p.locator('.az-agree').isVisible()), 'cancel → stays off');
+  await p.locator('[data-az-agree-on]').click(); await p.keyboard.press('Escape');
+  ok(!(await p.locator(W).count()) && !(await p.locator('[data-az-agree-on]').isChecked()), 'Esc → stays off');
+  await p.locator('[data-az-agree-on]').click(); await p.mouse.click(5, 5);
+  ok(!(await p.locator(W).count()) && !(await p.locator('[data-az-agree-on]').isChecked()), 'tap outside → stays off');
+  ok(!(await p.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('arzaqi_inv_extra_v1') || '{}')))).includes('"on":true'), 'nothing saved as on before accepting');
+  await p.locator('[data-az-agree-on]').click();
+  await p.emulateMedia({ media: 'print' }); ok(await p.locator(W).isHidden(), 'warning never printed'); await p.emulateMedia({ media: 'screen' });
+  await p.locator('[data-az-aw="ok"]').click();
+  ok(!(await p.locator(W).count()) && await p.locator('[data-az-agree-on]').isChecked(), 'accept → enabled');
   ok(await p.locator('.az-agree').isVisible(), 'clause visible after toggle');
   let t = await p.locator('.az-agree-txt').innerText();
     ok(t.includes('اثنا عشر ألفًا وخمسمائة جنيه مصري') && t.includes('خمسة آلاف جنيه مصري') && t.includes('سبعة آلاف وخمسمائة جنيه مصري'), 'amounts in words');
@@ -67,29 +84,30 @@ Object.assign(C, {
     await p.emulateMedia({ media: 'screen' });
     // off → not printed
   await p.locator('[data-az-agree-on]').uncheck();
+  ok(!(await p.locator('.az-agree-warn').count()), 'turning off asks nothing');
   await p.emulateMedia({ media: 'print' });
   ok(await p.locator('.az-agree').isHidden() && await p.locator('.az-side .az-sign').isVisible(), 'off: clause not printed, side signatures back');
   await p.emulateMedia({ media: 'screen' });
   // variants
-  await p.locator('[data-az-agree-on]').check();
-  await mk({ docKey: 'inv:2', totals: { lines: [], total: 3000, paid: 3000 } }); await p.locator('[data-az-agree-on]').check();
+  await agreeOn();
+  await mk({ docKey: 'inv:2', totals: { lines: [], total: 3000, paid: 3000 } }); await agreeOn();
   t = await p.locator('.az-agree-txt').innerText(); ok(t.includes('تم سداد كامل المبلغ') && !(await p.locator('[data-az-agree-f="dueDate"]').count()), 'fully paid variant');
-  await mk({ docKey: 'inv:3', totals: { lines: [], total: 3000, paid: 0 } }); await p.locator('[data-az-agree-on]').check();
+  await mk({ docKey: 'inv:3', totals: { lines: [], total: 3000, paid: 0 } }); await agreeOn();
   t = await p.locator('.az-agree-txt').innerText(); ok(t.includes('ولم يتم سداد أي مبلغ'), 'nothing paid variant');
-  await mk({ docKey: 'inv:4', currency: '', sym: 'ر.س', totals: { lines: [], total: 1500.5, paid: 0 } }); await p.locator('[data-az-agree-on]').check();
+  await mk({ docKey: 'inv:4', currency: '', sym: 'ر.س', totals: { lines: [], total: 1500.5, paid: 0 } }); await agreeOn();
   t = await p.locator('.az-agree-txt').innerText(); ok(t.includes('ألف وخمسمائة ريال سعودي وخمسون هللةً'), 'currency from money() symbol');
   // excluded docs
   await mk({ docKey: 'quote:1', billable: false, docLabel: 'عرض سعر' }); ok(await p.locator('.az-agree-ui').count() === 0, 'no toggle on quote');
   await mk({ docKey: 'est:1', billable: false, docLabel: 'مقايسة تأسيس سباكة' }); ok(await p.locator('.az-agree-ui').count() === 0, 'no toggle on estimate');
   await mk({ docKey: 'rep:1', billable: true, docLabel: 'تقرير داخلي' }); ok(await p.locator('.az-agree-ui').count() === 0, 'no toggle on internal report');
   // فاتورة من غير حساب مدفوعات (زي فاتورة مصنعية لجزء من مشروع المحارة) → البند موجود بصيغة من غير «اتدفع»
-  await mk({ docKey: 'invl:1', billable: false, docLabel: 'فاتورة مصنعية', totals: { lines: [], total: 4000 } }); await p.locator('[data-az-agree-on]').check();
+  await mk({ docKey: 'invl:1', billable: false, docLabel: 'فاتورة مصنعية', totals: { lines: [], total: 4000 } }); await agreeOn();
   t = await p.locator('.az-agree-txt').innerText(); ok(t.includes('أربعة آلاف جنيه مصري') && t.includes('بسداد المبلغ المستحق عليه كاملًا') && !t.includes('تم سداد'), 'non-billable invoice: open wording');
   // فاتورة فاضية (لسه مفيش بنود) → البند برضه موجود
   await mk({ docKey: 'inv:0', totals: { lines: [], total: 0, paid: 0 } }); ok(await p.locator('.az-agree-ui').count() === 1, 'toggle on empty invoice too');
   // الاسم اتكتب بإيده في رأس الفاتورة → يظهر في البند والتوقيع
   await mk({ docKey: 'inv:5', business: { name: '' } }); await p.evaluate(() => { try { localStorage.removeItem('arzaqi_profile_v1'); } catch (e) {} });
-  await mk({ docKey: 'inv:5', business: { name: '' } }); await p.locator('[data-az-agree-on]').check();
+  await mk({ docKey: 'inv:5', business: { name: '' } }); await agreeOn();
   await p.locator('.az-biz-name').click(); await p.keyboard.press('Control+A'); await p.keyboard.type('أحمد حسن عبدالله');
   t = await p.locator('.az-agree-txt').innerText();
   ok(t.includes('بالأعمال/ أحمد حسن عبدالله') && (await p.locator('[data-az-agree-n="biz"]').innerText()) === 'أحمد حسن عبدالله', 'name typed in header → clause + signature');
@@ -111,7 +129,10 @@ Object.assign(C, {
     const tg = p.locator('[data-az-agree-on]:visible');
     if (!(await tg.count())) { ok = false; why.push('no toggle'); }
     else {
-      await tg.first().scrollIntoViewIfNeeded(); await tg.first().click(); await p.waitForTimeout(300);
+      await tg.first().scrollIntoViewIfNeeded(); await tg.first().click(); await p.waitForTimeout(200);
+      const w = p.locator('.az-agree-warn [data-az-aw="ok"]');
+      if (!(await w.isVisible())) { ok = false; why.push('no warning popup'); } else { await w.click(); await p.waitForTimeout(250); }
+      if (!(await p.locator('[data-az-agree-ui]:visible').count())) { ok = false; why.push('preview closed by popup'); }
       const vis = await p.locator('.az-agree:visible').count();
       const t = vis ? await p.locator('.az-agree-txt').first().innerText() : '';
       if (!t.includes('اثنا عشر ألفًا وخمسمائة')) { ok = false; why.push('text=' + t.slice(0, 120)); }
