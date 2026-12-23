@@ -42,7 +42,7 @@
 .unit-chips .u-group { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .u-group .u-t { flex: 1 0 100%; font-size: .72rem; font-weight: 800; color: var(--muted); margin-top: 2px; }
 .unit-chips .u-add { border-style: dashed; color: var(--muted); }
-#miBrandChips .chip { max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: start; }
+#miWireChips .chip, #miDescChips .chip, #miBrandChips .chip { max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: start; }
 .u-new { flex: 1 0 100%; min-width: 0; display: flex; gap: 6px; }
 .u-new input { flex: 1; height: 38px; padding: 0 12px; font-size: .9rem; }
 .u-new .btn { flex-shrink: 0; }
@@ -53,6 +53,11 @@
 #matItemSheet.lib .unit-chips.lib-only:not(.hidden) { display: flex !important; }
 #matItemSheet.lib .lib-hide, #matItemSheet.lib .lib-qty { display: none; }
 #matItemSheet.lib .row-2 { grid-template-columns: 1fr; }
+#matItemSheet.lib .btn-row .btn { padding-inline: 8px; white-space: nowrap; }
+#matItemSheet .field { scroll-margin-top: 12px; }
+.lib-count { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; padding: 10px 12px; border-radius: 13px; background: var(--primary-soft); color: var(--primary); font-size: .84rem; font-weight: 800; line-height: 1.6; }
+.lib-count svg { width: 19px; height: 19px; flex-shrink: 0; }
+#miCableSay { color: var(--primary); font-weight: 800; }
 .lib-keep { padding: 2px 2px 12px; }
 .lib-known { display: flex; align-items: center; gap: 6px; padding: 0 2px 12px; font-size: .82rem; font-weight: 800; color: var(--success); }
 .lib-known svg { width: 17px; height: 17px; flex-shrink: 0; }

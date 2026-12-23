@@ -28,7 +28,7 @@ const snapshot = theme => {
   const SEL = ['body', '.app-header', '.app-header h1', '.app-header .sub', '.icon-btn', '.home-sum', '.hs-label', '.hs-value', '.hs-stats > *', '#qPoints', '#qItems', '#view-ledger .hero', '.hero-value', '.hero-stat', '.steps', '.step', '.bottom-nav', '.nav-item.active', '.nav-item:not(.active)', '.nav-plus',
     '.card', '.card-title h2', '.t-ic', '.field label', '.field input[type=text]', '.stepper', '.segmented', '.segmented button.on', '.btn-primary', '.btn-accent', '.btn-ghost', '.btn-wa', '.btn-danger', '.sheet', '.sheet-head h3', '.create-opt', '.create-opt.dark',
     '.editor-bar', '.eb-next', '.fab', '.more-h', '.switch', '.hint', '.app-toast', '#appToast', '#printPreviewModal', '.preview-toolbar', '.tb-btn', '#printSheet', '.dev-card', '.copyright',
-    '#openMatLib', '#matLibSub', '#btnNewMatList', '#libAdd', '#libPage', '#matItemSheet', '#matChips .chip', '#miUnits', '#miUnits .u-t', '#miUnits .chip.on', '#miUnits .chip:not(.on)', '#miUnits .u-add', '#itemUnits', '#miWireChips', '#miSuggest', '#miKeep', '#miAgain'];
+    '#openMatLib', '#matLibSub', '#btnNewMatList', '#libAdd', '#libPage', '#matItemSheet', '#matChips .chip', '#miUnits', '#miUnits .u-t', '#miUnits .chip.on', '#miUnits .chip:not(.on)', '#miUnits .u-add', '#itemUnits', '#miWireChips', '#miDescChips', '#miCores', '#miCoresField', '#miDesc', '#miCount', '#miSuggest', '#miKeep', '#miAgain'];
   const style = {};
   SEL.forEach(s => { const e = document.querySelector(s); if (!e) { style[s] = null; return; } const c = getComputedStyle(e); style[s] = PROPS.map(k => c[k]).join(' | '); });
   const tokens = {}; const root = getComputedStyle(document.documentElement);

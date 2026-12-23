@@ -848,3 +848,26 @@ Request: in Plumbing, the ready PPR and PVC pipes should start with «ماسور
 * **Published build** (`arzoqi-v3.1.2`): versionCode 30102, same package, permissions and signing certificate as 3.1.1, and its web files are identical to the
   copy that was tested. Updating was simulated with the published files in all 14 sections: from 3.1.1 (115 checks — pipes saved as «عود» stay as they are,
   and the name starts with «ماسورة» once it has been chosen), from 3.1.0 (128) and from 3.0.12 (193).
+
+## 48. 3.1.2 → 3.1.3 — sizes and descriptions work like brands, cables have cores
+
+Request: in every section, sizes and descriptions should work the way brands do (pick several, add your own when it is not there); and in Electrical, a cable
+should first ask for its number of cores and then for the size of each core, and be printed as «3 طرف × 2.5 ملم».
+
+* **Size, description and brand share one mechanism** (`Shared-Assets/brand/materials.js`): choices under each field, several at once when adding to
+  «قايمة خاماتي», «+ مقاس تاني» / «+ وصف تاني» / «+ ماركة تانية» for anything missing, and what was typed is offered again next time (sizes and descriptions
+  for the same material or its kind, brands for everything). Every size × description × brand is saved as its own material; a line above the buttons says how many
+  will be added, not counting the ones already there. More than 60 at once asks first. In a list, and when editing, one of each.
+* **«التوصيف» is a new field** (`desc`) on library materials and list items. Existing data is not converted: what was written in the size field stays there.
+  It shows on the list, the printed sheet, WhatsApp, the ledger entry and in search.
+* **Ready descriptions** for the common materials of each trade: `matDescs` in `trade.js`, `MAT_DESCS` in Electrical. Material rules now also match names typed without
+  a hamza or with «ه» («اسمنت», «صنفره»).
+* **With the keyboard open** the field being typed in moves to the top of the form, so its choices and «+ مقاس تاني» stay visible; Enter goes on to the next one.
+* **A whole cable typed in the size field** («3×2.5») is split as soon as a core count or another size is tapped, and «+ عدد تاني» stays open until a number is typed.
+* **From a saved material,** «ضيف مقاس أو وصف تاني» keeps everything chosen and adds only the new ones.
+* **Cables** (Electrical and HVAC; `cores` in the size rule): number of cores first, with «+ عدد تاني», then the core size. Stored in the size field as `3×2.5` and shown as
+  «3 طرف × 2.5 ملم» everywhere. Cables written earlier in any form (`3×6`, `3*2.5 مم`, `٣×٢.٥`, `3×35+16`) are read the same way. Network, TV and phone cables have no cores.
+* The Electrical sheet's column header is now «المقاس / المواصفات», as in the other sections.
+* No change to backup code, permissions, signing, package name, sign-in or icons.
+* **Speed,** with 1,500 materials and 60 lists on a 6× slowed processor: opening the form 81 ms, each letter 12–86 ms, and saving several sizes, descriptions and brands at once went from 2.8 s to 0.2 s.
+* **Tests:** `tests/materials.e2e.js` has 86 checks per section, plus the cable checks in Electrical and HVAC and two for Plumbing (1,237 in all).

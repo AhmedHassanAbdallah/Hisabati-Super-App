@@ -5,7 +5,7 @@
  * عند إصدار تحديث: غيّر SW_VERSION هنا + version.json
  * © 2026 أحمد حسن عبدالله
  */
-const SW_VERSION = "1.1.2";
+const SW_VERSION = "1.1.3";
 const APP_CACHE = "hmar-app-" + SW_VERSION;
 const APP_FILES = [
   "./", "./index.html", "./app.html", "./trade.js", "./guide-steps.js", "./privacy.html", "./manifest.json", "./version.json",

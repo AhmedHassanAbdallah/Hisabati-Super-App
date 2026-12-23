@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   const U = window.UI, S = U.S;
-  window.APP_VERSION = '1.1.2';
+  window.APP_VERSION = '1.1.3';
 
   S.load();
   U.applyTheme();

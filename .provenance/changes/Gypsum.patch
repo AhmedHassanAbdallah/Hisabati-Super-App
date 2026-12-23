@@ -197,7 +197,7 @@ Binary files Gypsum/icons/icon-maskable-512.png and Trade-Modules/Gypsum/icons/i
  'use strict';
 -const APP_VERSION = '1.0.0';
 -const VIEW_TITLES = { home: 'حساباتي للجبس', projects: 'المشروعات', calc: 'الحاسبات', more: 'المزيد' };
-+const APP_VERSION = '1.1.2';
++const APP_VERSION = '1.1.3';
 +const VIEW_TITLES = { home: 'أرزقي | Arzoqi', projects: 'المشروعات', calc: 'الحاسبات', more: 'المزيد' };
  let currentView = 'home';
  
@@ -569,7 +569,7 @@ Binary files Gypsum/icons/icon-maskable-512.png and Trade-Modules/Gypsum/icons/i
   * عند إصدار تحديث: غيّر SW_VERSION هنا + APP_VERSION في js/app.js + version.json
   */
 -const SW_VERSION = "1.0.0";
-+const SW_VERSION = "1.1.2";
++const SW_VERSION = "1.1.3";
  const APP_CACHE = "hgyp-app-" + SW_VERSION;
  const RUNTIME_CACHE = "hgyp-runtime";
  const APP_FILES = [
@@ -631,7 +631,7 @@ Binary files Gypsum/icons/icon-maskable-512.png and Trade-Modules/Gypsum/icons/i
      event.respondWith(fetch(req).catch(() => caches.match(req)));
 --- /dev/null
 +++ Trade-Modules/Gypsum/trade.js
-@@ -0,0 +1,81 @@
+@@ -0,0 +1,85 @@
 +/*
 + * أرزقي | Arzoqi — الجبس والديكورات: مسميات القسم وطريقة حسابه بس.
 + * الشاشات والفواتير والنوتة وكشف الخامات من المحرك الموحّد (Shared-Assets/section/section.js) — نفس قسم الكهرباء.
@@ -705,7 +705,11 @@ Binary files Gypsum/icons/icon-maskable-512.png and Trade-Modules/Gypsum/icons/i
 +  mats: [['ألواح جبسون بورد عادي', 'لوح'], ['ألواح مقاوم رطوبة', 'لوح'], ['ألواح مقاوم حريق', 'لوح'], ['بلاطة 60×60', 'كرتونة'], ['مين تشانل', 'عود'], ['فورنج تشانل', 'عود'], ['أوميجا', 'عود'], ['زاوية حائط', 'عود'], ['يو تراك', 'عود'], ['سي ستاد', 'عود'], ['كورنر بيد', 'عود'], ['علاقات', 'علبة'], ['مسامير جبسون بورد', 'علبة'], ['معجون فواصل', 'شيكارة'], ['شريط فواصل', 'لفة'], ['صوف صخري', 'لفة'], ['جبس بلدي', 'شيكارة'], ['كرنيش', 'متر'], ['روزتة'], ['فيشر ومسامير', 'علبة']],
 +  matUnits: ['لوح', 'عود', 'عدد', 'علبة', 'كرتونة', 'شيكارة', 'لفة', 'قطعة', 'متر', 'م²', 'كيلو'],
 +  matSizes: [{ test: /ألواح|لوح/, label: 'السُمك', suffix: 'مم', values: ['9.5', '12.5', '15'], ph: '12.5' }],
-+  matSpecPh: '12.5 مم، طول 3 متر', matTxnPh: 'ألواح وتشانل ومعجون',
++  matDescs: [
++    { test: /ألواح|لوح/, values: ['طول 2.4 متر', 'طول 3 متر'] },
++    { test: /بلاطة/, values: ['سادة', 'مخرمة'] }
++  ],
++  matSpecPh: '12.5 مم', matDescPh: 'طول 3 متر', matTxnPh: 'ألواح وتشانل ومعجون',
 +  guide: {
 +    fields: 'سقف الغرفة', fieldsText: 'نوع السقف والطول والعرض، ومتر بيت النور والكرانيش — والمساحة والإجمالي بيتحسبوا وانت بتكتب.',
 +    board: 'عدد فتحات السبوتات والتكييف، وسعر الفتحة.', items: 'تركيب كرانيش، تجليد حائط، مكتبة شاشة…',
@@ -715,11 +719,11 @@ Binary files Gypsum/icons/icon-maskable-512.png and Trade-Modules/Gypsum/icons/i
 +};
 --- Gypsum/version.json
 +++ Trade-Modules/Gypsum/version.json
-@@ -1,11 +1,20 @@
+@@ -1,11 +1,21 @@
  {
 -  "version": "1.0.0",
 -  "date": "2026-11-17",
-+  "version": "1.1.2",
++  "version": "1.1.3",
 +  "date": "2026-12-23",
    "notes": [
 -    "الإصدار الأول من حساباتي للجبس والديكورات",
@@ -727,6 +731,7 @@ Binary files Gypsum/icons/icon-maskable-512.png and Trade-Modules/Gypsum/icons/i
 -    "حاسبات الجبس البلدي والكرانيش والبانوهات والروزتات",
 -    "مشروعات وعملاء ومخزون وعمال ومصروفات ونوتة",
 -    "فواتير ومقايسات وعروض أسعار ومستخلصات وتقارير أرباح PDF"
++    "كشوفات الخامات و«قايمة خاماتي»: المقاس والتوصيف بقوا زي الماركات — كذا مقاس وكذا وصف مرة واحدة، و«+ مقاس تاني» و«+ وصف تاني» لأي حاجة مش موجودة",
 +    "«قايمة خاماتي»: أي خامة متسجلة بتبدأ بآخر وحدة اخترتها ليها",
 +    "«قايمة خاماتي»: وإنت بتضيف خامة اختار كذا ماركة مرة واحدة، ومع كذا مقاس كمان — وكل واحدة بتتحفظ خامة لوحدها",
 +    "«قايمة خاماتي»: سجّل خاماتك مرة واحدة بمقاسها وماركتها ووحدتها، وأول ما تكتب اسم خامة في كشف الخامات تطلعلك وتختارها فتتملي كل الخانات — ووحدات العدّ والكمية بتاعة المهنة",

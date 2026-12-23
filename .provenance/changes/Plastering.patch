@@ -247,7 +247,7 @@ Binary files Plastering/icons/icon-maskable-512.png and Trade-Modules/Plastering
    'use strict';
    const U = window.UI, S = U.S;
 -  window.APP_VERSION = '1.0.0';
-+  window.APP_VERSION = '1.1.2';
++  window.APP_VERSION = '1.1.3';
  
    S.load();
    U.applyTheme();
@@ -506,7 +506,7 @@ Binary files Plastering/icons/icon-maskable-512.png and Trade-Modules/Plastering
   * عند إصدار تحديث: غيّر VERSION هنا + APP_VERSION في js/app.js + version.json
   */
 -const VERSION = '1.0.0';
-+const VERSION = '1.1.2';
++const VERSION = '1.1.3';
  const PREFIX = 'hplaster-';
  const APP_CACHE = PREFIX + 'app-' + VERSION;
  const RUNTIME_CACHE = PREFIX + 'runtime';
@@ -582,7 +582,7 @@ Binary files Plastering/icons/icon-maskable-512.png and Trade-Modules/Plastering
    // version.json: الشبكة أولاً
 --- /dev/null
 +++ Trade-Modules/Plastering/trade.js
-@@ -0,0 +1,85 @@
+@@ -0,0 +1,89 @@
 +/*
 + * أرزقي | Arzoqi — المحارة والواجهات: مسميات القسم وطريقة حسابه بس.
 + * الشاشات والفواتير والنوتة وكشف الخامات من المحرك الموحّد (Shared-Assets/section/section.js) — نفس قسم الكهرباء.
@@ -660,7 +660,11 @@ Binary files Plastering/icons/icon-maskable-512.png and Trade-Modules/Plastering
 +  mats: [['أسمنت', 'شيكارة'], ['رمل', 'نقلة'], ['جبس محارة', 'شيكارة'], ['محارة جاهزة', 'شيكارة'], ['أسمنت أبيض', 'شيكارة'], ['جرافيت', 'شيكارة'], ['دهارة', 'شيكارة'], ['شبك فايبر', 'لفة'], ['شبك معدن', 'لفة'], ['زوايا حديد', 'عود'], ['إضافات / أديبوند', 'جركن'], ['مادة عازلة', 'بستلة'], ['مسامير', 'كيلو']],
 +  matUnits: ['شيكارة', 'لفة', 'عود', 'جركن', 'بستلة', 'كيس', 'عدد', 'م³', 'نقلة', 'كيلو', 'طن', 'م²', 'متر'],
 +  matSizes: [{ test: /أسمنت/, label: 'الرتبة', suffix: '', values: ['32.5', '42.5', '52.5'] }],
-+  matSpecPh: '42.5، ناعم، لون بيج', matTxnPh: 'أسمنت ورمل وشبك',
++  matDescs: [
++    { test: /أسمنت/, values: ['عادي', 'مقاوم'] },
++    { test: /رمل|جرافيت|دهارة/, values: ['ناعم', 'خشن'] }
++  ],
++  matSpecPh: '42.5', matDescPh: 'ناعم', matTxnPh: 'أسمنت ورمل وشبك',
 +  guide: {
 +    fields: 'مقاسات المكان', fieldsText: 'نوع المحارة، والطول والعرض والارتفاع، وعدد الأبواب والشبابيك اللي بتتخصم — والمساحة والإجمالي بيتحسبوا وانت بتكتب.',
 +    board: 'أيام السقالة واليوميات، وسعر كل واحد.', items: 'محارة حائط، ترميم، زوايا…',
@@ -670,17 +674,18 @@ Binary files Plastering/icons/icon-maskable-512.png and Trade-Modules/Plastering
 +};
 --- Plastering/version.json
 +++ Trade-Modules/Plastering/version.json
-@@ -1,10 +1,20 @@
+@@ -1,10 +1,21 @@
  {
 -  "version": "1.0.0",
 -  "date": "2026-11-18",
-+  "version": "1.1.2",
++  "version": "1.1.3",
 +  "date": "2026-12-23",
    "notes": [
 -    "أول إصدار من حساباتي للمحارة وتشطيبات الواجهات",
 -    "حاسبات المساحات والمحارة والجرافيت والدهارة والمعجون والواجهات",
 -    "المشروعات والعملاء والعمال والمخزن والمستندات والتقارير",
 -    "يعمل بالكامل بدون إنترنت"
++    "كشوفات الخامات و«قايمة خاماتي»: المقاس والتوصيف بقوا زي الماركات — كذا مقاس وكذا وصف مرة واحدة، و«+ مقاس تاني» و«+ وصف تاني» لأي حاجة مش موجودة",
 +    "«قايمة خاماتي»: أي خامة متسجلة بتبدأ بآخر وحدة اخترتها ليها",
 +    "«قايمة خاماتي»: وإنت بتضيف خامة اختار كذا ماركة مرة واحدة، ومع كذا مقاس كمان — وكل واحدة بتتحفظ خامة لوحدها",
 +    "«قايمة خاماتي»: سجّل خاماتك مرة واحدة بمقاسها وماركتها ووحدتها، وأول ما تكتب اسم خامة في كشف الخامات تطلعلك وتختارها فتتملي كل الخانات — ووحدات العدّ والكمية بتاعة المهنة",

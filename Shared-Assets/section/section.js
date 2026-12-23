@@ -11,7 +11,7 @@
  * تصميم وتطوير: أحمد حسن عبدالله | © 2026 جميع الحقوق محفوظة.
  */
 const T = window.AZ_TRADE;
-const SECTION_VERSION = '3.1.2';
+const SECTION_VERSION = '3.1.3';
 // داخل تطبيق أندرويد: الجسر الأصلي متاح باسم HesabatyApp
 const IN_APP = !!(window.HesabatyApp && typeof window.HesabatyApp.versionName === 'function');
 // «قايمة خاماتي» في ملف لوحده (Shared-Assets/brand/materials.js): لو ما اتحملش لأي سبب، الفواتير والكشوفات بتشتغل عادي من غيره
@@ -43,7 +43,9 @@ const ITEM_UNITS = T.itemUnits || ['عدد', 'متر', 'م²', 'يوم', 'مقط
 // كشف الخامات: [الاسم، الوحدة]
 const MATS = T.mats.map(m => (typeof m === 'string' ? { n: m, u: 'عدد' } : { n: m[0], u: m[1] || 'عدد' }));
 const MAT_UNITS = T.matUnits || ['عدد', 'متر', 'لفة', 'علبة', 'كرتونة', 'قطعة'];
-const MAT_SIZES = T.matSizes || [];    // [{ test, label, values, suffix, ph }] — مقاسات جاهزة لأنواع معينة من الخامات
+// «اسمنت» و«صنفره» زي «أسمنت» و«صنفرة»: قواعد الخامات بتلاقي الاسم بأي كتابة
+const matRules = list => (list || []).map(r => Object.assign({}, r, { test: new RegExp(r.test.source.replace(/[أإآ]/g, '[أإآا]').replace(/ة/g, '[ةه]'), r.test.flags) }));
+const MAT_SIZES = matRules(T.matSizes);    // [{ test, label, values, suffix, ph }] — مقاسات جاهزة لأنواع معينة من الخامات (cores = كابل: أعداد أطراف جاهزة، وvalues مقاس الطرف)
 const sizeRule = n => MAT_SIZES.find(r => r.test.test(n || '')) || null;
 
 // العملة: تُختار مرة واحدة من «المزيد» وتُطبّق على كل الأسعار في القسم
@@ -2130,6 +2132,7 @@ function normalizeMatLists(list) {
       unit: String(it.unit || 'عدد'),
       brand: String(it.brand || ''),
       spec: String(it.spec || ''),
+      desc: String(it.desc || ''),
       note: String(it.note || ''),
       price: Math.max(0, Number(it.price) || 0)
     }))
@@ -2146,11 +2149,16 @@ function saveMatLists() {
 function getMatList(id) { return matLists.find(l => l.id === id) || null; }
 function curMatList() { return getMatList(currentMatListId); }
 function matItemTotal(it) { return round2((Number(it.qty) || 0) * (Number(it.price) || 0)); }
-function matSpecText(it) {
-  if (!it.spec) return '';
-  const rule = sizeRule(it.name);
-  return rule && rule.suffix && /^\d+(\.\d+)?$/.test(it.spec.trim()) ? `${it.spec.trim()} ${rule.suffix}` : it.spec;
+// المقاس زي ما بيتقرا: الرقم بوحدته (2.5 مم)، والكابل بعدد أطرافه (3 طرف × 2.5 ملم)
+function matSizeText(it) {
+  const raw = String(it.spec || '').trim(), rule = raw ? sizeRule(it.name) : null;
+  if (!rule) return raw;
+  const s = raw.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/(\d)[٫,،](?=\d)/g, '$1.');
+  const cable = rule.cores ? MatLib.cableText(s, rule.suffix) : '';
+  return cable || (rule.suffix && (/^\d+(\.\d+)?$/.test(s) || rule.values.includes(s)) ? `${s} ${rule.suffix}` : raw);
 }
+// والمقاس وبعده التوصيف: «3 مم أحمر»
+function matSpecText(it) { return [matSizeText(it), it.desc].filter(Boolean).join(' '); }
 function matQtyText(it) { return qtyUnit(it.qty, it.unit); }
 function matItemLabel(it) { return [it.name, matSpecText(it), it.brand].filter(Boolean).join(' ') + ` (${matQtyText(it)})`; }
 function matListStats(l) {
@@ -2310,7 +2318,8 @@ function renderMatItems() {
     box.innerHTML = `<p class="hint" style="text-align:center;margin:4px 0 0">لم تضف أي خامة بعد. اضغط «إضافة خامة» واكتب الخامة والعدد والماركة.</p>`;
   } else {
     box.innerHTML = (me ? '<p class="hint" style="margin:-6px 0 6px">اكتب سعر الوحدة لكل خامة في الخانة اللي جنبها:</p>' : '') + l.items.map((it, i) => {
-      const meta = [matSpecText(it) ? (sizeRule(it.name) ? sizeRule(it.name).label + ': ' : '') + matSpecText(it) : '', it.brand ? 'ماركة: ' + it.brand : '', it.note].filter(Boolean).map(esc).join(' · ');
+      const size = matSizeText(it), rule = sizeRule(it.name);
+      const meta = [size ? (rule ? rule.label + ': ' : '') + size : '', it.desc, it.brand ? 'ماركة: ' + it.brand : '', it.note].filter(Boolean).map(esc).join(' · ');
       return `
         <div class="mat-row">
           <div class="m-info" onclick="openMatItem('${esc(it.id)}')"><div class="m-name">${i + 1}. ${esc(it.name)}</div>${meta ? `<div class="m-meta">${meta}</div>` : ''}</div>
@@ -2499,26 +2508,10 @@ function deleteMatList(id) {
 
 /* ---------- إضافة / تعديل خامة ---------- */
 function initMatItemSheet() {
-  MatLib.init({ presets: MATS, units: MAT_UNITS });
-  const wire = document.getElementById('miWireChips');
-  wire.addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { document.getElementById('miSpec').value = b.dataset.v; updateMatItemForm(); } });
+  MatLib.init({ presets: MATS, units: MAT_UNITS, descs: matRules(T.matDescs), ph: T.matSpecPh, descPh: T.matDescPh });
   document.getElementById('matItemSheet').addEventListener('input', updateMatItemLive);
 }
 function setMatItemUnit(u) { matItemUnit = u; MatLib.unitChips('miUnits', matItemUnit, setMatItemUnit); updateMatItemLive(); }
-function updateMatItemForm() {
-  const rule = sizeRule(document.getElementById('miName').value);
-  document.getElementById('miSpecLabel').innerHTML = rule ? esc(rule.label + (rule.suffix ? ` (${rule.suffix})` : '')) : 'المقاس / المواصفات <span class="hint">(اختياري)</span>';
-  document.getElementById('miSpec').placeholder = 'مثال: ' + (rule && rule.ph ? rule.ph : T.matSpecPh);
-  const spec = document.getElementById('miSpec').value.trim();
-  const wc = document.getElementById('miWireChips');
-  wc.classList.toggle('hidden', !rule);
-  if (rule && wc.dataset.rule !== rule.label + rule.values.length) {
-    wc.dataset.rule = rule.label + rule.values.length;
-    wc.innerHTML = rule.values.map(v => `<button type="button" class="chip" data-v="${esc(v)}">${esc(v)}${rule.suffix ? ' ' + esc(rule.suffix) : ''}</button>`).join('');
-  }
-  wc.querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.dataset.v === spec));
-  updateMatItemLive();
-}
 function updateMatItemLive() {
   const q = num('miQty'), p = num('miPrice');
   document.getElementById('miLiveQty').textContent = `${fmt(q || 0)} ${matItemUnit} × ${fmt(p)} ${CUR}`;
@@ -2535,13 +2528,13 @@ function openMatItem(id) {
   document.getElementById('miQty').value = it ? it.qty : 1;
   document.getElementById('miBrand').value = it ? it.brand : '';
   document.getElementById('miSpec').value = it ? it.spec : '';
+  document.getElementById('miDesc').value = it ? it.desc : '';
   document.getElementById('miNote').value = it ? it.note : '';
   document.getElementById('miPrice').value = it && it.price ? it.price : '';
   document.getElementById('miPriceField').classList.toggle('hidden', !me);
   document.getElementById('miLive').classList.toggle('hidden', !me);
   document.getElementById('deleteMatItemBtn').classList.toggle('hidden', !it);
   setMatItemUnit(it ? it.unit : 'عدد');
-  updateMatItemForm();
   MatLib.onOpen(it);
   openOverlay('matItem');
   editingMatItemId = it ? it.id : null;
@@ -2554,7 +2547,7 @@ function saveMatItem(again) {
   const name = document.getElementById('miName').value.trim();
   if (!name) { showAppToast('⚠️ اكتب اسم الخامة أولاً'); return; }
   const data = { name, qty: num('miQty') || 1, unit: matItemUnit, brand: document.getElementById('miBrand').value.trim(),
-    spec: document.getElementById('miSpec').value.trim(), note: document.getElementById('miNote').value.trim() };
+    spec: MatLib.spec() || document.getElementById('miSpec').value.trim(), desc: document.getElementById('miDesc').value.trim(), note: document.getElementById('miNote').value.trim() };
   if (l.buyer === 'me') data.price = num('miPrice');
   const existing = editingMatItemId ? l.items.find(x => x.id === editingMatItemId) : null;
   const item = existing ? Object.assign(existing, data) : Object.assign({ id: uid('i'), price: 0 }, data);
@@ -2669,7 +2662,8 @@ function buildMatListText(l) {
   if (l.title) text += `*ملاحظة:* ${l.title}\n`;
   text += line;
   l.items.forEach((it, i) => {
-    const details = [matSpecText(it) ? (sizeRule(it.name) ? sizeRule(it.name).label + ' ' : '') + matSpecText(it) : '', it.brand ? 'ماركة ' + it.brand : ''].filter(Boolean).join(' - ');
+    const size = matSizeText(it), rule = sizeRule(it.name);
+    const details = [size ? (rule && !rule.cores ? rule.label + ' ' : '') + size : '', it.desc, it.brand ? 'ماركة ' + it.brand : ''].filter(Boolean).join(' - ');
     text += `${i + 1}) *${it.name}*${details ? ' (' + details + ')' : ''} — *${matQtyText(it)}*`;
     if (me && it.price) text += ` × ${fmt(it.price)} = ${fmt(matItemTotal(it))} ${CUR}`;
     text += '\n';
@@ -3439,7 +3433,7 @@ ${roomSheetHTML()}
   <div class="grab"></div>
   <div class="sheet-head"><h3 id="matItemTitle">إضافة خامة</h3><button type="button" class="close-x" onclick="closeOverlay()" aria-label="إغلاق"><i data-icon="x"></i></button></div>
   <div class="chips" id="matChips"></div>
-  <div class="field"><label for="miName">اسم الخامة</label><input type="text" id="miName" placeholder="مثال: ${esc(MATS[0].n)}" oninput="updateMatItemForm()"></div>
+  <div class="field"><label for="miName">اسم الخامة</label><input type="text" id="miName" placeholder="مثال: ${esc(MATS[0].n)}"></div>
   <div class="row-2">
     <div class="field">
       <label for="miQty">العدد / الكمية</label>
@@ -3449,9 +3443,14 @@ ${roomSheetHTML()}
   </div>
   <div class="field" style="margin-top:-4px"><label>الوحدة</label><div class="unit-chips" id="miUnits"></div></div>
   <div class="field">
-    <label for="miSpec" id="miSpecLabel">المقاس / المواصفات <span class="hint">(اختياري)</span></label>
+    <label for="miSpec" id="miSpecLabel">المقاس <span class="hint">(اختياري)</span></label>
     <input type="text" id="miSpec" placeholder="مثال: ${esc(T.matSpecPh)}">
     <div class="unit-chips hidden" id="miWireChips"></div>
+  </div>
+  <div class="field">
+    <label for="miDesc">التوصيف <span class="hint">(اللون أو النوع — اختياري)</span></label>
+    <input type="text" id="miDesc" placeholder="مثال: ${esc(T.matDescPh)}">
+    <div class="unit-chips hidden" id="miDescChips"></div>
   </div>
   <div class="field"><label for="miNote">ملاحظة <span class="hint">(اختياري)</span></label><input type="text" id="miNote" placeholder="اختياري"></div>
   <div class="field hidden" id="miPriceField"><label for="miPrice">سعر الوحدة (<span class="cur">ج.م</span>) — لأنك هتجيبها على حسابك</label><input type="number" inputmode="decimal" id="miPrice" min="0" step="any" placeholder="0"></div>
