@@ -1,12 +1,12 @@
 --- /dev/null
 +++ Trade-Modules/Electrical/guide-steps.js
-@@ -0,0 +1,37 @@
+@@ -0,0 +1,38 @@
 +/* أرزقي | Arzoqi — الكهرباء: خطوات «طريقة الاستخدام» (المحرك في Shared-Assets/brand/guide.js) */
 +(function () {
 +  if (!window.ArzoqiGuide) return;
 +  var wait = ['wait', 450], home = [['unwind'], ['click', '#navBtn-home'], ['wait', 300]];
 +  ArzoqiGuide.define({
-+    id: 'electrical', name: 'الكهرباء', version: 1, keys: ['ahmed_elec_', 'hesabaty_'], more: '#view-more', home: home,
++    id: 'electrical', name: 'الكهرباء', version: 2, keys: ['ahmed_elec_', 'hesabaty_'], more: '#view-more', home: home,
 +    layered: function () { return !!(history.state && history.state.ovDepth > 0); },
 +    steps: [
 +      { t: 'أهلاً بيك في قسم الكهرباء', d: 'هنعمل مثال كامل: عميل ← غرفة بالنقاط ← الحساب ← الفاتورة PDF. ده مثال بس، وبياناتك هترجع زي ما هي في الآخر.', el: '#view-home .home-sum' },
@@ -32,6 +32,7 @@
 +      { part: 2, t: 'تسجيل دفعة', d: 'أي فلوس استلمتها من عميل بتنزل في النوتة.', el: '#qPay' },
 +      { part: 2, t: 'زرار +', d: 'من أي مكان: فاتورة، كشف خامات، دفعة، أو عميل جديد.', el: '#navPlus' },
 +      { part: 2, t: 'الفواتير', d: 'كل الفواتير وكشوف الخامات.', el: '#navBtn-docs' },
++      { part: 2, since: 2, t: 'قايمة خاماتي', d: 'سجّل خاماتك مرة واحدة بمقاسها وماركتها ووحدتها، وأول ما تكتب اسم خامة في أي كشف تطلعلك وتختارها بضغطة.', el: '#openMatLib', pre: [['eval', function () { switchView('materials'); }], wait] },
 +      { part: 2, t: 'العملاء (النوتة)', d: 'حساب كل عميل: الفواتير والدفعات والمتبقي واليومية.', el: '#navBtn-ledger' },
 +      { part: 2, t: 'بياناتك في الفواتير', d: 'الاسم والتليفون واللوجو هنا بيظهروا في فواتير القسم ده، واللي فاضي بيتاخد من «بيانات الصنايعي» في الإعدادات.', el: '#techName', pre: [['click', '#navBtn-more'], wait] },
 +      { part: 2, t: 'طريقة الاستخدام', d: 'الشرح ده هنا دايماً — ارجعله في أي وقت.', el: '.azg-more' }
@@ -109,13 +110,22 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      .hs-stats strong { display: block; font-size: 1rem; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
      .home-h { font-size: 1rem; font-weight: 900; margin: 0 2px 10px; }
      .home-row { display: flex; align-items: center; justify-content: space-between; margin: 18px 2px 10px; }
-@@ -672,17 +673,20 @@
+@@ -435,6 +436,7 @@
+     .docs-seg { margin-bottom: 12px; }
+     .seg-count { display: inline-grid; place-items: center; min-width: 22px; height: 20px; padding: 0 6px; border-radius: 99px; background: rgba(127,167,230,.18); font-size: .72rem; margin-inline-start: 4px; }
+     .segmented button.on .seg-count { background: rgba(255,255,255,.2); }
++    @media (max-width: 345px) { .docs-seg { grid-template-columns: 1fr 1.3fr; } .docs-seg button { font-size: .82rem; padding: 0 2px; white-space: nowrap; } }
+     .filter-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; scrollbar-width: none; }
+     .filter-chips::-webkit-scrollbar { display: none; }
+     .filter-chips .chip.on { background: linear-gradient(135deg, var(--navy-700), var(--navy-900)); color: #fff; border-color: transparent; }
+@@ -672,17 +674,21 @@
        * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
      }
    </style>
 +  <link rel="stylesheet" href="../../Shared-Assets/brand/section-theme.css"><!-- أرزقي: ألوان الهوية -->
 +  <script src="../../Shared-Assets/brand/invoice.js"></script><!-- أرزقي: الفاتورة الموحدة -->
 +  <link rel="stylesheet" href="../../Shared-Assets/brand/guide.css"><script src="../../Shared-Assets/brand/guide.js"></script><!-- أرزقي: طريقة الاستخدام -->
++  <link rel="stylesheet" href="../../Shared-Assets/brand/materials.css"><script src="../../Shared-Assets/brand/materials.js"></script><!-- أرزقي: قايمة خاماتي -->
  </head>
  <body>
  
@@ -132,7 +142,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      </div>
      <button type="button" class="icon-btn" id="themeBtn" onclick="toggleTheme()" aria-label="تبديل الوضع الليلي والفاتح"><i data-icon="moon"></i></button>
    </header>
-@@ -919,9 +923,10 @@
+@@ -919,9 +925,10 @@
          <div class="card-title"><div class="t-ic"><i data-icon="briefcase"></i></div><h2>بياناتك على الفاتورة</h2></div>
          <div class="field"><label for="invoiceTitle">عنوان الفاتورة</label><input type="text" id="invoiceTitle" placeholder="كشف حساب ومستخلص أعمال كهرباء" oninput="saveInvoiceMeta()"></div>
          <div class="row-2 stack-sm">
@@ -144,7 +154,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
          <div class="logo-box">
            <img id="logoThumbImg" class="hidden" src="" alt="اللوجو">
            <div class="ph" id="logoPlaceholder"><i data-icon="image"></i></div>
-@@ -933,7 +938,7 @@
+@@ -933,7 +940,7 @@
            <button type="button" class="btn btn-danger btn-icon hidden" id="removeLogoBtn" onclick="removeLogo()" aria-label="حذف اللوجو"><i data-icon="trash"></i></button>
            <input type="file" id="logoInputFile" accept="image/*" class="hidden" onchange="uploadLogoFile(event)">
          </div>
@@ -153,7 +163,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
        </div>
  
        <h3 class="more-h">الإعدادات</h3>
-@@ -954,7 +959,7 @@
+@@ -954,7 +961,7 @@
  
        <h3 class="more-h">التطبيق وبياناتك</h3>
        <div class="card">
@@ -162,7 +172,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
          <div class="ver-box">
            <span class="dot" id="verDot"></span>
            <div style="flex:1">
-@@ -970,12 +975,6 @@
+@@ -970,12 +977,6 @@
          </div>
        </div>
  
@@ -175,7 +185,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
        <div class="card">
          <div class="card-title"><div class="t-ic"><i data-icon="save"></i></div><h2>النسخ الاحتياطي</h2></div>
          <p class="hint" style="margin:-6px 0 12px">النسخة الكاملة تحفظ كل الفواتير ونوتة العملاء وكشوفات الخامات في ملف واحد، وتسترجعها في أي وقت أو على هاتف آخر.</p>
-@@ -988,7 +987,7 @@
+@@ -988,7 +989,7 @@
  
        <!-- عن المطور -->
        <div class="dev-card">
@@ -184,7 +194,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
          <div class="dev-name">أحمد حسن عبدالله</div>
          <div class="dev-role">مطوّر ومصمّم التطبيق</div>
          <div class="dev-links">
-@@ -999,7 +998,7 @@
+@@ -999,7 +1000,7 @@
        </div>
  
        <div class="copyright">
@@ -193,7 +203,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
          © <span id="copyYear">2026</span> <b>أحمد حسن عبدالله</b>. جميع الحقوق محفوظة.<br>
          التصميم والفكرة والكود البرمجي ملكية فكرية خاصة بالمطور، ويُمنع نسخها أو تعديلها أو إعادة نشرها دون إذن كتابي.<br>
          <a href="./privacy.html" style="color:var(--primary)">سياسة الخصوصية</a>
-@@ -1246,7 +1245,8 @@
+@@ -1246,7 +1247,8 @@
    <div class="sheet-head"><h3>الفاتورة والمشاركة</h3><button type="button" class="close-x" onclick="closeOverlay()" aria-label="إغلاق"><i data-icon="x"></i></button></div>
    <div class="menu-list">
      <button type="button" class="action-item" onclick="runAction(() => openSinglePagePreview(false))"><span class="a-ic orange"><i data-icon="eye"></i></span><span>معاينة وتعديل الفاتورة<small>عدّل أي كلمة أو رقم قبل الطباعة</small></span></button>
@@ -203,7 +213,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      <button type="button" class="action-item" onclick="runAction(sendInvoiceWhatsApp)"><span class="a-ic green"><i data-icon="send"></i></span><span>إرسال الفاتورة عبر واتساب</span></button>
      <button type="button" class="action-item" onclick="runAction(copyInvoiceForWhatsApp)"><span class="a-ic"><i data-icon="copy"></i></span><span>نسخ الفاتورة كنص</span></button>
      <button type="button" class="action-item" onclick="runAction(manualSaveToast)"><span class="a-ic green"><i data-icon="check"></i></span><span>حفظ الفاتورة الحالية</span></button>
-@@ -1260,7 +1260,8 @@
+@@ -1260,7 +1262,8 @@
    <div class="preview-toolbar">
      <div class="toolbar-row">
        <button type="button" class="tb-btn close" onclick="closeOverlay()" aria-label="إغلاق"><i data-icon="x"></i></button>
@@ -213,7 +223,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
        <span class="grow"></span>
        <button type="button" class="tb-btn" onclick="adjustPrintSize(1)" aria-label="تكبير الخط">A+</button>
        <button type="button" class="tb-btn" onclick="adjustPrintSize(-1)" aria-label="تصغير الخط">A−</button>
-@@ -1331,18 +1332,18 @@
+@@ -1331,18 +1334,20 @@
  
  <script>
    /* =========================================================
@@ -229,13 +239,15 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
    const KEY_PREFIX = IS_BETA ? 'beta_' : '';
    // داخل تطبيق أندرويد (APK): الجسر الأصلي متاح باسم HesabatyApp
    const IN_APP = !!(window.HesabatyApp && typeof window.HesabatyApp.versionName === 'function');
++  // «قايمة خاماتي» في ملف لوحده (Shared-Assets/brand/materials.js): لو ما اتحملش لأي سبب، الفواتير والكشوفات بتشتغل عادي من غيره
++  const MatLib = window.MatLib || new Proxy({}, { get: () => () => undefined });
    const RELEASES_API = 'https://api.github.com/repos/AhmedHassanAbdallah/Ezaza/releases/latest';
 -  let printJobName = 'حساباتي';
 +  let printJobName = 'أرزقي';
    if (IN_APP) {
      // روابط واتساب وفيسبوك تفتح في تطبيقاتها، والطباعة عن طريق أندرويد (حفظ PDF أو طابعة)
      window.open = function (u) { try { window.HesabatyApp.openExternal(String(u)); } catch (e) {} return null; };
-@@ -1355,9 +1356,10 @@
+@@ -1355,18 +1360,27 @@
    const BACKUP_KEY = KEY_PREFIX + 'hesabaty_last_backup';
    const MATLISTS_KEY = KEY_PREFIX + 'hesabaty_matlists_v1';
    const DEFAULT_TITLE = 'كشف حساب ومستخلص أعمال كهرباء';
@@ -248,7 +260,25 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
    const EDITOR_VIEWS = ['pricing', 'rooms', 'summary'];
    // نظام البنود المنفصلة
    const WORK_PRESETS = ['تقفيل لوحة', 'تركيب لوحة', 'سحب خط', 'تأسيس نقطة', 'تركيب نجفة', 'تركيب إسبوتات', 'تركيب سخان', 'تركيب شفاط', 'تغيير بريزة / مفتاح', 'صيانة وكشف أعطال'];
-@@ -1442,7 +1444,7 @@
+   const ITEM_UNITS = ['عدد', 'متر', 'خط', 'نقطة', 'مقطوعية'];
+   // كشف الخامات
+   const MAT_PRESETS = ['سلك', 'كابل', 'خرطوم (مواسير)', 'علب', 'بريزة', 'مفتاح', 'قاطع أوتوماتيك', 'لوحة توزيع', 'إسبوت', 'شريط ليد', 'بروفايل ليد', 'دواية', 'شريط عازل', 'ترانس / درايفر'];
+-  const MAT_UNITS = ['عدد', 'متر', 'لفة', 'علبة', 'كرتونة', 'قطعة'];
++  const MAT_UNITS = ['عدد', 'لفة', 'قطعة', 'علبة', 'كرتونة', 'طقم', 'بكرة', 'عود', 'متر', 'كيلو'];
+   const WIRE_SIZES = ['1.5', '2', '3', '4', '6', '10', '16', '25'];
+   const isWireName = n => /سلك|كابل|كابلات|أسلاك/.test(n || '');
++  // مقاسات جاهزة حسب الخامة
++  const MAT_SIZES = [
++    { test: /سلك|كابل|كابلات|أسلاك/, label: 'القطر', suffix: 'مم', values: WIRE_SIZES, ph: '2 أو 3×6' },
++    { test: /قاطع|أوتوماتيك/, label: 'التيار', suffix: 'أمبير', values: ['6', '10', '16', '20', '25', '32', '40', '50', '63'] },
++    { test: /لوحة/, label: 'السعة', suffix: 'خط', values: ['4', '6', '8', '12', '18', '24', '36'] },
++    { test: /إسبوت|اسبوت|سبوت/, label: 'القدرة', suffix: 'وات', values: ['3', '5', '7', '9', '12', '18', '24'] }
++  ];
++  const sizeRule = n => MAT_SIZES.find(r => r.test.test(n || '')) || null;
+ 
+   // العملة: تُختار مرة واحدة من «المزيد» وتُطبّق على كل الأسعار في التطبيق
+   const CURRENCIES = [
+@@ -1442,7 +1456,7 @@
      showAppToast(`✔️ العملة: ${c.name} (${c.sym}) — اتطبقت على كل الأسعار`);
    }
  
@@ -257,7 +287,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
    let customers = [];
    let settings = { linePoints: 2, riserPoints: 2, plasterProfilePrice: 0 };
    let currentCustomerId = null;
-@@ -1659,7 +1661,7 @@
+@@ -1659,7 +1673,7 @@
      const order = EDITOR_VIEWS.indexOf(key);
      EDITOR_VIEWS.forEach((v, i) => { const b = document.getElementById('stepBtn-' + v); b.classList.toggle('on', i === order); b.classList.toggle('done', order > i); });
      document.getElementById('headerTitle').textContent = (key === 'rooms' && isItemsMode(getCurrentInvoice())) ? 'بنود الفاتورة' : VIEW_TITLES[key];
@@ -266,7 +296,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      document.getElementById('addRoomFab').classList.toggle('hidden', key !== 'rooms');
      if (isEd) renderEditorBar();
      if (key === 'home') renderHome();
-@@ -1689,6 +1691,7 @@
+@@ -1689,6 +1703,7 @@
          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
          appData.logoData = canvas.toDataURL('image/png');
          appData.showLogo = true;
@@ -274,7 +304,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
          saveToStorage();
          renderLogoUI();
          showAppToast('✔️ تم حفظ اللوجو');
-@@ -1698,6 +1701,14 @@
+@@ -1698,6 +1713,14 @@
      reader.readAsDataURL(file);
      event.target.value = '';
    }
@@ -289,7 +319,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
    function removeLogo() {
      appData.logoData = '';
      appData.showLogo = false;
-@@ -1706,12 +1717,12 @@
+@@ -1706,12 +1729,12 @@
    }
    function renderLogoUI() {
      const img = document.getElementById('logoThumbImg');
@@ -304,7 +334,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      if (has) img.src = appData.logoData;
    }
  
-@@ -1737,14 +1748,14 @@
+@@ -1737,14 +1760,14 @@
    function loadFromParsed(parsed) {
      appData = {
        invoiceTitle: parsed.invoiceTitle || DEFAULT_TITLE,
@@ -321,7 +351,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      normalizeInvoicesMigration();
    }
  
-@@ -1810,7 +1821,10 @@
+@@ -1810,7 +1833,10 @@
      });
      document.getElementById('clientName').addEventListener('focus', e => { if (DEFAULT_CLIENT_RE.test(e.target.value.trim())) e.target.select(); });
      document.getElementById('printSheet').addEventListener('input', () => requestAnimationFrame(fitPreview));
@@ -333,7 +363,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      document.getElementById('verCurrent').textContent = IN_APP ? appVersion() : APP_VERSION;
      document.getElementById('copyYear').textContent = Math.max(2026, new Date().getFullYear());
  
-@@ -1828,24 +1842,35 @@
+@@ -1828,24 +1854,35 @@
      catch (e) { showAppToast('⚠️ تعذر الحفظ: مساحة التخزين ممتلئة'); }
    }
  
@@ -373,7 +403,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
        mainLines: 0,
        mainRisers: 0,
        linePoints: ptsPer(settings.linePoints),
-@@ -1855,7 +1880,8 @@
+@@ -1855,7 +1892,8 @@
        materialsDue: 0,
        rooms: []
      };
@@ -383,7 +413,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      appData.currentId = newInv.id;
      editingRoomIndex = null;
      saveToStorage();
-@@ -1942,7 +1968,6 @@
+@@ -1942,7 +1980,6 @@
      appData.invoiceTitle = document.getElementById('invoiceTitle').value || DEFAULT_TITLE;
      appData.techName = document.getElementById('techName').value;
      appData.techPhone = document.getElementById('techPhone').value;
@@ -391,7 +421,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      inv.clientName = document.getElementById('clientName').value.trim() || 'بدون اسم';
      inv.date = document.getElementById('invoiceDate').value;
      inv.clientPhone = document.getElementById('clientPhone').value.trim();
-@@ -1985,13 +2010,14 @@
+@@ -1985,13 +2022,14 @@
      document.getElementById('extraItemsContainer').appendChild(div);
    }
  
@@ -410,7 +440,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      });
      return items;
    }
-@@ -2011,7 +2037,7 @@
+@@ -2011,7 +2049,7 @@
    function updateRoomLivePreview() {
      const inv = getCurrentInvoice();
      const c = calculateRoom(readRoomForm(''), inv);
@@ -419,7 +449,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      document.getElementById('roomLiveTotal').textContent = `${fmt(c.totalCost)} ${CUR}`;
      document.getElementById('profileHint').textContent = `بسعر المتر: ${fmt(inv.profileMeterPrice || 0)} ${CUR}`;
      const noPlasterPrice = num('roomLedPlaster') > 0 && !(inv.plasterProfilePrice > 0);
-@@ -2141,7 +2167,7 @@
+@@ -2141,7 +2179,7 @@
      const rows = (inv.items || []).map(it => { const c = (Number(it.qty) || 0) * (Number(it.price) || 0); total += c; return c; });
      return { rows, total, count: rows.length };
    }
@@ -428,7 +458,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
  
    /* =========================================================
       العمليات الحسابية
-@@ -2318,12 +2344,12 @@
+@@ -2318,12 +2356,12 @@
      const p = t.panel;
  
      document.getElementById('headerSub').textContent = `${inv.clientName || 'بدون اسم'} · ${inv.date || ''}`;
@@ -444,7 +474,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
  
      const itemsMode = t.mode === 'items';
      const badgeCount = itemsMode ? inv.items.length : inv.rooms.length;
-@@ -2364,7 +2390,7 @@
+@@ -2364,7 +2402,7 @@
              <div class="room-top"><span class="room-num">${idx + 1}</span><span class="room-name">${esc(r.name)}</span><span class="room-total">${fmt(c.totalCost)} ${CUR}</span></div>
              ${chips.length ? `<div class="room-chips">${chips.join('')}</div>` : ''}
              <div class="room-foot">
@@ -453,7 +483,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
                <div class="room-actions">
                  <button type="button" class="btn btn-soft btn-icon" onclick="editRoom(${idx})" aria-label="تعديل">${icon('edit')}</button>
                  <button type="button" class="btn btn-danger btn-icon" onclick="deleteRoom(${idx})" aria-label="حذف">${icon('trash')}</button>
-@@ -2377,7 +2403,7 @@
+@@ -2377,7 +2415,7 @@
      document.getElementById('heroL1').textContent = itemsMode ? 'عدد البنود' : 'إجمالي النقاط';
      document.getElementById('heroL2').textContent = itemsMode ? 'إجمالي البنود' : 'حساب النقاط';
      document.getElementById('heroL3').textContent = itemsMode ? 'المدفوع' : 'بروفايل وإضافي';
@@ -462,7 +492,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      document.getElementById('topPointsCost').textContent = `${fmt(itemsMode ? t.itemsTotal : t.pointsCostTotal)} ${CUR}`;
      document.getElementById('topExtrasCost').textContent = `${fmt(itemsMode ? (inv.paidAmount || 0) : t.profileAndExtrasTotal)} ${CUR}`;
      document.getElementById('topNetRequired').textContent = fmt(t.netRemaining);
-@@ -2387,12 +2413,12 @@
+@@ -2387,12 +2425,12 @@
      let html = '<div class="sum-list">';
      if (itemsMode) {
        if (!inv.items.length) html += row('لا توجد بنود بعد', `0 ${CUR}`);
@@ -479,13 +509,16 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      }
      if (!itemsMode && t.sumProfileCost > 0) html += row(`إجمالي الليد بروفايل (${fmt(t.sumProfileMeters)} م)`, `${fmt(t.sumProfileCost)} ${CUR}`);
      if (!itemsMode && t.sumPlasterCost > 0) html += row(`إجمالي ليد بروفايل على المحارة (${fmt(t.sumPlasterMeters)} م)`, `${fmt(t.sumPlasterCost)} ${CUR}`);
-@@ -2410,9 +2436,32 @@
+@@ -2410,9 +2448,35 @@
      if (currentView === 'home') renderHome();
    }
  
 +  // العدد مع اسمه: غرفة واحدة / غرفتين / 5 غرف / 12 غرفة
 +  // الرقم مع وحدته: 3 نقاط / 12 نقطة / 36.5 نقطة (اللي مالوش جمع هنا بيتكتب زي ما هو: 5 متر)
-+  const UNIT_MANY = { 'نقطة': 'نقاط', 'خط': 'خطوط', 'صاعد': 'صواعد', 'قطعة': 'قطع', 'لفة': 'لفات', 'علبة': 'علب', 'كرتونة': 'كراتين' };
++  const UNIT_MANY = { 'نقطة': 'نقاط', 'خط': 'خطوط', 'صاعد': 'صواعد', 'جهاز': 'أجهزة', 'حامل': 'حوامل', 'قطعة': 'قطع', 'فتحة': 'فتحات', 'باب': 'أبواب', 'شباك': 'شبابيك', 'درجة': 'درجات',
++    'يوم': 'أيام', 'يومية': 'يوميات', 'ساعة': 'ساعات', 'نقلة': 'نقلات', 'مشوار': 'مشاوير', 'زيارة': 'زيارات', 'لوح': 'ألواح', 'كاميرا': 'كاميرات', 'طبق': 'أطباق', 'عتب': 'أعتاب',
++    'كابينة': 'كبائن', 'فحص': 'فحوصات', 'غرفة': 'غرف', 'طقم': 'أطقم', 'ألف طوبة': 'آلاف طوبة',
++    'لفة': 'لفات', 'علبة': 'علب', 'كرتونة': 'كراتين', 'شيكارة': 'شكاير', 'كيس': 'أكياس', 'عود': 'عيدان', 'بلوكة': 'بلوكات', 'بستلة': 'بستلات', 'جالون': 'جوالين', 'جركن': 'جراكن', 'أنبوبة': 'أنابيب', 'أسطوانة': 'أسطوانات', 'بكرة': 'بكرات' };
 +  function qtyUnit(n, unit) {
 +    n = Number(n) || 0;
 +    const r = n % 100, many = Number.isInteger(n) && r >= 3 && r <= 10;
@@ -514,7 +547,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
    function invoiceCardHTML(inv) {
      const t = computeInvoice(inv);
      const initial = esc((inv.clientName || '؟').replace(/^(أ\.|م\/|د\.)\s*/, '').trim().charAt(0) || '؟');
-@@ -2424,8 +2473,8 @@
+@@ -2424,8 +2488,8 @@
          <div class="inv-card" data-id="${esc(inv.id)}">
            <div class="inv-avatar"${t.mode === 'items' ? ' style="background:linear-gradient(135deg,var(--orange-400),var(--orange-600))"' : ''}>${initial}</div>
            <div class="inv-info">
@@ -525,7 +558,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
            </div>
            ${amt}
            <button type="button" class="card-del" data-del="${esc(inv.id)}" aria-label="حذف الفاتورة" title="حذف الفاتورة">${icon('trash')}</button>
-@@ -2440,9 +2489,9 @@
+@@ -2440,9 +2504,9 @@
      const q = (document.getElementById('invoiceSearch').value || '').trim();
      const box = document.getElementById('invoiceList');
      document.querySelectorAll('#invFilter .chip').forEach(b => b.classList.toggle('on', b.dataset.f === invFilter));
@@ -537,7 +570,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
        if (q && !((inv.clientName || '').includes(q) || (inv.clientPhone || '').includes(q) || (inv.clientAddress || '').includes(q))) return false;
        if (invFilter === 'points') return !isItemsMode(inv);
        if (invFilter === 'items') return isItemsMode(inv);
-@@ -2479,15 +2528,15 @@
+@@ -2479,15 +2543,15 @@
    function renderHome() {
      const tot = ledgerTotals();
      const now = new Date();
@@ -556,7 +589,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      if (!recent.length) { box.innerHTML = `<div class="home-empty">لسه مفيش فواتير. ابدأ بزرار <b>(+)</b> اللي تحت.</div>`; return; }
      box.innerHTML = recent.map(invoiceCardHTML).join('');
      bindInvoiceCards(box);
-@@ -2550,14 +2599,14 @@
+@@ -2550,14 +2614,14 @@
      applyPrintVariables();
      fitPreview();
    }
@@ -577,7 +610,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
    }
    function toggleEditHighlights() {
      const on = document.getElementById('printSheet').classList.toggle('show-edit-borders');
-@@ -2600,7 +2649,7 @@
+@@ -2600,7 +2664,7 @@
            <div class="inv-logo" id="previewLogoContainer" style="display:${showLogo ? 'grid' : 'none'};"><img src="${appData.logoData || ''}" alt="Logo"></div>
            <div style="min-width:0">
              <h1 ${CE}>${esc(title)}</h1>
@@ -586,7 +619,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
              ${appData.techPhone ? `<p ${CE}>هاتف: <b dir="ltr">${esc(appData.techPhone)}</b></p>` : ''}
            </div>
          </div>
-@@ -2615,12 +2664,40 @@
+@@ -2615,12 +2679,40 @@
    function printFooterHTML() {
      return `
        <footer class="inv-foot">
@@ -629,7 +662,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
    function buildItemsInvoiceHTML(inv) {
      autoFitTypographyForRoomCount(Math.round(inv.items.length * 0.8));
      const t = computeInvoice(inv);
-@@ -2648,7 +2725,7 @@
+@@ -2648,7 +2740,7 @@
          </tr></thead>
          <tbody>${rows || '<tr><td colspan="5">لا توجد بنود مضافة</td></tr>'}</tbody>
          <tfoot><tr>
@@ -638,7 +671,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
            <td class="money" ${CE}>${money(t.itemsTotal)}</td>
          </tr></tfoot>
        </table>
-@@ -2669,7 +2746,7 @@
+@@ -2669,7 +2761,7 @@
          </div>
          <div class="inv-totals">
            <table class="p-totals-table">
@@ -647,7 +680,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
              <tr class="sub"><td ${CE}>إجمالي قيمة الأعمال المستحقة</td><td ${CE}>${money(t.grandTotal)}</td></tr>
              ${inv.discountAmount > 0 ? `<tr class="minus"><td ${CE}>الخصم</td><td ${CE}>- ${money(inv.discountAmount)}</td></tr>` : ''}
              ${inv.paidAmount > 0 ? `<tr class="paid"><td ${CE}>المدفوع تحت الحساب</td><td ${CE}>- ${money(inv.paidAmount)}</td></tr>` : ''}
-@@ -2679,6 +2756,7 @@
+@@ -2679,6 +2771,7 @@
          </div>
        </div>
        ${printFooterHTML()}`;
@@ -655,7 +688,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
    }
  
    function buildSinglePageHTML() {
-@@ -2739,7 +2817,7 @@
+@@ -2739,7 +2832,7 @@
            <div class="inv-logo" id="previewLogoContainer" style="display:${showLogo ? 'grid' : 'none'};"><img src="${appData.logoData || ''}" alt="Logo"></div>
            <div style="min-width:0">
              <h1 ${ce}>${esc(appData.invoiceTitle || DEFAULT_TITLE)}</h1>
@@ -664,7 +697,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
              ${appData.techPhone ? `<p ${ce}>هاتف: <b dir="ltr">${esc(appData.techPhone)}</b></p>` : ''}
            </div>
          </div>
-@@ -2772,7 +2850,7 @@
+@@ -2772,7 +2865,7 @@
            <td ${ce}>${fmt(t.totSockets)}<span class="pts">(${fmt(t.totSockets)} ن)</span></td>
            <td ${ce}>${fmt(t.totSpots)}<span class="pts">(${fmt(t.totSpotsPts)} ن)</span></td>
            <td ${ce}>${fmt(t.totStrip)} م<span class="pts">(${fmt(t.totStripPts)} ن)</span></td>
@@ -673,7 +706,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
            <td ${ce}>${money(t.profileAndExtrasTotal)}</td>
            <td class="money" ${ce}>${money(t.sumRoomsTotalCost)}</td>
          </tr></tfoot>
-@@ -2789,15 +2867,15 @@
+@@ -2789,15 +2882,15 @@
          </tr></thead>
          <tbody>
            <tr>
@@ -693,7 +726,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
              <td ${ce}>${fmt(p.risersPts)} ن</td>
              <td ${ce}>${money(p.rateUsed)}</td>
              <td class="money" ${ce}>${money(p.risersCost)}</td>
-@@ -2818,7 +2896,7 @@
+@@ -2818,7 +2911,7 @@
            <h4>طريقة حساب النقاط</h4>
            <ul>
              <li>البريزة أو المفتاح = 1 نقطة.</li>
@@ -702,7 +735,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
              <li>الإسبوت = ½ نقطة · متر شريط الليد = ½ نقطة.</li>
              ${isOld ? `<li>النظام القديم: (${fmt(t.totalBasePtsAll)} ن) تأسيس ولوحة وصواعد بمتوسط السعر (${money(avgRate)})، و(${fmt(t.sumFinishPts)} ن) إسبوتات وشريط ليد بالسعر الحالي (${money(inv.newPointPrice)}).</li>` : ''}
            </ul>
-@@ -2849,12 +2927,14 @@
+@@ -2849,12 +2942,14 @@
        </div>
  
        <footer class="inv-foot">
@@ -719,7 +752,16 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      buildSinglePageHTML();
      printJobName = 'فاتورة ' + (getCurrentInvoice().clientName || '');
      openOverlay('preview');
-@@ -3001,17 +3081,19 @@
+@@ -2917,7 +3012,7 @@
+   function loadSettings() {
+     try { const raw = localStorage.getItem(SETTINGS_KEY); if (raw) settings = Object.assign(settings, JSON.parse(raw)); } catch (e) {}
+   }
+-  function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {} }
++  function saveSettings() { MatLib.keep(); try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {} }
+   function getCustomer(id) { return customers.find(c => c.id === id) || null; }
+   // فواتير العميل المرتبطة (الأقدم أولاً)
+   function linkedInvoices(customerId) { return appData.invoices.filter(i => i.customerId === customerId).slice().reverse(); }
+@@ -3001,17 +3096,19 @@
          else if (st.invs.length && round2(st.remaining) === 0) amt = `<div class="cust-amt ok">خالص ✓<small>لا يوجد متبقي</small></div>`;
          else if (st.remaining < 0) amt = `<div class="cust-amt ok">${fmt(-st.remaining)}<small>${CUR} ${st.invs.length ? 'زيادة له' : 'وصلك مقدماً'}</small></div>`;
          else amt = `<div class="cust-amt">0<small>لا توجد حركة</small></div>`;
@@ -740,7 +782,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      }
      renderBackupLine();
    }
-@@ -3022,8 +3104,8 @@
+@@ -3022,8 +3119,8 @@
      const days = last ? Math.floor((Date.now() - last) / 86400000) : null;
      if (!customers.length) { el.textContent = ''; return; }
      if (days === null) { el.textContent = '⚠️ لم تأخذ نسخة احتياطية للنوتة بعد — يفضّل تنزيل نسخة للحفاظ على مستحقاتك.'; el.className = 'backup-line warn'; }
@@ -751,7 +793,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
    }
  
    /* ---------- إضافة / تعديل عميل ---------- */
-@@ -3058,7 +3140,7 @@
+@@ -3058,7 +3155,7 @@
    function deleteCustomer(id) {
      const c = getCustomer(id);
      if (!c) return;
@@ -760,7 +802,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
        customers = customers.filter(x => x.id !== id);
        closeAllThen(() => { afterLedgerChange(); showAppToast('تم حذف العميل من النوتة'); });
      });
-@@ -3113,6 +3195,8 @@
+@@ -3113,6 +3210,8 @@
        </section>`;
  
      if (c.note) html += `<div class="note" style="margin-bottom:14px"><strong>ملاحظات:</strong> ${esc(c.note)}</div>`;
@@ -769,7 +811,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
  
      // صفحتان منفصلتان: حساب الشغل / حساب الخامات
      html += `
-@@ -3156,7 +3240,7 @@
+@@ -3156,7 +3255,7 @@
      html += '</div>';
  
      // الفواتير المرتبطة
@@ -778,7 +820,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      html += `<div class="card"><div class="card-title"><div class="t-ic">${icon('link')}</div><h2>فواتير العميل</h2><span class="tag">${st.invs.length}</span></div>`;
      if (!st.invs.length) html += `<p class="hint" style="margin:-4px 0 12px">لا توجد فاتورة مرتبطة بهذا العميل بعد. عند الربط يظهر صافي المدفوع في الفاتورة تلقائياً.</p>`;
      st.invs.slice().reverse().forEach(inv => {
-@@ -3367,7 +3451,7 @@
+@@ -3367,7 +3466,7 @@
      const money = v => `${fmt(v)} ${CUR}`;
      const line = '--------------------------------\n';
      let text = `*📒 كشف حساب العميل: ${c.name}*\n`;
@@ -787,16 +829,29 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      text += `*تاريخ الكشف:* ${fmtDate(todayISO())}\n` + line;
      const byDate = (a, b) => (a.date || '').localeCompare(b.date || '') || (a.createdAt - b.createdAt);
      const pays = c.entries.filter(e => e.kind === 'payment').sort(byDate);
-@@ -3463,7 +3547,7 @@
+@@ -3461,9 +3560,10 @@
+   function matItemTotal(it) { return round2((Number(it.qty) || 0) * (Number(it.price) || 0)); }
+   function matSpecText(it) {
      if (!it.spec) return '';
-     return isWireName(it.name) && /^\d+(\.\d+)?$/.test(it.spec.trim()) ? `${it.spec.trim()} مم` : it.spec;
-   }
+-    return isWireName(it.name) && /^\d+(\.\d+)?$/.test(it.spec.trim()) ? `${it.spec.trim()} مم` : it.spec;
+-  }
 -  function matQtyText(it) { return `${fmt(it.qty)} ${it.unit || ''}`.trim(); }
++    const rule = sizeRule(it.name);
++    return rule && /^\d+(\.\d+)?$/.test(it.spec.trim()) ? `${it.spec.trim()} ${rule.suffix}` : it.spec;
++  }
 +  function matQtyText(it) { return qtyUnit(it.qty, it.unit); }
    function matItemLabel(it) { return [it.name, matSpecText(it), it.brand].filter(Boolean).join(' ') + ` (${matQtyText(it)})`; }
    function matListStats(l) {
      let total = 0, unpriced = 0;
-@@ -3491,11 +3575,11 @@
+@@ -3474,6 +3574,7 @@
+ 
+   /* ---------- قائمة الكشوفات ---------- */
+   function renderMatLists() {
++    MatLib.badge();
+     let mineTotal = 0, mine = 0, cust = 0;
+     matLists.forEach(l => { if (l.buyer === 'me') { mine++; mineTotal += matListStats(l).total; } else if (l.buyer === 'customer') cust++; });
+     document.getElementById('matHeroTotal').textContent = fmt(mineTotal);
+@@ -3491,11 +3592,11 @@
      box.innerHTML = items.map(l => {
        const st = matListStats(l);
        const buyer = l.buyer ? BUYER_LABEL[l.buyer] : 'لم يحدد مين هيشتري';
@@ -810,7 +865,15 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
            ${amt}
            <button type="button" class="card-del" data-del="${esc(l.id)}" aria-label="حذف الكشف" title="حذف الكشف">${icon('trash')}</button>
          </div>`;
-@@ -3614,7 +3698,7 @@
+@@ -3554,6 +3655,7 @@
+         <div class="card-title"><div class="t-ic">${icon('list')}</div><h2>الخامات المطلوبة</h2><span class="tag" id="mlCount">0</span></div>
+         <div id="mlItems"></div>
+         <button type="button" class="btn btn-accent" id="btnAddMatItem" style="margin-top:10px" onclick="openMatItem(null)">${icon('plus')} إضافة خامة</button>
++        <button type="button" class="btn btn-soft" id="btnPickLib" onclick="MatLib.open(true)">${icon('layers')} اختار من قايمة خاماتي</button>
+       </div>
+ 
+       <div id="mlTotals"></div>
+@@ -3614,13 +3716,13 @@
      const l = curMatList();
      if (!l) return;
      const me = l.buyer === 'me';
@@ -819,7 +882,14 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      const box = document.getElementById('mlItems');
      if (!l.items.length) {
        box.innerHTML = `<p class="hint" style="text-align:center;margin:4px 0 0">لم تضف أي خامة بعد. اضغط «إضافة خامة» واكتب الخامة والعدد والماركة.</p>`;
-@@ -3644,11 +3728,11 @@
+     } else {
+       box.innerHTML = (me ? '<p class="hint" style="margin:-6px 0 6px">اكتب سعر الوحدة لكل خامة في الخانة اللي جنبها:</p>' : '') + l.items.map((it, i) => {
+-        const meta = [matSpecText(it) ? (isWireName(it.name) ? 'القطر: ' : '') + matSpecText(it) : '', it.brand ? 'ماركة: ' + it.brand : '', it.note].filter(Boolean).map(esc).join(' · ');
++        const meta = [matSpecText(it) ? (sizeRule(it.name) ? sizeRule(it.name).label + ': ' : '') + matSpecText(it) : '', it.brand ? 'ماركة: ' + it.brand : '', it.note].filter(Boolean).map(esc).join(' · ');
+         return `
+           <div class="mat-row">
+             <div class="m-info" onclick="openMatItem('${esc(it.id)}')"><div class="m-name">${i + 1}. ${esc(it.name)}</div>${meta ? `<div class="m-meta">${meta}</div>` : ''}</div>
+@@ -3644,11 +3746,11 @@
      const st = matListStats(l);
      const c = l.customerId ? getCustomer(l.customerId) : null;
      let html = `<div class="card"><div class="card-title"><div class="t-ic orange">${icon('calc')}</div><h2>ثمن الخامات</h2></div>
@@ -834,7 +904,29 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      } else {
        html += `<div class="warn-box">علشان الخامات تتسجل في النوتة تلقائياً لازم تربط الكشف بعميل.<button type="button" class="btn btn-accent btn-sm" style="width:100%;margin-top:8px" onclick="openPickCustomer('matlist')">${icon('book')} ربط الكشف بعميل من النوتة</button></div>`;
      }
-@@ -3742,7 +3826,7 @@
+@@ -3678,10 +3780,12 @@
+     if (!l || l.buyer === b) return;
+     const apply = () => {
+       l.buyer = b;
++      const known = b === 'me' ? MatLib.fillPrices(l) : 0;
+       touchMatList(l, false);
+       applyMatLedgerSync();
+       renderMatPage();
+-      if (b === 'me') showAppToast(l.items.length ? 'اكتب سعر كل خامة في الخانة اللي جنبها' : 'ضيف الخامات واكتب سعر كل واحدة');
++      if (known) showAppToast('حطّينا آخر أسعارك من «قايمة خاماتي» — راجعها');
++      else if (b === 'me') showAppToast(l.items.length ? 'اكتب سعر كل خامة في الخانة اللي جنبها' : 'ضيف الخامات واكتب سعر كل واحدة');
+     };
+     const led = matListLedgerAmount(l);
+     if (b !== 'me' && led.sum > 0 && led.holder) {
+@@ -3722,6 +3826,7 @@
+     const it = l && l.items.find(x => x.id === itemId);
+     if (!it) return;
+     it.price = Math.max(0, parseFloat(value) || 0);
++    MatLib.learnPrice(it);
+     const tot = document.getElementById('mlRowTot-' + itemId);
+     if (tot) tot.textContent = `= ${fmt(matItemTotal(it))} ${CUR}`;
+     const tv = document.getElementById('mlTotalVal');
+@@ -3742,7 +3847,7 @@
      const q = (document.getElementById('pickSearch').value || '').trim();
      const list = customers.filter(c => !q || c.name.includes(q) || c.phone.includes(q));
      const newName = q || (l ? l.clientName.trim() : '');
@@ -843,7 +935,84 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      if (newName && !customers.some(c => c.name.trim() === newName)) html += `<button type="button" data-new="${esc(newName)}"><span class="s-av add">${icon('plus')}</span><span>إضافة «${esc(newName)}» كعميل جديد في النوتة<small>وربط الكشف بيه</small></span></button>`;
      if (!html) html = `<p class="hint" style="padding:14px;text-align:center">النوتة فاضية. اكتب اسم العميل في البحث لإضافته.</p>`;
      const box = document.getElementById('pickList');
-@@ -3926,7 +4010,7 @@
+@@ -3806,29 +3911,23 @@
+ 
+   /* ---------- إضافة / تعديل خامة ---------- */
+   function initMatItemSheet() {
+-    const chips = document.getElementById('matChips');
+-    chips.innerHTML = MAT_PRESETS.map(n => `<button type="button" class="chip" data-name="${esc(n)}">${esc(n)}</button>`).join('');
+-    chips.addEventListener('click', e => {
+-      const b = e.target.closest('.chip');
+-      if (!b) return;
+-      document.getElementById('miName').value = b.dataset.name;
+-      if (isWireName(b.dataset.name)) setMatItemUnit('لفة');
+-      else if (/خرطوم|شريط|بروفايل/.test(b.dataset.name)) setMatItemUnit('متر');
+-      updateMatItemForm();
+-    });
++    MatLib.init({ presets: MAT_PRESETS.map(n => ({ n, u: isWireName(n) ? 'لفة' : /خرطوم|شريط|بروفايل/.test(n) ? 'متر' : 'عدد' })), units: MAT_UNITS });
+     const wire = document.getElementById('miWireChips');
+-    wire.innerHTML = WIRE_SIZES.map(v => `<button type="button" class="chip" data-v="${v}">${v} مم</button>`).join('');
+     wire.addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { document.getElementById('miSpec').value = b.dataset.v; updateMatItemForm(); } });
+     document.getElementById('matItemSheet').addEventListener('input', updateMatItemLive);
+   }
+-  function setMatItemUnit(u) { matItemUnit = u; renderUnitChips('miUnits', MAT_UNITS, matItemUnit, setMatItemUnit); updateMatItemLive(); }
++  function setMatItemUnit(u) { matItemUnit = u; MatLib.unitChips('miUnits', matItemUnit, setMatItemUnit); updateMatItemLive(); }
+   function updateMatItemForm() {
+-    const wire = isWireName(document.getElementById('miName').value);
+-    document.getElementById('miSpecLabel').innerHTML = wire ? 'قطر / مقطع السلك (مم)' : 'المقاس / المواصفات <span class="hint">(اختياري)</span>';
+-    document.getElementById('miSpec').placeholder = wire ? 'مثال: 2 أو 3×6' : 'مثال: 16 أمبير، 3/4 بوصة، أبيض';
++    const name = document.getElementById('miName').value, rule = sizeRule(name);
++    document.getElementById('miSpecLabel').innerHTML = isWireName(name) ? 'قطر / مقطع السلك (مم)' : rule ? `${rule.label} (${rule.suffix})` : 'المقاس / المواصفات <span class="hint">(اختياري)</span>';
++    document.getElementById('miSpec').placeholder = 'مثال: ' + (rule ? rule.ph || rule.values[2] : '16 أمبير، 3/4 بوصة، أبيض');
+     const spec = document.getElementById('miSpec').value.trim();
+     const wc = document.getElementById('miWireChips');
+-    wc.classList.toggle('hidden', !wire);
++    wc.classList.toggle('hidden', !rule);
++    if (rule && wc.dataset.rule !== rule.label) {
++      wc.dataset.rule = rule.label;
++      wc.innerHTML = rule.values.map(v => `<button type="button" class="chip" data-v="${v}">${v} ${rule.suffix}</button>`).join('');
++    }
+     wc.querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.dataset.v === spec));
+     updateMatItemLive();
+   }
+@@ -3855,10 +3954,13 @@
+     document.getElementById('deleteMatItemBtn').classList.toggle('hidden', !it);
+     setMatItemUnit(it ? it.unit : 'عدد');
+     updateMatItemForm();
++    MatLib.onOpen(it);
+     openOverlay('matItem');
+     editingMatItemId = it ? it.id : null;
+   }
+-  function saveMatItem() {
++  // again: احفظ وافتح الفورم على طول لخامة تانية
++  function saveMatItem(again) {
++    if (MatLib.saving(again === true)) return;
+     const l = curMatList();
+     if (!l) return;
+     const name = document.getElementById('miName').value.trim();
+@@ -3867,15 +3969,17 @@
+       spec: document.getElementById('miSpec').value.trim(), note: document.getElementById('miNote').value.trim() };
+     if (l.buyer === 'me') data.price = num('miPrice');
+     const existing = editingMatItemId ? l.items.find(x => x.id === editingMatItemId) : null;
+-    if (existing) Object.assign(existing, data);
+-    else l.items.push(Object.assign({ id: uid('i'), price: 0 }, data));
++    const item = existing ? Object.assign(existing, data) : Object.assign({ id: uid('i'), price: 0 }, data);
++    if (!existing) l.items.push(item);
++    const kept = MatLib.onSave(item);
+     touchMatList(l, false);
+     applyMatLedgerSync();
+     renderMatItems();
+-    closeOverlay();
+-    showAppToast(existing ? '✔️ تم تحديث الخامة' : `✔️ تمت إضافة "${name}"`);
++    if (again === true) { openMatItem(null); MatLib.focusName(); } else closeOverlay();
++    showAppToast(existing ? '✔️ تم تحديث الخامة' : `✔️ تمت إضافة "${name}"${kept}`);
+   }
+   function deleteMatItem() {
++    if (MatLib.removing()) return;
+     const l = curMatList();
+     const id = editingMatItemId;
+     if (!l || !id) return;
+@@ -3926,7 +4030,7 @@
          <div class="inv-side">${notes}${sign}</div>
          <div class="inv-totals">
            <table class="p-totals-table">
@@ -852,7 +1021,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
              <tr class="sub"><td ${CE}>إجمالي ثمن الخامات</td><td ${CE}>${money(st.total)}</td></tr>
            </table>
            <div class="inv-net"><span ${CE}>إجمالي الخامات</span><strong ${CE}>${money(st.total)}</strong></div>
-@@ -3956,7 +4040,12 @@
+@@ -3956,7 +4060,12 @@
      const l = curMatList();
      if (!l) return;
      if (!l.items.length) { showAppToast('⚠️ ضيف الخامات الأول قبل الطباعة'); return; }
@@ -866,7 +1035,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      printJobName = 'كشف خامات ' + matListName(l);
      openOverlay('preview');
      const modal = document.getElementById('printPreviewModal');
-@@ -3970,7 +4059,7 @@
+@@ -3970,13 +4079,13 @@
      const st = matListStats(l);
      const line = '--------------------------------\n';
      let text = `*📋 كشف الخامات المطلوبة*\n`;
@@ -875,7 +1044,14 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      text += `*العميل:* ${matListName(l)} | *التاريخ:* ${fmtDate(l.date)}\n`;
      if (l.clientAddress) text += `*العنوان:* ${l.clientAddress}\n`;
      if (l.title) text += `*ملاحظة:* ${l.title}\n`;
-@@ -4006,7 +4095,7 @@
+     text += line;
+     l.items.forEach((it, i) => {
+-      const details = [matSpecText(it) ? (isWireName(it.name) ? 'قطر ' : '') + matSpecText(it) : '', it.brand ? 'ماركة ' + it.brand : ''].filter(Boolean).join(' - ');
++      const details = [matSpecText(it) ? (isWireName(it.name) ? 'قطر ' : sizeRule(it.name) ? sizeRule(it.name).label + ' ' : '') + matSpecText(it) : '', it.brand ? 'ماركة ' + it.brand : ''].filter(Boolean).join(' - ');
+       text += `${i + 1}) *${it.name}*${details ? ' (' + details + ')' : ''} — *${matQtyText(it)}*`;
+       if (me && it.price) text += ` × ${fmt(it.price)} = ${fmt(matItemTotal(it))} ${CUR}`;
+       text += '\n';
+@@ -4006,7 +4115,7 @@
      const t = computeInvoice(inv);
      const p = t.panel;
      let text = `*⚡ ${appData.invoiceTitle || 'كشف حساب أعمال كهرباء'}*\n`;
@@ -884,7 +1060,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      text += `*العميل:* ${inv.clientName} | *التاريخ:* ${inv.date || '-'}\n`;
      if (inv.clientPhone) text += `*هاتف العميل:* ${inv.clientPhone}\n`;
      if (inv.clientAddress) text += `*العنوان:* ${inv.clientAddress}\n`;
-@@ -4035,7 +4124,7 @@
+@@ -4035,7 +4144,7 @@
        if (p.linesCount) text += `- خطوط اللوحة: ${fmt(p.linesCount)} (${fmt(p.linesPts)} ن) = ${fmt(p.linesCost)} ${CUR}\n`;
        if (p.risersCount) text += `- الصواعد: ${fmt(p.risersCount)} (${fmt(p.risersPts)} ن) = ${fmt(p.risersCost)} ${CUR}\n`;
      }
@@ -893,7 +1069,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      if (inv.discountAmount > 0) text += `*الخصم:* ${fmt(inv.discountAmount)} ${CUR}\n`;
      if (inv.paidAmount > 0) text += `*المدفوع:* ${fmt(inv.paidAmount)} ${CUR}\n`;
      if (t.materialsDue > 0) text += `*خامات مستحقة على العميل:* ${fmt(t.materialsDue)} ${CUR}\n`;
-@@ -4060,8 +4149,11 @@
+@@ -4060,8 +4169,11 @@
      else copyFallback();
    }
  
@@ -906,7 +1082,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
    }
  
    /* ---------------- النسخ الاحتياطي ---------------- */
-@@ -4087,7 +4179,7 @@
+@@ -4087,7 +4199,7 @@
    function exportBackupJSON() {
      syncLinkedInvoices();
      downloadJSON(Object.assign({}, appData, { app: 'hesabaty', backupVersion: 3, exportedAt: new Date().toISOString(), customers, settings, matLists }),
@@ -915,7 +1091,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      showAppToast('✔️ تم تنزيل النسخة الكاملة (الفواتير + النوتة + كشوفات الخامات)');
    }
    // نسخة النوتة فقط
-@@ -4195,11 +4287,13 @@
+@@ -4195,11 +4307,13 @@
        applyBtn.classList.toggle('hidden', !appUpdate);
        dot.classList.toggle('warn', !!appUpdate);
        rollBtn.classList.add('hidden');
@@ -930,7 +1106,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
        return;
      }
      if (IS_BETA) {
-@@ -4390,7 +4484,7 @@
+@@ -4390,7 +4504,7 @@
      if (state === 'start') txt.textContent = 'بيبدأ التحميل...';
      else if (state === 'progress') txt.textContent = `جاري التحميل ${Math.round(pct)}%`;
      else if (state === 'install') { txt.textContent = 'تم التحميل ✓ — اضغط «تثبيت» في الشاشة اللي ظهرت'; btn.disabled = false; btn.innerHTML = `${icon('download')} تثبيت التحديث`; }
@@ -939,7 +1115,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      else if (state === 'failed') { txt.textContent = 'التحميل وقف — تأكد من الإنترنت وجرب تاني'; btn.disabled = false; }
    };
    // يستدعيها التطبيق كل ما ترجع له
-@@ -4398,7 +4492,6 @@
+@@ -4398,7 +4512,6 @@
  
    function initServiceWorker() {
      if (IN_APP) { console.info('HESABATY_READY ' + APP_VERSION + ' app=' + appVersion()); setTimeout(() => checkAppUpdate(false), 1500); renderUpdateUI(); return; }
@@ -947,7 +1123,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      if (IS_BETA || !('serviceWorker' in navigator)) { renderUpdateUI(); return; }
      navigator.serviceWorker.addEventListener('message', e => {
        if (e.data && e.data.type === 'VERSION_AVAILABLE') evaluateUpdate(false);
-@@ -4419,5 +4512,6 @@
+@@ -4419,5 +4532,6 @@
    initApp();
    initServiceWorker();
  </script>
@@ -1041,7 +1217,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
 +   الـ listener ده متسجّل قبل listener القسم، فبيرد على طلبات Shared-Assets بس. */
 +const AZ_SHARED_CACHE = "hesabaty-arzaqi-shared"; // باسم القسم، علشان كاش كل قسم يفضل منفصل
 +const AZ_SHARED_PATH = new URL("../../Shared-Assets/", self.location).pathname;
-+const AZ_SHARED_FILES = ["section-theme.css", "invoice.js", "invoice.css", "crew.js", "crew.css", "guide.js", "guide.css", "arzoqi-wordmark-light.png",
++const AZ_SHARED_FILES = ["section-theme.css", "invoice.js", "invoice.css", "crew.js", "crew.css", "guide.js", "guide.css", "materials.js", "materials.css", "arzoqi-wordmark-light.png",
 +  "../fonts/arzoqi-fonts.css", "../images/developer.jpg", "../fonts/cairo-arabic.woff2", "../fonts/cairo-latin.woff2", "../fonts/cairo-latin-ext.woff2", "../fonts/inter-latin-wght-normal.woff2", "../fonts/inter-latin-ext-wght-normal.woff2",
 +  "../fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2", "../fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2",
 +  "../fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2", "../fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2"]
@@ -1078,7 +1254,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
 +});
 --- Electrical/version.json
 +++ Trade-Modules/Electrical/version.json
-@@ -1,10 +1,17 @@
+@@ -1,10 +1,18 @@
  {
 -  "version": "2.4.1",
 -  "date": "2026-11-15",
@@ -1089,6 +1265,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
 -    "زرار حذف جنب كل كشف خامات",
 -    "بيسألك قبل الحذف عشان مفيش حاجة تتمسح بالغلط",
 -    "لو الفاتورة أو الكشف مربوط بعميل، بيتشال من نوتته تلقائي"
++    "«قايمة خاماتي»: سجّل خاماتك مرة واحدة بمقاسها وماركتها ووحدتها، وأول ما تكتب اسم خامة في كشف الخامات تطلعلك وتختارها فتتملي كل الخانات — ووحدات العدّ والكمية بتاعة المهنة",
 +    "إصلاحات: اسمك في الترحيب والواتساب بييجي من «بياناتي»، القسم بيبدأ من غير فاتورة فاضية، زرار اللوجو في المعاينة بيشتغل على طول، واتساب بيتفتح على رقم العميل، والبند الإضافي من غير عدد بيتحسب واحد",
 +    "شكل جديد عصري: ألوان أفتح وأهدى، شريط علوي فاتح، كروت وأزرار أنعم، وشريط تنقل سفلي أنضف — في الفاتح والليلي (نفس الشاشات والوظايف بالظبط)",
 +    "«أسعاري» من الإعدادات: أي فاتورة جديدة بتبدأ بسعر النقطة ومتر البروفايل وبروفايل المحارة اللي حددتهم (وبيتعدّلوا من جوه الفاتورة)",

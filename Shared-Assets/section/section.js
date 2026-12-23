@@ -14,6 +14,8 @@ const T = window.AZ_TRADE;
 const SECTION_VERSION = '3.1.0';
 // داخل تطبيق أندرويد: الجسر الأصلي متاح باسم HesabatyApp
 const IN_APP = !!(window.HesabatyApp && typeof window.HesabatyApp.versionName === 'function');
+// «قايمة خاماتي» في ملف لوحده (Shared-Assets/brand/materials.js): لو ما اتحملش لأي سبب، الفواتير والكشوفات بتشتغل عادي من غيره
+const MatLib = window.MatLib || new Proxy({}, { get: () => () => undefined });
 let printJobName = 'أرزقي';
 if (IN_APP) {
   // روابط واتساب وفيسبوك تفتح في تطبيقاتها، والطباعة عن طريق أندرويد (حفظ PDF أو طابعة)
@@ -219,7 +221,7 @@ function countWord(n, forms) {
 const UNIT_MANY = { 'نقطة': 'نقاط', 'خط': 'خطوط', 'صاعد': 'صواعد', 'جهاز': 'أجهزة', 'حامل': 'حوامل', 'قطعة': 'قطع', 'فتحة': 'فتحات', 'باب': 'أبواب', 'شباك': 'شبابيك', 'درجة': 'درجات',
   'يوم': 'أيام', 'يومية': 'يوميات', 'ساعة': 'ساعات', 'نقلة': 'نقلات', 'مشوار': 'مشاوير', 'زيارة': 'زيارات', 'لوح': 'ألواح', 'كاميرا': 'كاميرات', 'طبق': 'أطباق', 'عتب': 'أعتاب',
   'كابينة': 'كبائن', 'فحص': 'فحوصات', 'غرفة': 'غرف', 'طقم': 'أطقم', 'ألف طوبة': 'آلاف طوبة',
-  'لفة': 'لفات', 'علبة': 'علب', 'كرتونة': 'كراتين', 'شيكارة': 'شكاير', 'كيس': 'أكياس', 'عود': 'عيدان', 'بلوكة': 'بلوكات', 'بستلة': 'بستلات', 'جالون': 'جوالين', 'جركن': 'جراكن', 'أنبوبة': 'أنابيب', 'أسطوانة': 'أسطوانات' };
+  'لفة': 'لفات', 'علبة': 'علب', 'كرتونة': 'كراتين', 'شيكارة': 'شكاير', 'كيس': 'أكياس', 'عود': 'عيدان', 'بلوكة': 'بلوكات', 'بستلة': 'بستلات', 'جالون': 'جوالين', 'جركن': 'جراكن', 'أنبوبة': 'أنابيب', 'أسطوانة': 'أسطوانات', 'بكرة': 'بكرات' };
 function qtyUnit(n, unit) {
   n = Number(n) || 0;
   const r = n % 100, many = Number.isInteger(n) && r >= 3 && r <= 10;
@@ -1598,7 +1600,7 @@ function saveCustomers() {
 function loadSettings() {
   try { const raw = localStorage.getItem(SETTINGS_KEY); if (raw) settings = Object.assign(settings, JSON.parse(raw)); } catch (e) {}
 }
-function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {} }
+function saveSettings() { MatLib.keep(); try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {} }
 function getCustomer(id) { return customers.find(c => c.id === id) || null; }
 // فواتير العميل المرتبطة (الأقدم أولاً)
 function linkedInvoices(customerId) { return appData.invoices.filter(i => i.customerId === customerId).slice().reverse(); }
@@ -2160,6 +2162,7 @@ function matListName(l) { return l.clientName || (l.customerId && getCustomer(l.
 
 /* ---------- قائمة الكشوفات ---------- */
 function renderMatLists() {
+  MatLib.badge();
   let mineTotal = 0, mine = 0, cust = 0;
   matLists.forEach(l => { if (l.buyer === 'me') { mine++; mineTotal += matListStats(l).total; } else if (l.buyer === 'customer') cust++; });
   document.getElementById('matHeroTotal').textContent = fmt(mineTotal);
@@ -2240,6 +2243,7 @@ function renderMatPage() {
       <div class="card-title"><div class="t-ic">${icon('list')}</div><h2>الخامات المطلوبة</h2><span class="tag" id="mlCount">0</span></div>
       <div id="mlItems"></div>
       <button type="button" class="btn btn-accent" id="btnAddMatItem" style="margin-top:10px" onclick="openMatItem(null)">${icon('plus')} إضافة خامة</button>
+      <button type="button" class="btn btn-soft" id="btnPickLib" onclick="MatLib.open(true)">${icon('layers')} اختار من قايمة خاماتي</button>
     </div>
 
     <div id="mlTotals"></div>
@@ -2364,10 +2368,12 @@ function setMatBuyer(b) {
   if (!l || l.buyer === b) return;
   const apply = () => {
     l.buyer = b;
+    const known = b === 'me' ? MatLib.fillPrices(l) : 0;
     touchMatList(l, false);
     applyMatLedgerSync();
     renderMatPage();
-    if (b === 'me') showAppToast(l.items.length ? 'اكتب سعر كل خامة في الخانة اللي جنبها' : 'ضيف الخامات واكتب سعر كل واحدة');
+    if (known) showAppToast('حطّينا آخر أسعارك من «قايمة خاماتي» — راجعها');
+    else if (b === 'me') showAppToast(l.items.length ? 'اكتب سعر كل خامة في الخانة اللي جنبها' : 'ضيف الخامات واكتب سعر كل واحدة');
   };
   const led = matListLedgerAmount(l);
   if (b !== 'me' && led.sum > 0 && led.holder) {
@@ -2408,6 +2414,7 @@ function onMatPriceInput(itemId, value) {
   const it = l && l.items.find(x => x.id === itemId);
   if (!it) return;
   it.price = Math.max(0, parseFloat(value) || 0);
+  MatLib.learnPrice(it);
   const tot = document.getElementById('mlRowTot-' + itemId);
   if (tot) tot.textContent = `= ${fmt(matItemTotal(it))} ${CUR}`;
   const tv = document.getElementById('mlTotalVal');
@@ -2492,20 +2499,12 @@ function deleteMatList(id) {
 
 /* ---------- إضافة / تعديل خامة ---------- */
 function initMatItemSheet() {
-  const chips = document.getElementById('matChips');
-  chips.innerHTML = MATS.map(m => `<button type="button" class="chip" data-name="${esc(m.n)}" data-unit="${esc(m.u)}">${esc(m.n)}</button>`).join('');
-  chips.addEventListener('click', e => {
-    const b = e.target.closest('.chip');
-    if (!b) return;
-    document.getElementById('miName').value = b.dataset.name;
-    setMatItemUnit(b.dataset.unit);
-    updateMatItemForm();
-  });
+  MatLib.init({ presets: MATS, units: MAT_UNITS });
   const wire = document.getElementById('miWireChips');
   wire.addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { document.getElementById('miSpec').value = b.dataset.v; updateMatItemForm(); } });
   document.getElementById('matItemSheet').addEventListener('input', updateMatItemLive);
 }
-function setMatItemUnit(u) { matItemUnit = u; renderUnitChips('miUnits', MAT_UNITS.includes(u) ? MAT_UNITS : MAT_UNITS.concat(u), matItemUnit, setMatItemUnit); updateMatItemLive(); }
+function setMatItemUnit(u) { matItemUnit = u; MatLib.unitChips('miUnits', matItemUnit, setMatItemUnit); updateMatItemLive(); }
 function updateMatItemForm() {
   const rule = sizeRule(document.getElementById('miName').value);
   document.getElementById('miSpecLabel').innerHTML = rule ? esc(rule.label + (rule.suffix ? ` (${rule.suffix})` : '')) : 'المقاس / المواصفات <span class="hint">(اختياري)</span>';
@@ -2543,10 +2542,13 @@ function openMatItem(id) {
   document.getElementById('deleteMatItemBtn').classList.toggle('hidden', !it);
   setMatItemUnit(it ? it.unit : 'عدد');
   updateMatItemForm();
+  MatLib.onOpen(it);
   openOverlay('matItem');
   editingMatItemId = it ? it.id : null;
 }
-function saveMatItem() {
+// again: احفظ وافتح الفورم على طول لخامة تانية
+function saveMatItem(again) {
+  if (MatLib.saving(again === true)) return;
   const l = curMatList();
   if (!l) return;
   const name = document.getElementById('miName').value.trim();
@@ -2555,15 +2557,17 @@ function saveMatItem() {
     spec: document.getElementById('miSpec').value.trim(), note: document.getElementById('miNote').value.trim() };
   if (l.buyer === 'me') data.price = num('miPrice');
   const existing = editingMatItemId ? l.items.find(x => x.id === editingMatItemId) : null;
-  if (existing) Object.assign(existing, data);
-  else l.items.push(Object.assign({ id: uid('i'), price: 0 }, data));
+  const item = existing ? Object.assign(existing, data) : Object.assign({ id: uid('i'), price: 0 }, data);
+  if (!existing) l.items.push(item);
+  const kept = MatLib.onSave(item);
   touchMatList(l, false);
   applyMatLedgerSync();
   renderMatItems();
-  closeOverlay();
-  showAppToast(existing ? '✔️ تم تحديث الخامة' : `✔️ تمت إضافة "${name}"`);
+  if (again === true) { openMatItem(null); MatLib.focusName(); } else closeOverlay();
+  showAppToast(existing ? '✔️ تم تحديث الخامة' : `✔️ تمت إضافة "${name}"${kept}`);
 }
 function deleteMatItem() {
+  if (MatLib.removing()) return;
   const l = curMatList();
   const id = editingMatItemId;
   if (!l || !id) return;

@@ -48,6 +48,7 @@
     { part: 2, t: 'تسجيل دفعة', d: 'أي فلوس استلمتها من عميل بتنزل في النوتة.', el: '#qPay' },
     { part: 2, t: 'زرار +', d: 'من أي مكان: فاتورة، كشف خامات، دفعة، أو عميل جديد.', el: '#navPlus' },
     { part: 2, t: 'الفواتير', d: 'كل الفواتير وكشوف الخامات.', el: '#navBtn-docs' },
+    { part: 2, since: 2, t: 'قايمة خاماتي', d: 'سجّل خاماتك مرة واحدة بمقاسها وماركتها ووحدتها، وأول ما تكتب اسم خامة في أي كشف تطلعلك وتختارها بضغطة.', el: '#openMatLib', pre: [['eval', () => switchView('materials')], wait] },
     { part: 2, t: 'العملاء (النوتة)', d: 'حساب كل عميل: الفواتير والدفعات والمتبقي واليومية.', el: '#navBtn-ledger' },
     { part: 2, t: 'بياناتك في الفواتير', d: 'الاسم والتليفون واللوجو هنا بيظهروا في فواتير القسم ده، واللي فاضي بيتاخد من «بيانات الصنايعي» في الإعدادات.', el: '#techName', pre: [['click', '#navBtn-more'], wait] },
     { part: 2, t: T.classic.title, d: `${T.classic.sub} — كله لسه موجود من هنا، بنفس شكله وبياناته.`, el: '#openClassic' },
@@ -55,7 +56,7 @@
   );
   // الشرح بياخد نسخة من بيانات القسم قبل المثال، فبيستنى نقل الشغل القديم يخلص الأول
   sectionReady.then(() => ArzoqiGuide.define({
-    id: T.id + '_u1', name: T.tag, version: 1, keys: [T.keys], more: '#view-more', home, steps,
+    id: T.id + '_u1', name: T.tag, version: 2, keys: [T.keys], more: '#view-more', home, steps,
     layered: () => !!(history.state && history.state.ovDepth > 0)
   }));
 })();

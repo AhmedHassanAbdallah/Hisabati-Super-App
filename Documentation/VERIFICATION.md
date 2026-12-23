@@ -782,3 +782,30 @@ with only names and calculation methods differing — without replacing the proj
   * The unified pages were also run from an obfuscated copy (the way the Android build ships them) with the same results.
 * **Trial build:** `.github/workflows/android-preview.yml` builds «أرزقي تجريبي» (`com.ahmedhassan.arzaqi.preview`) next to the real app — see `ANDROID-STANDALONE.md`.
 * `tools/verify-integrity.sh`: the plastering original is now compared with the exact commit that was copied (`ac46676`); its local clone was empty when the first snapshot was taken.
+
+## 45. 3.1.0 — saved materials list («قايمة خاماتي») and units per trade (same trial branch)
+
+Request: in every section, keep a list of all the materials the craftsman uses, with their description and size; while writing a materials
+list, typing a name should offer the saved materials with that name, and choosing one should fill every field; and each trade should have its
+own counting and quantity units.
+
+* **New shared file** `Shared-Assets/brand/materials.js` + `.css`, used by Electrical's own page and by the engine of the other 13 sections. Each
+  section keeps its own list inside its settings (`settings.matLib`).
+  * Card «قايمة خاماتي» in the materials tab → list with search, add, edit, delete. Several sizes can be saved in one go (ready sizes, or typed with commas).
+  * While typing a name in a materials list: matching saved materials appear under the field; choosing one fills name, size, brand, unit, note and
+    (only when the craftsman is the buyer) the last price, then moves to the quantity.
+  * «اختار من قايمة خاماتي» inside a list: tick several materials, set quantities, add them all. An item already in the list gets its quantity increased.
+  * A new material typed in a list is saved to the list too (a switch turns this off). Older lists can be added once with one tap.
+* **Units:** each trade's `matUnits` were reviewed and are shown in two groups, «وحدات العدّ» and «وحدات الكمية», plus «+ وحدة تانية» for any other unit.
+  A ready material name sets its usual unit (cement → bag, tiles → m²). Electrical got ready sizes for breakers, panels and spots; Painting for sandpaper and brushes.
+* **Found and fixed on the way**
+  * The number on the «كشوفات الخامات» tab dropped to a second line on 320 px phones (both in Electrical and in the engine).
+  * The units row in the engine's forms sat 8 px higher than Electrical's.
+  * If the new file failed to load, the whole section would have stopped; now invoices and lists keep working without it.
+* **Not touched:** package name, signing, Google sign-in, permissions, `backup.js` / `cloud.js` / `config.js`, section icons.
+* **Tests**
+  * New `tests/materials.e2e.js`: 49 checks in each of the 14 sections (686), all by tapping and typing — saving, several sizes, no duplicates whatever
+    the spelling (أ/ا، ة/ه، Arabic digits), suggestions, filled fields, picking with quantities, prices and totals, units, reopening, the section's
+    copy, the whole-app backup, 320/360 px, dark mode, and a 400 px high screen (keyboard open).
+  * `tests/sections-same.e2e.js` now also compares the new screens and the margins with Electrical, and reports where a section stopped instead of ending the run.
+  * Every other end-to-end test was run again, and the new tests also passed on an obfuscated copy like the one in the Android build.

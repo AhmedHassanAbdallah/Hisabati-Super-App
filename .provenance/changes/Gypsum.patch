@@ -1,6 +1,6 @@
 --- /dev/null
 +++ Trade-Modules/Gypsum/app.html
-@@ -0,0 +1,40 @@
+@@ -0,0 +1,41 @@
 +<!DOCTYPE html>
 +<html lang="ar" dir="rtl">
 +<head>
@@ -33,6 +33,7 @@
 +  <link rel="stylesheet" href="../../Shared-Assets/brand/section-theme.css">
 +  <script src="../../Shared-Assets/brand/invoice.js"></script>
 +  <link rel="stylesheet" href="../../Shared-Assets/brand/guide.css"><script src="../../Shared-Assets/brand/guide.js"></script>
++  <link rel="stylesheet" href="../../Shared-Assets/brand/materials.css"><script src="../../Shared-Assets/brand/materials.js"></script>
 +</head>
 +<body>
 +<script src="./trade.js"></script>
@@ -586,7 +587,7 @@ Binary files Gypsum/icons/icon-maskable-512.png and Trade-Modules/Gypsum/icons/i
 +   الـ listener ده متسجّل قبل listener القسم، فبيرد على طلبات Shared-Assets بس. */
 +const AZ_SHARED_CACHE = "hgyp-arzaqi-shared"; // باسم القسم، علشان كاش كل قسم يفضل منفصل
 +const AZ_SHARED_PATH = new URL("../../Shared-Assets/", self.location).pathname;
-+const AZ_SHARED_FILES = ["../section/section.css", "../section/section.js", "../section/section-guide.js", "../section/old-data.js", "section-theme.css", "invoice.js", "invoice.css", "crew.js", "crew.css", "guide.js", "guide.css", "arzoqi-wordmark-light.png",
++const AZ_SHARED_FILES = ["../section/section.css", "../section/section.js", "../section/section-guide.js", "../section/old-data.js", "section-theme.css", "invoice.js", "invoice.css", "crew.js", "crew.css", "guide.js", "guide.css", "materials.js", "materials.css", "arzoqi-wordmark-light.png",
 +  "../fonts/arzoqi-fonts.css", "../fonts/cairo-arabic.woff2", "../fonts/cairo-latin.woff2", "../fonts/cairo-latin-ext.woff2", "../fonts/inter-latin-wght-normal.woff2", "../fonts/inter-latin-ext-wght-normal.woff2",
 +  "../fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2", "../fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2",
 +  "../fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2", "../fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2"]
@@ -702,7 +703,7 @@ Binary files Gypsum/icons/icon-maskable-512.png and Trade-Modules/Gypsum/icons/i
 +  works: [['سقف جبسون بورد', 'م²'], ['سقف بلاطات 60×60', 'م²'], ['قاطوع جبسون بورد', 'م²'], ['تجليد حوائط', 'م²'], ['بيت نور', 'متر'], ['تركيب كرانيش', 'متر'], ['بانوهات', 'متر'], ['تركيب روزتة'], ['مكتبة جبس', 'مقطوعية'], ['ترميم سقف', 'مقطوعية'], ['يومية صنايعي', 'يوم']],
 +  itemUnits: ['عدد', 'م²', 'متر', 'يوم', 'مقطوعية'],
 +  mats: [['ألواح جبسون بورد عادي', 'لوح'], ['ألواح مقاوم رطوبة', 'لوح'], ['ألواح مقاوم حريق', 'لوح'], ['بلاطة 60×60', 'كرتونة'], ['مين تشانل', 'عود'], ['فورنج تشانل', 'عود'], ['أوميجا', 'عود'], ['زاوية حائط', 'عود'], ['يو تراك', 'عود'], ['سي ستاد', 'عود'], ['كورنر بيد', 'عود'], ['علاقات', 'علبة'], ['مسامير جبسون بورد', 'علبة'], ['معجون فواصل', 'شيكارة'], ['شريط فواصل', 'لفة'], ['صوف صخري', 'لفة'], ['جبس بلدي', 'شيكارة'], ['كرنيش', 'متر'], ['روزتة'], ['فيشر ومسامير', 'علبة']],
-+  matUnits: ['لوح', 'عود', 'عدد', 'متر', 'علبة', 'كرتونة', 'شيكارة', 'لفة', 'كيلو'],
++  matUnits: ['لوح', 'عود', 'عدد', 'علبة', 'كرتونة', 'شيكارة', 'لفة', 'قطعة', 'متر', 'م²', 'كيلو'],
 +  matSizes: [{ test: /ألواح|لوح/, label: 'السُمك', suffix: 'مم', values: ['9.5', '12.5', '15'], ph: '12.5' }],
 +  matSpecPh: '12.5 مم، طول 3 متر', matTxnPh: 'ألواح وتشانل ومعجون',
 +  guide: {
@@ -714,7 +715,7 @@ Binary files Gypsum/icons/icon-maskable-512.png and Trade-Modules/Gypsum/icons/i
 +};
 --- Gypsum/version.json
 +++ Trade-Modules/Gypsum/version.json
-@@ -1,11 +1,17 @@
+@@ -1,11 +1,18 @@
  {
 -  "version": "1.0.0",
 -  "date": "2026-11-17",
@@ -726,6 +727,7 @@ Binary files Gypsum/icons/icon-maskable-512.png and Trade-Modules/Gypsum/icons/i
 -    "حاسبات الجبس البلدي والكرانيش والبانوهات والروزتات",
 -    "مشروعات وعملاء ومخزون وعمال ومصروفات ونوتة",
 -    "فواتير ومقايسات وعروض أسعار ومستخلصات وتقارير أرباح PDF"
++    "«قايمة خاماتي»: سجّل خاماتك مرة واحدة بمقاسها وماركتها ووحدتها، وأول ما تكتب اسم خامة في كشف الخامات تطلعلك وتختارها فتتملي كل الخانات — ووحدات العدّ والكمية بتاعة المهنة",
 +    "القسم بقى بنفس شكل قسم الكهرباء: نفس الصفحات والخطوات والفاتورة والنوتة وكشف الخامات — والمسميات وطرق الحساب بتاعة المهنة. شغلك القديم بيتنقل لوحده، والشكل القديم وكل أدواته موجودين في «المزيد»",
 +    "شكل جديد عصري: ألوان أفتح وأهدى، شريط علوي فاتح، كروت وأزرار أنعم، وشريط تنقل سفلي أنضف — في الفاتح والليلي (نفس الشاشات والوظايف بالظبط)",
 +    "«أسعاري» من الإعدادات: أي بند جديد (يدوي أو من الحاسبات) بيبدأ بسعر مصنعيتك للقسم وطريقة الحساب",

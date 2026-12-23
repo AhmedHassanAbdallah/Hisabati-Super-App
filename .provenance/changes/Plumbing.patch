@@ -1,6 +1,6 @@
 --- /dev/null
 +++ Trade-Modules/Plumbing/app.html
-@@ -0,0 +1,40 @@
+@@ -0,0 +1,41 @@
 +<!DOCTYPE html>
 +<html lang="ar" dir="rtl">
 +<head>
@@ -33,6 +33,7 @@
 +  <link rel="stylesheet" href="../../Shared-Assets/brand/section-theme.css">
 +  <script src="../../Shared-Assets/brand/invoice.js"></script>
 +  <link rel="stylesheet" href="../../Shared-Assets/brand/guide.css"><script src="../../Shared-Assets/brand/guide.js"></script>
++  <link rel="stylesheet" href="../../Shared-Assets/brand/materials.css"><script src="../../Shared-Assets/brand/materials.js"></script>
 +</head>
 +<body>
 +<script src="./trade.js"></script>
@@ -659,7 +660,7 @@ Binary files Plumbing/icons/icon-maskable-512.png and Trade-Modules/Plumbing/ico
 +   الـ listener ده متسجّل قبل listener القسم، فبيرد على طلبات Shared-Assets بس. */
 +const AZ_SHARED_CACHE = "hesabati-plumbing-arzaqi-shared"; // باسم القسم، علشان كاش كل قسم يفضل منفصل
 +const AZ_SHARED_PATH = new URL("../../Shared-Assets/", self.location).pathname;
-+const AZ_SHARED_FILES = ["../section/section.css", "../section/section.js", "../section/section-guide.js", "../section/old-data.js", "section-theme.css", "invoice.js", "invoice.css", "crew.js", "crew.css", "guide.js", "guide.css", "arzoqi-wordmark-light.png",
++const AZ_SHARED_FILES = ["../section/section.css", "../section/section.js", "../section/section-guide.js", "../section/old-data.js", "section-theme.css", "invoice.js", "invoice.css", "crew.js", "crew.css", "guide.js", "guide.css", "materials.js", "materials.css", "arzoqi-wordmark-light.png",
 +  "../fonts/arzoqi-fonts.css", "../images/developer.jpg", "../fonts/cairo-arabic.woff2", "../fonts/cairo-latin.woff2", "../fonts/cairo-latin-ext.woff2", "../fonts/inter-latin-wght-normal.woff2", "../fonts/inter-latin-ext-wght-normal.woff2",
 +  "../fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2", "../fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2",
 +  "../fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2", "../fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2"]
@@ -816,7 +817,7 @@ Binary files Plumbing/icons/icon-maskable-512.png and Trade-Modules/Plumbing/ico
 +  works: [['تأسيس حمام', 'مقطوعية'], ['تأسيس مطبخ', 'مقطوعية'], ['تشطيب حمام', 'مقطوعية'], ['تركيب خلاط'], ['تركيب حوض'], ['تركيب قاعدة حمام'], ['تركيب سخان'], ['تركيب طلمبة'], ['تركيب خزان'], ['تركيب فلتر'], ['تسليك صرف', 'مقطوعية'], ['كشف تسريب', 'زيارة'], ['تغيير محبس'], ['زيارة كشف', 'زيارة'], ['يومية سباك', 'يوم']],
 +  itemUnits: ['عدد', 'نقطة', 'متر', 'زيارة', 'يوم', 'مقطوعية'],
 +  mats: [['مواسير تغذية PPR', 'عود'], ['مواسير صرف PVC', 'عود'], ['كوع'], ['تيه'], ['جلبة'], ['مخفض'], ['نبل'], ['محبس'], ['محبس زاوية'], ['سيفون'], ['بيبة / صفاية أرضي'], ['خلاط'], ['حوض'], ['قاعدة حمام'], ['شطاف'], ['سخان'], ['طلمبة'], ['خزان'], ['أفيز'], ['تيفلون', 'لفة'], ['لزق PVC', 'علبة'], ['سيليكون', 'أنبوبة']],
-+  matUnits: ['عدد', 'عود', 'متر', 'طقم', 'لفة', 'علبة', 'أنبوبة', 'كرتونة'],
++  matUnits: ['عدد', 'عود', 'طقم', 'لفة', 'علبة', 'أنبوبة', 'كرتونة', 'قطعة', 'شيكارة', 'متر', 'كيلو'],
 +  matSizes: [
 +    { test: /صرف|PVC/i, label: 'القطر', suffix: 'بوصة', values: ['1.5', '2', '3', '4', '6'], ph: '4' },
 +    { test: /مواسير|ماسورة|كوع|تيه|جلبة|محبس|نبل|مخفض/, label: 'القطر', suffix: 'مم', values: ['20', '25', '32', '40', '50', '63'], ph: '25' }
@@ -832,7 +833,7 @@ Binary files Plumbing/icons/icon-maskable-512.png and Trade-Modules/Plumbing/ico
 +};
 --- Plumbing/version.json
 +++ Trade-Modules/Plumbing/version.json
-@@ -1,10 +1,17 @@
+@@ -1,10 +1,18 @@
  {
 -  "version": "1.0.0",
 -  "date": "2026-11-15",
@@ -843,6 +844,7 @@ Binary files Plumbing/icons/icon-maskable-512.png and Trade-Modules/Plumbing/ico
 -    "الحساب بالنقطة والحمام والمطبخ والمتر والقطعة واليومية والمقاولة والزيارة والمتر المكعب والمراحل",
 -    "حاسبات النقاط والحمامات والمطابخ والمواسير والوصلات والخزانات والحفر",
 -    "العملاء والمشروعات وسجل الصيانة والخامات والعمال والمصروفات والأرباح"
++    "«قايمة خاماتي»: سجّل خاماتك مرة واحدة بمقاسها وماركتها ووحدتها، وأول ما تكتب اسم خامة في كشف الخامات تطلعلك وتختارها فتتملي كل الخانات — ووحدات العدّ والكمية بتاعة المهنة",
 +    "القسم بقى بنفس شكل قسم الكهرباء: نفس الصفحات والخطوات والفاتورة والنوتة وكشف الخامات — والمسميات وطرق الحساب بتاعة المهنة. شغلك القديم بيتنقل لوحده، والشكل القديم وكل أدواته موجودين في «المزيد»",
 +    "شكل جديد عصري: ألوان أفتح وأهدى، شريط علوي فاتح، كروت وأزرار أنعم، وشريط تنقل سفلي أنضف — في الفاتح والليلي (نفس الشاشات والوظايف بالظبط)",
 +    "«أسعاري» من الإعدادات بيفتح قايمة أسعار القسم على طول",

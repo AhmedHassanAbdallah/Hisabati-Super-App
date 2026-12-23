@@ -156,5 +156,8 @@ Electrical itself is the reference and still runs from its own `index.html`.
 * On first open the engine copies the old section's customers, invoices, payments, material lists and typed prices into the new keys
   (`old-data.js`), using the old section's own calculators so every total stays the same. Old keys are read, never written.
 * The old section page is still there, reachable from «المزيد» ← «القسم بشكله القديم».
+* The saved materials list («قايمة خاماتي») is one shared file, `Shared-Assets/brand/materials.js` + `.css`, loaded in `<head>` by Electrical's
+  `index.html` and by every `app.html`. It keeps its data inside the section's own settings (`settings.matLib`), so backup, restore and
+  factory reset needed no change. If the file does not load, the section still works without it.
 * Each section's service worker lists `app.html`, `trade.js` and the engine files; `tools/section-pages.js --check` and
   `tools/bump-sections.js --check` keep the generated pages and version numbers in step.

@@ -1,0 +1,58 @@
+/*
+ * أرزقي | Arzoqi — «قايمة خاماتي»: كارت القايمة، وصفحتها، والاقتراحات في فورم الخامة، ووحدات العدّ والكمية.
+ * باقي الشكل (الكروت والأزرار والصفوف) من ستايل القسم نفسه.
+ */
+.lib-open { margin-bottom: 12px; background: var(--surface); border: 1.5px solid var(--border); border-radius: 16px; box-shadow: var(--shadow-sm); }
+.lib-open .a-ic svg { width: 21px; height: 21px; }
+.lib-t { flex: 1; min-width: 0; }
+.lib-n { flex-shrink: 0; min-width: 30px; text-align: center; background: var(--accent-soft); color: var(--orange-600); border-radius: 99px; padding: 2px 10px; font-size: .82rem; font-weight: 900; }
+.lib-n:empty { display: none; }
+#btnPickLib { margin-top: 8px; }
+
+#libPage { z-index: 160; }
+#libPage.has-bar .container { padding-bottom: calc(104px + var(--safe-b, 0px)); }
+#libAdd { margin-bottom: 12px; }
+.lib-card { padding-top: 6px; padding-bottom: 6px; }
+.lib-tip { text-align: center; }
+.lib-old p { font-size: .88rem; line-height: 1.7; margin: 0 0 10px; }
+.lib-old .btn { width: 100%; }
+.lib-spec { color: var(--primary); font-weight: 900; unicode-bidi: isolate; }
+.lib-row .m-qty { flex-shrink: 0; }
+.lib-row.pick { flex-wrap: wrap; cursor: pointer; }
+.lib-row.pick.on { background: var(--primary-soft); border-radius: 13px; border-bottom-color: transparent; margin-inline: -8px; padding-inline: 10px; }
+.lib-check { width: 26px; height: 26px; flex-shrink: 0; border: 2px solid var(--border); border-radius: 9px; background: var(--surface-2); color: transparent; display: grid; place-items: center; }
+.lib-check svg { width: 16px; height: 16px; stroke-width: 3; }
+.lib-row.on .lib-check { background: var(--primary); border-color: var(--primary); color: var(--surface); }
+.lib-in { font-size: .72rem; font-weight: 800; color: var(--success); }
+.lib-row .stepper { flex: 1 0 100%; background: var(--surface); }
+.lib-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2; padding: 10px 16px calc(12px + var(--safe-b, 0px)); background: var(--surface); border-top: 1px solid var(--border); box-shadow: 0 -6px 20px rgba(11,27,51,.08); }
+.lib-bar .btn { max-width: 688px; margin: 0 auto; }
+
+/* الاقتراحات تحت اسم الخامة */
+#miSuggest { max-height: 252px; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; border-color: var(--primary); }
+#miSuggest .s-h { position: sticky; top: 0; padding: 6px 12px; font-size: .72rem; font-weight: 800; color: var(--primary); background: var(--primary-soft); background: linear-gradient(var(--primary-soft), var(--primary-soft)), var(--surface); }
+#miSuggest button { padding: 8px 12px; }
+#miSuggest .s-tx { flex: 1; min-width: 0; }
+#miSuggest .s-tx b { display: block; font-weight: 800; overflow-wrap: anywhere; }
+#miSuggest .s-tx small { overflow-wrap: anywhere; }
+#miSuggest .m-qty { flex-shrink: 0; background: var(--primary-soft); color: var(--primary); font-weight: 900; font-size: .76rem; border-radius: 10px; padding: 3px 9px; white-space: nowrap; }
+#matChips .chip.mine { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+
+/* وحدات المهنة: عدّ وكمية */
+.unit-chips .u-group { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.u-group .u-t { flex: 1 0 100%; font-size: .72rem; font-weight: 800; color: var(--muted); margin-top: 2px; }
+.u-group .u-add { border-style: dashed; color: var(--muted); }
+.u-new { flex: 1 0 100%; min-width: 0; display: flex; gap: 6px; }
+.u-new input { flex: 1; height: 38px; padding: 0 12px; font-size: .9rem; }
+.u-new .btn { flex-shrink: 0; }
+
+/* الفورم وهو مفتوح على القايمة: من غير كمية، والسعر «آخر سعر» */
+.lib-only { display: none !important; }
+#matItemSheet.lib .lib-only:not(.hidden) { display: block !important; }
+#matItemSheet.lib .lib-hide, #matItemSheet.lib .lib-qty { display: none; }
+#matItemSheet.lib .row-2 { grid-template-columns: 1fr; }
+.lib-keep { padding: 2px 2px 12px; }
+.lib-known { display: flex; align-items: center; gap: 6px; padding: 0 2px 12px; font-size: .82rem; font-weight: 800; color: var(--success); }
+.lib-known svg { width: 17px; height: 17px; flex-shrink: 0; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lib-n { color: var(--orange-400); } }
+:root[data-theme="dark"] .lib-n { color: var(--orange-400); }

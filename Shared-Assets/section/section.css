@@ -412,6 +412,7 @@ body.in-editor .toast { bottom: calc(80px + var(--safe-b) + 14px); }
 .docs-seg { margin-bottom: 12px; }
 .seg-count { display: inline-grid; place-items: center; min-width: 22px; height: 20px; padding: 0 6px; border-radius: 99px; background: rgba(127,167,230,.18); font-size: .72rem; margin-inline-start: 4px; }
 .segmented button.on .seg-count { background: rgba(255,255,255,.2); }
+@media (max-width: 345px) { .docs-seg { grid-template-columns: 1fr 1.3fr; } .docs-seg button { font-size: .82rem; padding: 0 2px; white-space: nowrap; } }
 .filter-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; scrollbar-width: none; }
 .filter-chips::-webkit-scrollbar { display: none; }
 .filter-chips .chip.on { background: linear-gradient(135deg, var(--navy-700), var(--navy-900)); color: #fff; border-color: transparent; }
@@ -631,7 +632,7 @@ textarea:focus { outline: none; border-color: var(--accent); background: var(--s
 .segmented.s3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .field .segmented { margin-bottom: 0; }
 .field .segmented button { font-size: .82rem; padding: 0 4px; }
-.field .unit-chips { margin-top: 0; }
+.field .unit-chips[data-pick] { margin-top: 0; }
 .unit-chips .chip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--orange-600); }
 .hint.warn { color: var(--danger); }
 .r-chip.tip { background: var(--primary-soft); border-color: transparent; color: var(--primary); font-weight: 700; }

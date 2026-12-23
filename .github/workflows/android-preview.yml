@@ -93,6 +93,7 @@ jobs:
             node --check "$W/Shared-Assets/section/$f"
             ! cmp -s "$W/Shared-Assets/section/$f" "Shared-Assets/section/$f" || { echo "::error::$f ما اتشفّرش"; exit 1; }
           done
+          node --check "$W/Shared-Assets/brand/materials.js" && test -s "$W/Shared-Assets/brand/materials.css"
 
       - name: Collect
         run: mkdir -p out && cp android-standalone/app/build/outputs/apk/release/*.apk "out/arzoqi-preview-${{ steps.ver.outputs.version }}.apk" && ls -la out

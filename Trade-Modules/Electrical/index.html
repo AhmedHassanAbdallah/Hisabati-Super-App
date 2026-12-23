@@ -436,6 +436,7 @@
     .docs-seg { margin-bottom: 12px; }
     .seg-count { display: inline-grid; place-items: center; min-width: 22px; height: 20px; padding: 0 6px; border-radius: 99px; background: rgba(127,167,230,.18); font-size: .72rem; margin-inline-start: 4px; }
     .segmented button.on .seg-count { background: rgba(255,255,255,.2); }
+    @media (max-width: 345px) { .docs-seg { grid-template-columns: 1fr 1.3fr; } .docs-seg button { font-size: .82rem; padding: 0 2px; white-space: nowrap; } }
     .filter-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; scrollbar-width: none; }
     .filter-chips::-webkit-scrollbar { display: none; }
     .filter-chips .chip.on { background: linear-gradient(135deg, var(--navy-700), var(--navy-900)); color: #fff; border-color: transparent; }
@@ -676,6 +677,7 @@
   <link rel="stylesheet" href="../../Shared-Assets/brand/section-theme.css"><!-- أرزقي: ألوان الهوية -->
   <script src="../../Shared-Assets/brand/invoice.js"></script><!-- أرزقي: الفاتورة الموحدة -->
   <link rel="stylesheet" href="../../Shared-Assets/brand/guide.css"><script src="../../Shared-Assets/brand/guide.js"></script><!-- أرزقي: طريقة الاستخدام -->
+  <link rel="stylesheet" href="../../Shared-Assets/brand/materials.css"><script src="../../Shared-Assets/brand/materials.js"></script><!-- أرزقي: قايمة خاماتي -->
 </head>
 <body>
 
@@ -1342,6 +1344,8 @@
   const KEY_PREFIX = IS_BETA ? 'beta_' : '';
   // داخل تطبيق أندرويد (APK): الجسر الأصلي متاح باسم HesabatyApp
   const IN_APP = !!(window.HesabatyApp && typeof window.HesabatyApp.versionName === 'function');
+  // «قايمة خاماتي» في ملف لوحده (Shared-Assets/brand/materials.js): لو ما اتحملش لأي سبب، الفواتير والكشوفات بتشتغل عادي من غيره
+  const MatLib = window.MatLib || new Proxy({}, { get: () => () => undefined });
   const RELEASES_API = 'https://api.github.com/repos/AhmedHassanAbdallah/Ezaza/releases/latest';
   let printJobName = 'أرزقي';
   if (IN_APP) {
@@ -1366,9 +1370,17 @@
   const ITEM_UNITS = ['عدد', 'متر', 'خط', 'نقطة', 'مقطوعية'];
   // كشف الخامات
   const MAT_PRESETS = ['سلك', 'كابل', 'خرطوم (مواسير)', 'علب', 'بريزة', 'مفتاح', 'قاطع أوتوماتيك', 'لوحة توزيع', 'إسبوت', 'شريط ليد', 'بروفايل ليد', 'دواية', 'شريط عازل', 'ترانس / درايفر'];
-  const MAT_UNITS = ['عدد', 'متر', 'لفة', 'علبة', 'كرتونة', 'قطعة'];
+  const MAT_UNITS = ['عدد', 'لفة', 'قطعة', 'علبة', 'كرتونة', 'طقم', 'بكرة', 'عود', 'متر', 'كيلو'];
   const WIRE_SIZES = ['1.5', '2', '3', '4', '6', '10', '16', '25'];
   const isWireName = n => /سلك|كابل|كابلات|أسلاك/.test(n || '');
+  // مقاسات جاهزة حسب الخامة
+  const MAT_SIZES = [
+    { test: /سلك|كابل|كابلات|أسلاك/, label: 'القطر', suffix: 'مم', values: WIRE_SIZES, ph: '2 أو 3×6' },
+    { test: /قاطع|أوتوماتيك/, label: 'التيار', suffix: 'أمبير', values: ['6', '10', '16', '20', '25', '32', '40', '50', '63'] },
+    { test: /لوحة/, label: 'السعة', suffix: 'خط', values: ['4', '6', '8', '12', '18', '24', '36'] },
+    { test: /إسبوت|اسبوت|سبوت/, label: 'القدرة', suffix: 'وات', values: ['3', '5', '7', '9', '12', '18', '24'] }
+  ];
+  const sizeRule = n => MAT_SIZES.find(r => r.test.test(n || '')) || null;
 
   // العملة: تُختار مرة واحدة من «المزيد» وتُطبّق على كل الأسعار في التطبيق
   const CURRENCIES = [
@@ -2438,7 +2450,10 @@
 
   // العدد مع اسمه: غرفة واحدة / غرفتين / 5 غرف / 12 غرفة
   // الرقم مع وحدته: 3 نقاط / 12 نقطة / 36.5 نقطة (اللي مالوش جمع هنا بيتكتب زي ما هو: 5 متر)
-  const UNIT_MANY = { 'نقطة': 'نقاط', 'خط': 'خطوط', 'صاعد': 'صواعد', 'قطعة': 'قطع', 'لفة': 'لفات', 'علبة': 'علب', 'كرتونة': 'كراتين' };
+  const UNIT_MANY = { 'نقطة': 'نقاط', 'خط': 'خطوط', 'صاعد': 'صواعد', 'جهاز': 'أجهزة', 'حامل': 'حوامل', 'قطعة': 'قطع', 'فتحة': 'فتحات', 'باب': 'أبواب', 'شباك': 'شبابيك', 'درجة': 'درجات',
+    'يوم': 'أيام', 'يومية': 'يوميات', 'ساعة': 'ساعات', 'نقلة': 'نقلات', 'مشوار': 'مشاوير', 'زيارة': 'زيارات', 'لوح': 'ألواح', 'كاميرا': 'كاميرات', 'طبق': 'أطباق', 'عتب': 'أعتاب',
+    'كابينة': 'كبائن', 'فحص': 'فحوصات', 'غرفة': 'غرف', 'طقم': 'أطقم', 'ألف طوبة': 'آلاف طوبة',
+    'لفة': 'لفات', 'علبة': 'علب', 'كرتونة': 'كراتين', 'شيكارة': 'شكاير', 'كيس': 'أكياس', 'عود': 'عيدان', 'بلوكة': 'بلوكات', 'بستلة': 'بستلات', 'جالون': 'جوالين', 'جركن': 'جراكن', 'أنبوبة': 'أنابيب', 'أسطوانة': 'أسطوانات', 'بكرة': 'بكرات' };
   function qtyUnit(n, unit) {
     n = Number(n) || 0;
     const r = n % 100, many = Number.isInteger(n) && r >= 3 && r <= 10;
@@ -2997,7 +3012,7 @@
   function loadSettings() {
     try { const raw = localStorage.getItem(SETTINGS_KEY); if (raw) settings = Object.assign(settings, JSON.parse(raw)); } catch (e) {}
   }
-  function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {} }
+  function saveSettings() { MatLib.keep(); try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {} }
   function getCustomer(id) { return customers.find(c => c.id === id) || null; }
   // فواتير العميل المرتبطة (الأقدم أولاً)
   function linkedInvoices(customerId) { return appData.invoices.filter(i => i.customerId === customerId).slice().reverse(); }
@@ -3545,7 +3560,8 @@
   function matItemTotal(it) { return round2((Number(it.qty) || 0) * (Number(it.price) || 0)); }
   function matSpecText(it) {
     if (!it.spec) return '';
-    return isWireName(it.name) && /^\d+(\.\d+)?$/.test(it.spec.trim()) ? `${it.spec.trim()} مم` : it.spec;
+    const rule = sizeRule(it.name);
+    return rule && /^\d+(\.\d+)?$/.test(it.spec.trim()) ? `${it.spec.trim()} ${rule.suffix}` : it.spec;
   }
   function matQtyText(it) { return qtyUnit(it.qty, it.unit); }
   function matItemLabel(it) { return [it.name, matSpecText(it), it.brand].filter(Boolean).join(' ') + ` (${matQtyText(it)})`; }
@@ -3558,6 +3574,7 @@
 
   /* ---------- قائمة الكشوفات ---------- */
   function renderMatLists() {
+    MatLib.badge();
     let mineTotal = 0, mine = 0, cust = 0;
     matLists.forEach(l => { if (l.buyer === 'me') { mine++; mineTotal += matListStats(l).total; } else if (l.buyer === 'customer') cust++; });
     document.getElementById('matHeroTotal').textContent = fmt(mineTotal);
@@ -3638,6 +3655,7 @@
         <div class="card-title"><div class="t-ic">${icon('list')}</div><h2>الخامات المطلوبة</h2><span class="tag" id="mlCount">0</span></div>
         <div id="mlItems"></div>
         <button type="button" class="btn btn-accent" id="btnAddMatItem" style="margin-top:10px" onclick="openMatItem(null)">${icon('plus')} إضافة خامة</button>
+        <button type="button" class="btn btn-soft" id="btnPickLib" onclick="MatLib.open(true)">${icon('layers')} اختار من قايمة خاماتي</button>
       </div>
 
       <div id="mlTotals"></div>
@@ -3704,7 +3722,7 @@
       box.innerHTML = `<p class="hint" style="text-align:center;margin:4px 0 0">لم تضف أي خامة بعد. اضغط «إضافة خامة» واكتب الخامة والعدد والماركة.</p>`;
     } else {
       box.innerHTML = (me ? '<p class="hint" style="margin:-6px 0 6px">اكتب سعر الوحدة لكل خامة في الخانة اللي جنبها:</p>' : '') + l.items.map((it, i) => {
-        const meta = [matSpecText(it) ? (isWireName(it.name) ? 'القطر: ' : '') + matSpecText(it) : '', it.brand ? 'ماركة: ' + it.brand : '', it.note].filter(Boolean).map(esc).join(' · ');
+        const meta = [matSpecText(it) ? (sizeRule(it.name) ? sizeRule(it.name).label + ': ' : '') + matSpecText(it) : '', it.brand ? 'ماركة: ' + it.brand : '', it.note].filter(Boolean).map(esc).join(' · ');
         return `
           <div class="mat-row">
             <div class="m-info" onclick="openMatItem('${esc(it.id)}')"><div class="m-name">${i + 1}. ${esc(it.name)}</div>${meta ? `<div class="m-meta">${meta}</div>` : ''}</div>
@@ -3762,10 +3780,12 @@
     if (!l || l.buyer === b) return;
     const apply = () => {
       l.buyer = b;
+      const known = b === 'me' ? MatLib.fillPrices(l) : 0;
       touchMatList(l, false);
       applyMatLedgerSync();
       renderMatPage();
-      if (b === 'me') showAppToast(l.items.length ? 'اكتب سعر كل خامة في الخانة اللي جنبها' : 'ضيف الخامات واكتب سعر كل واحدة');
+      if (known) showAppToast('حطّينا آخر أسعارك من «قايمة خاماتي» — راجعها');
+      else if (b === 'me') showAppToast(l.items.length ? 'اكتب سعر كل خامة في الخانة اللي جنبها' : 'ضيف الخامات واكتب سعر كل واحدة');
     };
     const led = matListLedgerAmount(l);
     if (b !== 'me' && led.sum > 0 && led.holder) {
@@ -3806,6 +3826,7 @@
     const it = l && l.items.find(x => x.id === itemId);
     if (!it) return;
     it.price = Math.max(0, parseFloat(value) || 0);
+    MatLib.learnPrice(it);
     const tot = document.getElementById('mlRowTot-' + itemId);
     if (tot) tot.textContent = `= ${fmt(matItemTotal(it))} ${CUR}`;
     const tv = document.getElementById('mlTotalVal');
@@ -3890,29 +3911,23 @@
 
   /* ---------- إضافة / تعديل خامة ---------- */
   function initMatItemSheet() {
-    const chips = document.getElementById('matChips');
-    chips.innerHTML = MAT_PRESETS.map(n => `<button type="button" class="chip" data-name="${esc(n)}">${esc(n)}</button>`).join('');
-    chips.addEventListener('click', e => {
-      const b = e.target.closest('.chip');
-      if (!b) return;
-      document.getElementById('miName').value = b.dataset.name;
-      if (isWireName(b.dataset.name)) setMatItemUnit('لفة');
-      else if (/خرطوم|شريط|بروفايل/.test(b.dataset.name)) setMatItemUnit('متر');
-      updateMatItemForm();
-    });
+    MatLib.init({ presets: MAT_PRESETS.map(n => ({ n, u: isWireName(n) ? 'لفة' : /خرطوم|شريط|بروفايل/.test(n) ? 'متر' : 'عدد' })), units: MAT_UNITS });
     const wire = document.getElementById('miWireChips');
-    wire.innerHTML = WIRE_SIZES.map(v => `<button type="button" class="chip" data-v="${v}">${v} مم</button>`).join('');
     wire.addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { document.getElementById('miSpec').value = b.dataset.v; updateMatItemForm(); } });
     document.getElementById('matItemSheet').addEventListener('input', updateMatItemLive);
   }
-  function setMatItemUnit(u) { matItemUnit = u; renderUnitChips('miUnits', MAT_UNITS, matItemUnit, setMatItemUnit); updateMatItemLive(); }
+  function setMatItemUnit(u) { matItemUnit = u; MatLib.unitChips('miUnits', matItemUnit, setMatItemUnit); updateMatItemLive(); }
   function updateMatItemForm() {
-    const wire = isWireName(document.getElementById('miName').value);
-    document.getElementById('miSpecLabel').innerHTML = wire ? 'قطر / مقطع السلك (مم)' : 'المقاس / المواصفات <span class="hint">(اختياري)</span>';
-    document.getElementById('miSpec').placeholder = wire ? 'مثال: 2 أو 3×6' : 'مثال: 16 أمبير، 3/4 بوصة، أبيض';
+    const name = document.getElementById('miName').value, rule = sizeRule(name);
+    document.getElementById('miSpecLabel').innerHTML = isWireName(name) ? 'قطر / مقطع السلك (مم)' : rule ? `${rule.label} (${rule.suffix})` : 'المقاس / المواصفات <span class="hint">(اختياري)</span>';
+    document.getElementById('miSpec').placeholder = 'مثال: ' + (rule ? rule.ph || rule.values[2] : '16 أمبير، 3/4 بوصة، أبيض');
     const spec = document.getElementById('miSpec').value.trim();
     const wc = document.getElementById('miWireChips');
-    wc.classList.toggle('hidden', !wire);
+    wc.classList.toggle('hidden', !rule);
+    if (rule && wc.dataset.rule !== rule.label) {
+      wc.dataset.rule = rule.label;
+      wc.innerHTML = rule.values.map(v => `<button type="button" class="chip" data-v="${v}">${v} ${rule.suffix}</button>`).join('');
+    }
     wc.querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.dataset.v === spec));
     updateMatItemLive();
   }
@@ -3939,10 +3954,13 @@
     document.getElementById('deleteMatItemBtn').classList.toggle('hidden', !it);
     setMatItemUnit(it ? it.unit : 'عدد');
     updateMatItemForm();
+    MatLib.onOpen(it);
     openOverlay('matItem');
     editingMatItemId = it ? it.id : null;
   }
-  function saveMatItem() {
+  // again: احفظ وافتح الفورم على طول لخامة تانية
+  function saveMatItem(again) {
+    if (MatLib.saving(again === true)) return;
     const l = curMatList();
     if (!l) return;
     const name = document.getElementById('miName').value.trim();
@@ -3951,15 +3969,17 @@
       spec: document.getElementById('miSpec').value.trim(), note: document.getElementById('miNote').value.trim() };
     if (l.buyer === 'me') data.price = num('miPrice');
     const existing = editingMatItemId ? l.items.find(x => x.id === editingMatItemId) : null;
-    if (existing) Object.assign(existing, data);
-    else l.items.push(Object.assign({ id: uid('i'), price: 0 }, data));
+    const item = existing ? Object.assign(existing, data) : Object.assign({ id: uid('i'), price: 0 }, data);
+    if (!existing) l.items.push(item);
+    const kept = MatLib.onSave(item);
     touchMatList(l, false);
     applyMatLedgerSync();
     renderMatItems();
-    closeOverlay();
-    showAppToast(existing ? '✔️ تم تحديث الخامة' : `✔️ تمت إضافة "${name}"`);
+    if (again === true) { openMatItem(null); MatLib.focusName(); } else closeOverlay();
+    showAppToast(existing ? '✔️ تم تحديث الخامة' : `✔️ تمت إضافة "${name}"${kept}`);
   }
   function deleteMatItem() {
+    if (MatLib.removing()) return;
     const l = curMatList();
     const id = editingMatItemId;
     if (!l || !id) return;
@@ -4065,7 +4085,7 @@
     if (l.title) text += `*ملاحظة:* ${l.title}\n`;
     text += line;
     l.items.forEach((it, i) => {
-      const details = [matSpecText(it) ? (isWireName(it.name) ? 'قطر ' : '') + matSpecText(it) : '', it.brand ? 'ماركة ' + it.brand : ''].filter(Boolean).join(' - ');
+      const details = [matSpecText(it) ? (isWireName(it.name) ? 'قطر ' : sizeRule(it.name) ? sizeRule(it.name).label + ' ' : '') + matSpecText(it) : '', it.brand ? 'ماركة ' + it.brand : ''].filter(Boolean).join(' - ');
       text += `${i + 1}) *${it.name}*${details ? ' (' + details + ')' : ''} — *${matQtyText(it)}*`;
       if (me && it.price) text += ` × ${fmt(it.price)} = ${fmt(matItemTotal(it))} ${CUR}`;
       text += '\n';

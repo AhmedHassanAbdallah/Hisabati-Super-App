@@ -1,6 +1,6 @@
 --- /dev/null
 +++ Trade-Modules/HVAC/app.html
-@@ -0,0 +1,40 @@
+@@ -0,0 +1,41 @@
 +<!DOCTYPE html>
 +<html lang="ar" dir="rtl">
 +<head>
@@ -33,6 +33,7 @@
 +  <link rel="stylesheet" href="../../Shared-Assets/brand/section-theme.css">
 +  <script src="../../Shared-Assets/brand/invoice.js"></script>
 +  <link rel="stylesheet" href="../../Shared-Assets/brand/guide.css"><script src="../../Shared-Assets/brand/guide.js"></script>
++  <link rel="stylesheet" href="../../Shared-Assets/brand/materials.css"><script src="../../Shared-Assets/brand/materials.js"></script>
 +</head>
 +<body>
 +<script src="./trade.js"></script>
@@ -643,7 +644,7 @@ Binary files HVAC/icons/icon-maskable-512.png and Trade-Modules/HVAC/icons/icon-
 +   الـ listener ده متسجّل قبل listener القسم، فبيرد على طلبات Shared-Assets بس. */
 +const AZ_SHARED_CACHE = "hesabati-hvac-arzaqi-shared"; // باسم القسم، علشان كاش كل قسم يفضل منفصل
 +const AZ_SHARED_PATH = new URL("../../Shared-Assets/", self.location).pathname;
-+const AZ_SHARED_FILES = ["../section/section.css", "../section/section.js", "../section/section-guide.js", "../section/old-data.js", "section-theme.css", "invoice.js", "invoice.css", "crew.js", "crew.css", "guide.js", "guide.css", "arzoqi-wordmark-light.png",
++const AZ_SHARED_FILES = ["../section/section.css", "../section/section.js", "../section/section-guide.js", "../section/old-data.js", "section-theme.css", "invoice.js", "invoice.css", "crew.js", "crew.css", "guide.js", "guide.css", "materials.js", "materials.css", "arzoqi-wordmark-light.png",
 +  "../fonts/arzoqi-fonts.css", "../images/developer.jpg", "../fonts/cairo-arabic.woff2", "../fonts/cairo-latin.woff2", "../fonts/cairo-latin-ext.woff2", "../fonts/inter-latin-wght-normal.woff2", "../fonts/inter-latin-ext-wght-normal.woff2",
 +  "../fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2", "../fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2",
 +  "../fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2", "../fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2"]
@@ -786,7 +787,7 @@ Binary files HVAC/icons/icon-maskable-512.png and Trade-Modules/HVAC/icons/icon-
 +  works: [['غسيل تكييف سبليت', 'جهاز'], ['تركيب سبليت', 'جهاز'], ['فك تكييف', 'جهاز'], ['فك ونقل وتركيب', 'جهاز'], ['شحن فريون', 'كجم'], ['لحام نحاس وتسريب', 'مقطوعية'], ['تغيير كباس', 'عدد'], ['تغيير كارتة', 'عدد'], ['تغيير مروحة', 'عدد'], ['تخريم حائط', 'عدد'], ['صيانة ثلاجة', 'زيارة'], ['زيارة كشف', 'زيارة'], ['يومية فني', 'يوم']],
 +  itemUnits: ['عدد', 'جهاز', 'متر', 'كجم', 'زيارة', 'يوم', 'مقطوعية'],
 +  mats: [['مواسير نحاس', 'متر'], ['عازل أرمافلكس', 'متر'], ['خرطوم صرف', 'متر'], ['مواسير صرف PVC', 'متر'], ['كابل كهرباء', 'متر'], ['كابل ربط داخلي وخارجي', 'متر'], ['حامل وحدة خارجية', 'طقم'], ['فريون R22', 'كجم'], ['فريون R410A', 'كجم'], ['فريون R32', 'كجم'], ['شريط تلزيق', 'لفة'], ['ترانكات', 'متر'], ['مفتاح أوتوماتيك'], ['كباس'], ['كابستور'], ['كارتة'], ['موتور مروحة'], ['ريموت'], ['ترموستات'], ['مسامير وفيشر', 'علبة']],
-+  matUnits: ['عدد', 'متر', 'كجم', 'لفة', 'طقم', 'علبة', 'أسطوانة', 'كرتونة'],
++  matUnits: ['عدد', 'لفة', 'طقم', 'علبة', 'أسطوانة', 'كرتونة', 'لوح', 'قطعة', 'متر', 'كجم', 'م²', 'لتر'],
 +  matSizes: [
 +    { test: /نحاس|عازل/, label: 'القطر', suffix: 'بوصة', values: ['1/4', '3/8', '1/2', '5/8', '3/4', '7/8'], ph: '3/8' },
 +    { test: /كابل/, label: 'المقطع', suffix: 'مم', values: ['3×2.5', '3×4', '3×6', '4×1.5', '5×2.5'], ph: '3×4' }
@@ -801,13 +802,14 @@ Binary files HVAC/icons/icon-maskable-512.png and Trade-Modules/HVAC/icons/icon-
 +};
 --- HVAC/version.json
 +++ Trade-Modules/HVAC/version.json
-@@ -1,10 +1,17 @@
+@@ -1,10 +1,18 @@
  {
 -  "version": "1.0.2",
 -  "date": "2026-11-15",
 +  "version": "1.1.0",
 +  "date": "2026-12-23",
    "notes": [
++    "«قايمة خاماتي»: سجّل خاماتك مرة واحدة بمقاسها وماركتها ووحدتها، وأول ما تكتب اسم خامة في كشف الخامات تطلعلك وتختارها فتتملي كل الخانات — ووحدات العدّ والكمية بتاعة المهنة",
 +    "القسم بقى بنفس شكل قسم الكهرباء: نفس الصفحات والخطوات والفاتورة والنوتة وكشف الخامات — والمسميات وطرق الحساب بتاعة المهنة. شغلك القديم بيتنقل لوحده، والشكل القديم وكل أدواته موجودين في «المزيد»",
 +    "شكل جديد عصري: ألوان أفتح وأهدى، شريط علوي فاتح، كروت وأزرار أنعم، وشريط تنقل سفلي أنضف — في الفاتح والليلي (نفس الشاشات والوظايف بالظبط)",
 +    "«أسعاري» من الإعدادات بيفتح قايمة أسعار القسم على طول",

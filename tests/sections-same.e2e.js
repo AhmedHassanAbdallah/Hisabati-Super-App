@@ -22,12 +22,13 @@ const open = async (b, sec) => {
 };
 // «صورة» الهوية: القوايم والعناوين والستايل المحسوب لأهم العناصر
 const snapshot = theme => {
-  setTheme(theme);
+  setTheme(theme); setMatItemUnit('عدد');
   const txt = e => (e ? e.innerText.replace(/\s+/g, ' ').trim() : null), all = s => [...document.querySelectorAll(s)];
-  const PROPS = ['fontFamily', 'fontSize', 'fontWeight', 'color', 'backgroundColor', 'backgroundImage', 'borderRadius', 'boxShadow', 'borderTopColor', 'borderTopWidth', 'paddingTop', 'paddingRight', 'minHeight'];
+  const PROPS = ['fontFamily', 'fontSize', 'fontWeight', 'color', 'backgroundColor', 'backgroundImage', 'borderRadius', 'boxShadow', 'borderTopColor', 'borderTopWidth', 'paddingTop', 'paddingRight', 'minHeight', 'marginTop', 'marginBottom', 'gap'];
   const SEL = ['body', '.app-header', '.app-header h1', '.app-header .sub', '.icon-btn', '.home-sum', '.hs-label', '.hs-value', '.hs-stats > *', '#qPoints', '#qItems', '#view-ledger .hero', '.hero-value', '.hero-stat', '.steps', '.step', '.bottom-nav', '.nav-item.active', '.nav-item:not(.active)', '.nav-plus',
     '.card', '.card-title h2', '.t-ic', '.field label', '.field input[type=text]', '.stepper', '.segmented', '.segmented button.on', '.btn-primary', '.btn-accent', '.btn-ghost', '.btn-wa', '.btn-danger', '.sheet', '.sheet-head h3', '.create-opt', '.create-opt.dark',
-    '.editor-bar', '.eb-next', '.fab', '.more-h', '.switch', '.hint', '.app-toast', '#appToast', '#printPreviewModal', '.preview-toolbar', '.tb-btn', '#printSheet', '.dev-card', '.copyright'];
+    '.editor-bar', '.eb-next', '.fab', '.more-h', '.switch', '.hint', '.app-toast', '#appToast', '#printPreviewModal', '.preview-toolbar', '.tb-btn', '#printSheet', '.dev-card', '.copyright',
+    '#openMatLib', '#matLibSub', '#btnNewMatList', '#libAdd', '#libPage', '#matItemSheet', '#matChips .chip', '#miUnits', '#miUnits .u-t', '#miUnits .chip.on', '#miUnits .chip:not(.on)', '#miUnits .u-add', '#itemUnits', '#miWireChips', '#miSuggest', '#miKeep', '#miAgain'];
   const style = {};
   SEL.forEach(s => { const e = document.querySelector(s); if (!e) { style[s] = null; return; } const c = getComputedStyle(e); style[s] = PROPS.map(k => c[k]).join(' | '); });
   const tokens = {}; const root = getComputedStyle(document.documentElement);
@@ -74,9 +75,8 @@ const heads = async p => p.evaluate(() => {
     && H['عنوان'].flat().join() === 'شركة النور,شركة النور' && H['اسم'].flat().join() === 'ورشة القسم,«العنوان»,ورشة القسم' && H['بيانات'].flat().join() === 'م. الصفحة الرئيسية,صنايعي,01000000001,م. الصفحة الرئيسية' && H['بيانات+اسم'][1] === 'ورشة القسم', H);
   await E.context().close();
 
-  await pool(list, async (dir, log) => {
-    const check = newCheck(log); log(`\n[${dir}]`);
-    const p = await open(b, dir + '/app.html');
+  const journey = async (p, dir, log) => {
+    const check = newCheck(log);
     const T = await p.evaluate(() => ({ tag: AZ_TRADE.tag, doc: AZ_TRADE.docTitle, one: AZ_TRADE.place.one, presets: AZ_TRADE.place.presets, prices: AZ_TRADE.pricing.fields.filter(f => !f.cfg && !f.only).map(f => 'pr_' + f.k), board: AZ_TRADE.board.fields.map(f => [f.k, !!f.price]) }));
 
     // [1] الهوية
@@ -188,6 +188,13 @@ const heads = async p => p.evaluate(() => {
     const h = await heads(p);
     check('رأس الفاتورة واسم الصنايعي في بند الاتفاق زي الكهرباء في 6 حالات (من غير بيانات، عنوان، اسم، «بيانات الصنايعي»…)', JSON.stringify(h) === JSON.stringify(ref.heads), [h, ref.heads]);
     check('مفيش أخطاء JavaScript', !p.errs.length, p.errs);
+  };
+  await pool(list, async (dir, log) => {
+    log(`\n[${dir}]`);
+    const p = await open(b, dir + '/app.html');
+    try { await journey(p, dir, log); } catch (e) {   // قسم وقف في النص: نسجل واقف فين، ونكمل باقي الأقسام
+      failed++; log('  ✘ ' + e.message.split('\n')[0] + '  → ' + JSON.stringify([await p.evaluate(() => [overlayStack, history.state, currentView, appData.invoices.length]).catch(() => 0), p.errs]));
+    }
     await p.context().close();
   });
   await b.close();

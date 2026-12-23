@@ -1,6 +1,6 @@
 --- /dev/null
 +++ Trade-Modules/Plastering/app.html
-@@ -0,0 +1,40 @@
+@@ -0,0 +1,41 @@
 +<!DOCTYPE html>
 +<html lang="ar" dir="rtl">
 +<head>
@@ -33,6 +33,7 @@
 +  <link rel="stylesheet" href="../../Shared-Assets/brand/section-theme.css">
 +  <script src="../../Shared-Assets/brand/invoice.js"></script>
 +  <link rel="stylesheet" href="../../Shared-Assets/brand/guide.css"><script src="../../Shared-Assets/brand/guide.js"></script>
++  <link rel="stylesheet" href="../../Shared-Assets/brand/materials.css"><script src="../../Shared-Assets/brand/materials.js"></script>
 +</head>
 +<body>
 +<script src="./trade.js"></script>
@@ -527,7 +528,7 @@ Binary files Plastering/icons/icon-maskable-512.png and Trade-Modules/Plastering
 +   الـ listener ده متسجّل قبل listener القسم، فبيرد على طلبات Shared-Assets بس. */
 +const AZ_SHARED_CACHE = RUNTIME_CACHE; // باسم القسم، علشان كاش كل قسم يفضل منفصل
 +const AZ_SHARED_PATH = new URL("../../Shared-Assets/", self.location).pathname;
-+const AZ_SHARED_FILES = ["../section/section.css", "../section/section.js", "../section/section-guide.js", "../section/old-data.js", "section-theme.css", "invoice.js", "invoice.css", "crew.js", "crew.css", "guide.js", "guide.css", "arzoqi-wordmark-light.png",
++const AZ_SHARED_FILES = ["../section/section.css", "../section/section.js", "../section/section-guide.js", "../section/old-data.js", "section-theme.css", "invoice.js", "invoice.css", "crew.js", "crew.css", "guide.js", "guide.css", "materials.js", "materials.css", "arzoqi-wordmark-light.png",
 +  "../fonts/arzoqi-fonts.css", "../fonts/cairo-arabic.woff2", "../fonts/cairo-latin.woff2", "../fonts/cairo-latin-ext.woff2", "../fonts/inter-latin-wght-normal.woff2", "../fonts/inter-latin-ext-wght-normal.woff2",
 +  "../fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2", "../fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2",
 +  "../fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2", "../fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2"]
@@ -581,7 +582,7 @@ Binary files Plastering/icons/icon-maskable-512.png and Trade-Modules/Plastering
    // version.json: الشبكة أولاً
 --- /dev/null
 +++ Trade-Modules/Plastering/trade.js
-@@ -0,0 +1,84 @@
+@@ -0,0 +1,85 @@
 +/*
 + * أرزقي | Arzoqi — المحارة والواجهات: مسميات القسم وطريقة حسابه بس.
 + * الشاشات والفواتير والنوتة وكشف الخامات من المحرك الموحّد (Shared-Assets/section/section.js) — نفس قسم الكهرباء.
@@ -657,7 +658,8 @@ Binary files Plastering/icons/icon-maskable-512.png and Trade-Modules/Plastering
 +  works: [['محارة داخلية', 'م²'], ['محارة واجهات', 'م²'], ['محارة جبسية', 'م²'], ['جرافيت', 'م²'], ['دهارة', 'م²'], ['بؤج وأوتار', 'م²'], ['طرطشة', 'م²'], ['تركيب شبك', 'متر'], ['زوايا وأسفال', 'متر'], ['كرانيش واجهات', 'متر'], ['معالجة شروخ', 'متر'], ['عزل واجهات', 'م²'], ['يومية مبيض', 'يوم']],
 +  itemUnits: ['عدد', 'م²', 'متر', 'يوم', 'مقطوعية'],
 +  mats: [['أسمنت', 'شيكارة'], ['رمل', 'نقلة'], ['جبس محارة', 'شيكارة'], ['محارة جاهزة', 'شيكارة'], ['أسمنت أبيض', 'شيكارة'], ['جرافيت', 'شيكارة'], ['دهارة', 'شيكارة'], ['شبك فايبر', 'لفة'], ['شبك معدن', 'لفة'], ['زوايا حديد', 'عود'], ['إضافات / أديبوند', 'جركن'], ['مادة عازلة', 'بستلة'], ['مسامير', 'كيلو']],
-+  matUnits: ['شيكارة', 'نقلة', 'م³', 'لفة', 'عود', 'جركن', 'بستلة', 'كيلو', 'عدد'],
++  matUnits: ['شيكارة', 'لفة', 'عود', 'جركن', 'بستلة', 'كيس', 'عدد', 'م³', 'نقلة', 'كيلو', 'طن', 'م²', 'متر'],
++  matSizes: [{ test: /أسمنت/, label: 'الرتبة', suffix: '', values: ['32.5', '42.5', '52.5'] }],
 +  matSpecPh: '42.5، ناعم، لون بيج', matTxnPh: 'أسمنت ورمل وشبك',
 +  guide: {
 +    fields: 'مقاسات المكان', fieldsText: 'نوع المحارة، والطول والعرض والارتفاع، وعدد الأبواب والشبابيك اللي بتتخصم — والمساحة والإجمالي بيتحسبوا وانت بتكتب.',
@@ -668,7 +670,7 @@ Binary files Plastering/icons/icon-maskable-512.png and Trade-Modules/Plastering
 +};
 --- Plastering/version.json
 +++ Trade-Modules/Plastering/version.json
-@@ -1,10 +1,17 @@
+@@ -1,10 +1,18 @@
  {
 -  "version": "1.0.0",
 -  "date": "2026-11-18",
@@ -679,6 +681,7 @@ Binary files Plastering/icons/icon-maskable-512.png and Trade-Modules/Plastering
 -    "حاسبات المساحات والمحارة والجرافيت والدهارة والمعجون والواجهات",
 -    "المشروعات والعملاء والعمال والمخزن والمستندات والتقارير",
 -    "يعمل بالكامل بدون إنترنت"
++    "«قايمة خاماتي»: سجّل خاماتك مرة واحدة بمقاسها وماركتها ووحدتها، وأول ما تكتب اسم خامة في كشف الخامات تطلعلك وتختارها فتتملي كل الخانات — ووحدات العدّ والكمية بتاعة المهنة",
 +    "القسم بقى بنفس شكل قسم الكهرباء: نفس الصفحات والخطوات والفاتورة والنوتة وكشف الخامات — والمسميات وطرق الحساب بتاعة المهنة. شغلك القديم بيتنقل لوحده، والشكل القديم وكل أدواته موجودين في «المزيد»",
 +    "شكل جديد عصري: ألوان أفتح وأهدى، شريط علوي فاتح، كروت وأزرار أنعم، وشريط تنقل سفلي أنضف — في الفاتح والليلي (نفس الشاشات والوظايف بالظبط)",
 +    "«أسعاري» من الإعدادات: أي بند جديد بيبدأ بسعر مصنعيتك لنوع الشغل",
