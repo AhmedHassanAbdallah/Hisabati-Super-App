@@ -832,3 +832,6 @@ add the 1 mm wire size in Electrical.
 * **Electrical:** 1 mm is the first ready size for wires and cables.
 * **Not touched:** package name, signing, Google sign-in, permissions, `backup.js` / `cloud.js` / `config.js`, section icons.
 * **Tests:** `tests/materials.e2e.js` now has 60 checks per section (8 new), plus one for Plumbing and one for Electrical.
+* **Published build** (`arzoqi-v3.1.1`): versionCode 30101, same package, permissions and signing certificate as 3.1.0, and its web files are identical to the
+  copy that was tested. Updating was simulated with the published files on the same storage in all 14 sections: from 3.1.0 (128 checks — the materials
+  list, lists and invoices are unchanged, the old brands appear as choices, the guide does not start again) and from 3.0.12 (the same 193 checks as §45).
