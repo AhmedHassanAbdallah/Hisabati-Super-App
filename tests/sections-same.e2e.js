@@ -164,6 +164,8 @@ const heads = async p => p.evaluate(() => {
       const inv = appData.invoices.find(i => !isItemsMode(i)), keep = inv.clientName, out = []; inv.clientName = 'المهندس عبد الرحمن محمود السيد إبراهيم الشناوي'; renderHome();
       for (const w of [320, 360, 390]) { document.body.style.width = w + 'px'; const c = document.querySelector(`#homeRecent .inv-card[data-id="${inv.id}"]`), b = c.querySelector('.mode-badge').getBoundingClientRect(), i = c.querySelector('.inv-info').getBoundingClientRect();
         out.push(b.width > 10 && b.left >= i.left - 1 && b.right <= i.right + 1 && [...c.querySelectorAll('.m .nw')].every(e => e.offsetHeight > 0 && e.offsetHeight < 1.8 * parseFloat(getComputedStyle(e).lineHeight || 20) && e.getBoundingClientRect().left >= i.left - 1)); }
+      inv.clientName = 'م. سامي'; renderHome(); document.body.style.width = '320px';
+      const n = document.querySelector(`#homeRecent .inv-card[data-id="${inv.id}"] .n b`); out.push(n.scrollWidth <= n.clientWidth + 1);
       document.body.style.width = ''; inv.clientName = keep; renderHome(); return out;
     });
     check('كارت الفاتورة: علامة النوع ظاهرة مع الاسم الطويل والأرقام مع كلماتها', card.every(Boolean), card);

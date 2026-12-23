@@ -290,9 +290,11 @@ public class MainActivity extends Activity {
 
         sectionTitle = new TextView(this);
         sectionTitle.setTextColor(FG_LIGHT);
-        sectionTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        // الاسم الطويل بينزل على سطرين؛ والخط بيكبر مع إعدادات الموبايل لحد ما السطرين يفضلوا جوه الشريط (52dp)
+        sectionTitle.setTextSize(TypedValue.COMPLEX_UNIT_DIP, Math.min(15f * getResources().getConfiguration().fontScale, 16f));
         sectionTitle.setTypeface(Typeface.DEFAULT_BOLD);
-        sectionTitle.setSingleLine(true);
+        sectionTitle.setMaxLines(2);
+        sectionTitle.setLineSpacing(0f, 0.9f);
         sectionTitle.setEllipsize(TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         tp.setMarginStart(dp(8));

@@ -23,7 +23,7 @@ html.azg-lock, html.azg-lock body { overscroll-behavior: none; }
 @media (prefers-reduced-motion: reduce) { .azg-dim, .azg-spot, .azg-card, .azg-in, .azg-bar i { transition: none !important; } }
 .azg-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
 .azg-sec { font-size: 11.5px; font-weight: 800; color: #0b7a72; }
-.azg-skip { border: 0; background: #eef5f4; color: #3c5b58; font: inherit; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 99px; cursor: pointer; }
+.azg-skip { flex: none; white-space: nowrap; border: 0; background: #eef5f4; color: #3c5b58; font: inherit; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 99px; cursor: pointer; }
 .azg-count { font-size: 12px; font-weight: 800; color: #b35c00; }
 .azg-bar { height: 4px; background: #e3eeec; border-radius: 99px; margin: 5px 0 9px; overflow: hidden; }
 .azg-bar i { display: block; height: 100%; background: linear-gradient(90deg, #f98a00, #ffb547); border-radius: 99px; transform-origin: right center; transition: transform .34s cubic-bezier(.22, .8, .24, 1); will-change: transform; }

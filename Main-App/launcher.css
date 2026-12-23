@@ -602,6 +602,7 @@ body[data-view="app"] .home { display: none; }
 .sc-ic svg { width: 21px; height: 21px; }
 .sc-t { display: flex; flex-direction: column; min-width: 0; line-height: 1.4; }
 .sc-t strong { font-size: 14.5px; font-weight: 900; }
+@media (max-width: 345px) { .sc { gap: 8px; padding: 12px 9px; } .sc-ic { width: 34px; height: 34px; border-radius: 11px; } }
 .sc-t small { font-size: 11.5px; font-weight: 700; color: var(--muted); line-height: 1.45; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 
 /* كارت النسخ الاحتياطي (أخف) */

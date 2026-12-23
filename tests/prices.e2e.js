@@ -184,7 +184,10 @@ const NOGUIDE = () => { try { localStorage.setItem('arzaqi_guide_off', '1'); } c
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto(BASE + 'Trade-Modules/' + dir + '/'); await p.waitForTimeout(800);
     await p.evaluate(d => { localStorage.setItem('arzaqi_guide_test', '1'); sessionStorage.setItem('arzaqi_goto', JSON.stringify({ dir: d, go: 'prices', at: Date.now() })); }, dir);
-    await p.reload(); await p.waitForTimeout(2600);
+    await p.reload();
+    // بنستنى الطلب يخلص (المفتاحين المؤقتين بيتمسحوا) مش وقت ثابت: الجهاز المضغوط بيتأخر عن 2.6 ثانية
+    await p.waitForFunction(() => sessionStorage.getItem('arzaqi_goto') === null && localStorage.getItem('arzaqi_guide_off') === null, null, { timeout: 12000 }).catch(() => {});
+    await p.waitForTimeout(700);
     const r = await p.evaluate(t => {
       const vis = el => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none'; };
       const heads = [...document.querySelectorAll('h1, h2, h3, .page-title, .tool-title, .pg-title, b, strong')].filter(vis).map(e => e.textContent.trim());
