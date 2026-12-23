@@ -845,3 +845,6 @@ Request: in Plumbing, the ready PPR and PVC pipes should start with «ماسور
   as «عود» would have kept getting «عود» even after choosing «ماسورة». It now starts with the **last** unit chosen for that name (all 14 sections).
   Saved materials and lists are not changed.
 * **Tests:** `tests/materials.e2e.js` has 61 checks per section, plus two for Plumbing and one for Electrical.
+* **Published build** (`arzoqi-v3.1.2`): versionCode 30102, same package, permissions and signing certificate as 3.1.1, and its web files are identical to the
+  copy that was tested. Updating was simulated with the published files in all 14 sections: from 3.1.1 (115 checks — pipes saved as «عود» stay as they are,
+  and the name starts with «ماسورة» once it has been chosen), from 3.1.0 (128) and from 3.0.12 (193).
