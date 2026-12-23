@@ -871,3 +871,8 @@ should first ask for its number of cores and then for the size of each core, and
 * No change to backup code, permissions, signing, package name, sign-in or icons.
 * **Speed,** with 1,500 materials and 60 lists on a 6× slowed processor: opening the form 81 ms, each letter 12–86 ms, and saving several sizes, descriptions and brands at once went from 2.8 s to 0.2 s.
 * **Tests:** `tests/materials.e2e.js` has 86 checks per section, plus the cable checks in Electrical and HVAC and two for Plumbing (1,237 in all).
+* **Published build** (`arzoqi-v3.1.3`): versionCode 30103, same package, permissions and signing certificate as 3.1.2, and its web files are identical to the
+  copy that was tested. Updating was simulated in all 14 sections: from 3.1.2 with the published files (130 checks — old lists, saved materials and invoices stay
+  exactly as they are, and old cables show their cores), and with the identical tested copy from 3.1.1 (115), 3.1.0 (128) and 3.0.12 (193).
+* The old Gypsum page's own test (`tests/ui.smoke.js`) can fail on a busy machine: that page reloads itself once after its offline files are first saved, in the middle
+  of the test. It passes on its own (38 of 38). Users open the unified section, which has no such reload.
