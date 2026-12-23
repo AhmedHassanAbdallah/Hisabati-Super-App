@@ -2,13 +2,15 @@
  * «طريقة الاستخدام» في كل قسم: الشرح بيمشي للآخر زي المستخدم (التالي ← التالي …) وكل خطوة لاقية الزرار/الخانة بتاعتها
  * (لو حد غيّر واجهة القسم والشرح مبقاش مطابق، الاختبار ده بيقع)، وبعد الشرح بيانات القسم بترجع زي ما كانت بالظبط،
  * والشرح مش بيظهر تاني لوحده، و«طريقة الاستخدام» موجودة في المزيد، ولو التطبيق اتقفل في نص الشرح البيانات بترجع.
- * usage: node tests/guide.e2e.js [http://127.0.0.1:8790/] [Section ...]
+ * كل قسم ليه صفحتين: الشكل الموحّد (app.html — اللي التطبيق بيفتحه) والشكل القديم (index.html)، والكهرباء صفحة واحدة.
+ * usage: node tests/guide.e2e.js [http://127.0.0.1:8790/] [Section | Section/app | Section/classic ...]
  */
 const { chromium } = require('playwright');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8790/').replace(/\/?$/, '/');
 const ALL = ['Electrical', 'Plumbing', 'HVAC', 'Painting', 'Flooring', 'Gypsum', 'Plastering', 'Metalwork', 'Carpentry', 'Masonry', 'LowCurrent', 'Aluminium', 'Marble', 'Automotive'];
 const ONLY = process.argv.slice(3);
-const SECS = ONLY.length ? ALL.filter(s => ONLY.includes(s)) : ALL;
+const PAGES = ALL.flatMap(s => (s === 'Electrical' ? [[s, 'app', '']] : [[s, 'app', 'app.html'], [s, 'classic', '']]))
+  .filter(([s, kind]) => !ONLY.length || ONLY.includes(s) || ONLY.includes(s + '/' + kind));
 let passed = 0, failed = 0;
 const check = (n, c, x) => { if (c) { passed++; console.log('  ✔ ' + n); } else { failed++; console.log('  ✘ ' + n + (x !== undefined ? '  → ' + JSON.stringify(x).slice(0, 500) : '')); } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -17,14 +19,15 @@ const dump = page => page.evaluate(pre => { const o = {}; for (let i = 0; i < lo
 
 (async () => {
   const browser = await chromium.launch();
-  for (const sec of SECS) {
-    console.log('\n[' + sec + ']');
+  for (const [dir, kind, file] of PAGES) {
+    const sec = dir + '-' + kind;
+    console.log('\n[' + dir + '/' + kind + ']');
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
     await ctx.addInitScript(() => { try { localStorage.setItem('arzaqi_guide_test', '1'); } catch (e) {} });
     const page = await ctx.newPage(); const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     page.on('console', m => { if (m.type() === 'warning' && /Arzoqi guide/.test(m.text())) errors.push(m.text()); });
-    const url = BASE + 'Trade-Modules/' + sec + '/';
+    const url = BASE + 'Trade-Modules/' + dir + '/' + file;
     // فتحة أولى «نضيفة» علشان القسم يكتب بياناته الافتراضية، ومن غير ما الشرح يبدأ
     await page.goto(url); await page.evaluate(() => localStorage.setItem('arzaqi_guide_off', '1')); await page.reload(); await sleep(1500);
     globalThis.__pre = await page.evaluate(() => (window.ArzoqiGuide && ArzoqiGuide.def && ArzoqiGuide.def.keys) || []);

@@ -17,7 +17,7 @@ fail=0
 declare -A MAP=(
   [Ezaza]=Electrical [Hesabaty-plumbing]=Plumbing [Hesabaty-HAVC]=HVAC
   [Hesabaty-painting]=Painting [Hesabaty-Flooring]=Flooring [Hesabaty-Gebsum]=Gypsum
-  [Hesabaty-plaster@main]=Plastering   # copied 2026-11-20 from GitHub main @ ac46676 (the local clone is still empty)
+  [Hesabaty-plaster@main]=Plastering   # copied 2026-11-20 from GitHub main @ ac46676
 )
 
 check_tree() { # $1 = dir, $2 = baseline checksum file, $3 = label
@@ -102,7 +102,9 @@ if [ -n "$ORIG" ]; then
     else
       echo "OK    $name  HEAD ${now:0:12}, working tree clean"
     fi
-    [ -s "$PROV/$name.sha256" ] && check_tree "$d" "$PROV/$name.sha256" "$name files"
+    # المحارة: النسخة المحلية كانت فاضية وقت اللقطة الأولى، فبصماتها هي بصمات النسخة اللي اتنسخت من main (ac46676)
+    base="$PROV/$name.sha256"; [ -s "$base" ] || base="$PROV/$name@main.sha256"
+    [ -s "$base" ] && check_tree "$d" "$base" "$name files"
   done < <(cat "$PROV/HEADS.txt")
 fi
 

@@ -3,6 +3,7 @@
  * usage: node tests/crew.e2e.js http://127.0.0.1:8790/
  */
 const { chromium } = require('playwright');
+const { pageUrl, unified, pool } = require('./_sections.js');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8790/').replace(/\/?$/, '/');
 let ok = 0, bad = 0;
 const check = (name, cond, info) => { if (cond) { ok++; console.log('  ✔ ' + name); } else { bad++; console.log('  ✘ ' + name + (info !== undefined ? '  →  ' + JSON.stringify(info) : '')); } };
@@ -25,15 +26,15 @@ const OPEN = {
 (async () => {
   const b = await chromium.launch();
   console.log('\n[1] كارت النوتة في صفحة العميل في كل قسم');
-  for (const [sec, fn] of Object.entries(OPEN)) {
+  await pool(Object.entries(Object.assign({}, OPEN, unified(OPEN.Electrical))), async ([sec, fn]) => {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
-    await p.goto(`${BASE}Trade-Modules/${sec}/`); await p.waitForTimeout(1300);
+    await p.goto(pageUrl(BASE, sec)); await p.waitForTimeout(1300);
     await p.evaluate(fn); await p.waitForTimeout(900);
     const n = await p.evaluate(() => [...document.querySelectorAll('[data-az-crew] .azc-card')].filter(e => e.offsetParent).length);
     check(`${sec}: الكارت ظاهر في صفحة العميل ومفيش أخطاء`, n === 1 && !errs.length, { n, errs });
     await ctx.close();
-  }
+  });
 
   console.log('\n[2] يوميات ودفعات ومصروفات وصافي الربح (السباكة)');
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });

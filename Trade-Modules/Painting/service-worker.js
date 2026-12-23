@@ -15,7 +15,7 @@
  * عند إصدار تحديث جديد: غيّر SW_VERSION هنا + APP_VERSION في index.html + version.json
  * (أو شغّل: node tools/bump-version.js 1.1.0 "ملاحظة 1" "ملاحظة 2").
  */
-const SW_VERSION = "1.1.7";
+const SW_VERSION = "1.2.0";
 
 const APP_PREFIX = "hpaint-app-";
 const META_CACHE = "hpaint-meta";
@@ -27,7 +27,7 @@ const INDEX_URL = new URL("./index.html", self.location).href;
 
 const APP_FILES = [
   "./",
-  "./index.html", "./guide-steps.js",
+  "./index.html", "./app.html", "./trade.js", "./guide-steps.js",
   "./manifest.json",
   "./privacy.html",
   "./icons/icon-192.png",
@@ -117,7 +117,7 @@ async function setVersion(version) {
    الـ listener ده متسجّل قبل listener القسم، فبيرد على طلبات Shared-Assets بس. */
 const AZ_SHARED_CACHE = "hpaint-arzaqi-shared"; // باسم القسم، علشان كاش كل قسم يفضل منفصل
 const AZ_SHARED_PATH = new URL("../../Shared-Assets/", self.location).pathname;
-const AZ_SHARED_FILES = ["section-theme.css", "invoice.js", "invoice.css", "crew.js", "crew.css", "guide.js", "guide.css", "arzoqi-wordmark-light.png",
+const AZ_SHARED_FILES = ["../section/section.css", "../section/section.js", "../section/section-guide.js", "../section/old-data.js", "../section/old-painting.js", "section-theme.css", "invoice.js", "invoice.css", "crew.js", "crew.css", "guide.js", "guide.css", "arzoqi-wordmark-light.png",
   "../fonts/arzoqi-fonts.css", "../images/developer.jpg", "../fonts/cairo-arabic.woff2", "../fonts/cairo-latin.woff2", "../fonts/cairo-latin-ext.woff2", "../fonts/inter-latin-wght-normal.woff2", "../fonts/inter-latin-ext-wght-normal.woff2",
   "../fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2", "../fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2",
   "../fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2", "../fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2"]
@@ -180,9 +180,11 @@ self.addEventListener("message", event => {
 
 /* ---------- تقديم الملفات ---------- */
 async function serveApp(request) {
-  const version = await resolveActiveVersion();
-  const cache = await caches.open(APP_PREFIX + version);
   const url = new URL(request.url);
+  // الشكل الموحّد دايماً من أحدث إصدار متخزن — اختيار إصدار قديم بيخص القسم بشكله القديم بس
+  const unified = /\/(app\.html|trade\.js)$/.test(url.pathname);
+  const version = unified ? SW_VERSION : await resolveActiveVersion();
+  const cache = await caches.open(APP_PREFIX + version);
   // الصفحة الرئيسية فقط (وليس أي مسار فرعي مثل /beta/)
   const isIndex = request.mode === "navigate" && (url.pathname === SCOPE_PATH || url.pathname === SCOPE_PATH + "index.html");
   const hit = await cache.match(isIndex ? INDEX_URL : request, { ignoreSearch: true });

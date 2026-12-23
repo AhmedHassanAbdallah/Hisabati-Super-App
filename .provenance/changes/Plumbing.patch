@@ -1,4 +1,47 @@
 --- /dev/null
++++ Trade-Modules/Plumbing/app.html
+@@ -0,0 +1,40 @@
++<!DOCTYPE html>
++<html lang="ar" dir="rtl">
++<head>
++  <meta charset="UTF-8">
++  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
++  <meta name="theme-color" content="#011a51">
++  <meta name="mobile-web-app-capable" content="yes">
++  <meta name="apple-mobile-web-app-capable" content="yes">
++  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
++  <meta name="author" content="أحمد حسن عبدالله">
++  <meta name="copyright" content="© 2026 أحمد حسن عبدالله - جميع الحقوق محفوظة">
++  <meta name="description" content="أرزقي | Arzoqi: حاسبة وفواتير السباكة والصحي ونوتة العملاء وكشف الخامات - تصميم وتطوير أحمد حسن عبدالله">
++  <title>أرزقي | Arzoqi — حاسبة وفواتير السباكة والصحي</title>
++  <link rel="manifest" href="./manifest.json">
++  <link rel="icon" type="image/png" href="./icons/icon-192.png">
++  <link rel="apple-touch-icon" href="./icons/icon-192.png">
++  <script>
++    // تطبيق المظهر المحفوظ قبل ظهور الصفحة (بدون وميض)
++    try {
++      var _t = (JSON.parse(localStorage.getItem('hesabati_plumbing_u1_settings') || '{}') || {}).theme;
++      if (_t === 'dark' || _t === 'light') document.documentElement.setAttribute('data-theme', _t);
++    } catch (e) {}
++  </script>
++  <!--
++    أرزقي | Arzoqi — حاسبة وفواتير السباكة والصحي
++    تصميم وتطوير: أحمد حسن عبدالله — © 2026 جميع الحقوق محفوظة.
++    الشاشات من المحرك الموحّد لكل الأقسام، والمسميات وطريقة الحساب من trade.js (الصفحة دي مولّدة من tools/section-pages.js)
++  -->
++  <link rel="stylesheet" href="../../Shared-Assets/section/section.css">
++  <link rel="stylesheet" href="../../Shared-Assets/brand/section-theme.css">
++  <script src="../../Shared-Assets/brand/invoice.js"></script>
++  <link rel="stylesheet" href="../../Shared-Assets/brand/guide.css"><script src="../../Shared-Assets/brand/guide.js"></script>
++</head>
++<body>
++<script src="./trade.js"></script>
++<script src="../../Shared-Assets/section/old-data.js"></script>
++<script src="../../Shared-Assets/section/section.js"></script>
++<script src="../../Shared-Assets/section/section-guide.js"></script>
++</body>
++</html>
+--- /dev/null
 +++ Trade-Modules/Plumbing/guide-steps.js
 @@ -0,0 +1,40 @@
 +/* أرزقي | Arzoqi — السباكة: خطوات «طريقة الاستخدام» (المحرك في Shared-Assets/brand/guide.js) */
@@ -122,15 +165,16 @@ Binary files Plumbing/icons/icon-maskable-512.png and Trade-Modules/Plumbing/ico
          <div class="btn-row">
            <button type="button" class="btn btn-ghost" onclick="exportBackupJSON()"><i data-icon="download"></i> نسخة كاملة</button>
            <button type="button" class="btn btn-ghost" onclick="document.getElementById('importFile').click()"><i data-icon="upload"></i> استعادة</button>
-@@ -945,13 +945,13 @@
- 
-       <div class="card hidden" id="apkCard">
-         <div class="card-title"><div class="t-ic orange"><i data-icon="download"></i></div><h2>تطبيق أندرويد</h2><span class="tag">APK</span></div>
--        <p class="hint" style="margin:-6px 0 12px">نزّل حساباتي السباكة كتطبيق أندرويد مستقل (مش هيأثر على تطبيقات حساباتي التانية لو متثبتة). بياناتك هنا مش بتتنقل لوحدها: خد «نسخة كاملة» واعمل لها «استعادة» جوه التطبيق.</p>
-+        <p class="hint" style="margin:-6px 0 12px">نزّل أرزقي السباكة كتطبيق أندرويد مستقل (مش هيأثر على تطبيقات أرزقي التانية لو متثبتة). بياناتك هنا مش بتتنقل لوحدها: خد «نسخة كاملة» واعمل لها «استعادة» جوه التطبيق.</p>
-         <a class="btn btn-accent" id="apkLink" href="#" rel="noopener"><i data-icon="download"></i> تحميل تطبيق أندرويد</a>
+@@ -943,15 +943,9 @@
+         </div>
        </div>
  
+-      <div class="card hidden" id="apkCard">
+-        <div class="card-title"><div class="t-ic orange"><i data-icon="download"></i></div><h2>تطبيق أندرويد</h2><span class="tag">APK</span></div>
+-        <p class="hint" style="margin:-6px 0 12px">نزّل حساباتي السباكة كتطبيق أندرويد مستقل (مش هيأثر على تطبيقات حساباتي التانية لو متثبتة). بياناتك هنا مش بتتنقل لوحدها: خد «نسخة كاملة» واعمل لها «استعادة» جوه التطبيق.</p>
+-        <a class="btn btn-accent" id="apkLink" href="#" rel="noopener"><i data-icon="download"></i> تحميل تطبيق أندرويد</a>
+-      </div>
+-
        <!-- عن المطور -->
        <div class="dev-card">
 -        <img class="dev-avatar" src="./icons/developer.jpg" alt="أحمد حسن عبدالله" width="96" height="96">
@@ -138,7 +182,7 @@ Binary files Plumbing/icons/icon-maskable-512.png and Trade-Modules/Plumbing/ico
          <div class="dev-name">أحمد حسن عبدالله</div>
          <div class="dev-role">مطوّر ومصمّم التطبيق</div>
          <div class="dev-links">
-@@ -962,7 +962,7 @@
+@@ -962,7 +956,7 @@
        </div>
  
        <div class="copyright">
@@ -147,7 +191,7 @@ Binary files Plumbing/icons/icon-maskable-512.png and Trade-Modules/Plumbing/ico
          PLUMBING &amp; SANITARY WORK ACCOUNTING<br>
          © <span id="copyYear">2026</span> <b>أحمد حسن عبدالله</b>. جميع الحقوق محفوظة.<br>
          التصميم والفكرة والكود البرمجي ملكية فكرية خاصة بالمطور، ويُمنع نسخها أو تعديلها أو إعادة نشرها دون إذن كتابي.<br>
-@@ -1070,14 +1070,15 @@
+@@ -1070,14 +1064,15 @@
    <div class="preview-toolbar">
      <div class="toolbar-row">
        <button type="button" class="tb-btn close" onclick="closeOverlay()" aria-label="إغلاق"><i data-icon="x"></i></button>
@@ -165,7 +209,7 @@ Binary files Plumbing/icons/icon-maskable-512.png and Trade-Modules/Plumbing/ico
    </div>
    <div class="page-label">صفحة A4 · 210 × 297 مم</div>
    <div id="printViewport"><div id="printSheet" class="show-edit-borders"></div></div>
-@@ -1138,5 +1139,6 @@
+@@ -1138,5 +1133,6 @@
  <script src="./js/calc.js"></script>
  <script src="./js/print.js"></script>
  <script src="./js/app.js"></script>
@@ -217,7 +261,7 @@ Binary files Plumbing/icons/icon-maskable-512.png and Trade-Modules/Plumbing/ico
    showAppToast('✔️ تم تنزيل تقرير المستندات (Excel / CSV)');
  }
  
-@@ -332,7 +332,7 @@
+@@ -332,14 +332,13 @@
    if (state === 'start') txt.textContent = 'بيبدأ التحميل...';
    else if (state === 'progress') txt.textContent = `جاري التحميل ${Math.round(pct)}%`;
    else if (state === 'install') { txt.textContent = 'تم التحميل ✓ — اضغط «تثبيت» في الشاشة اللي ظهرت'; btn.disabled = false; btn.innerHTML = `${icon('download')} تثبيت التحديث`; }
@@ -226,6 +270,21 @@ Binary files Plumbing/icons/icon-maskable-512.png and Trade-Modules/Plumbing/ico
    else if (state === 'failed') { txt.textContent = 'التحميل وقف — تأكد من الإنترنت وجرب تاني'; btn.disabled = false; }
    else if (state === 'applying') txt.textContent = 'جاري التحديث... التطبيق هيفتح تاني بالإصدار الجديد';
  };
+ window.onAppResume = function () { if (Date.now() - lastAppCheck > 20 * 60 * 1000) checkAppUpdate(false); };
+ function initServiceWorker() {
+   if (IN_APP) { console.info('HESABATI_PLUMBING_READY ' + APP_VERSION + ' app=' + appVersion()); setTimeout(() => checkAppUpdate(false), 1500); renderUpdateUI(); return; }
+-  document.getElementById('apkCard').classList.remove('hidden');
+   if (IS_BETA || !('serviceWorker' in navigator) || location.protocol === 'file:') { renderUpdateUI(); return; }
+   navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'VERSION_AVAILABLE') evaluateUpdate(false); });
+   navigator.serviceWorker.addEventListener('controllerchange', () => evaluateUpdate(false));
+@@ -404,7 +403,6 @@
+   document.getElementById('aboutVersion').textContent = APP_VERSION;
+   document.getElementById('verCurrent').textContent = IN_APP ? appVersion() : APP_VERSION;
+   document.getElementById('copyYear').textContent = Math.max(2026, new Date().getFullYear());
+-  document.getElementById('apkLink').href = APK_URL;
+   syncPaymentsToCustomers();
+   showView('home');
+   setTimeout(cleanupMedia, 4000);
 --- Plumbing/js/calc.js
 +++ Trade-Modules/Plumbing/js/calc.js
 @@ -1,5 +1,5 @@
@@ -246,7 +305,7 @@ Binary files Plumbing/icons/icon-maskable-512.png and Trade-Modules/Plumbing/ico
     © 2026 أحمد حسن عبدالله - جميع الحقوق محفوظة.
 --- Plumbing/js/core.js
 +++ Trade-Modules/Plumbing/js/core.js
-@@ -1,16 +1,16 @@
+@@ -1,20 +1,19 @@
  /* =========================================================
 -   حساباتي السباكة - إدارة ومحاسبة أعمال السباكة والصحي وشبكات المياه والصرف
 -   تطبيق مستقل من عائلة حساباتي (HESABATI PLUMBING)
@@ -260,7 +319,7 @@ Binary files Plumbing/icons/icon-maskable-512.png and Trade-Modules/Plumbing/ico
     ========================================================= */
 -const APP_VERSION = '1.0.0';
 -const APP_NAME = 'حساباتي السباكة';
-+const APP_VERSION = '1.0.6';
++const APP_VERSION = '1.1.0';
 +const APP_NAME = 'أرزقي السباكة';
  const IS_BETA = /\/beta\//.test(location.pathname);
 -// كل مفاتيح التخزين تبدأ بهذا البادئ: لا تختلط أبداً ببيانات حساباتي الكهرباء أو النقاشة أو التكييف
@@ -268,7 +327,11 @@ Binary files Plumbing/icons/icon-maskable-512.png and Trade-Modules/Plumbing/ico
  const NS = (IS_BETA ? 'beta_' : '') + 'hesabati_plumbing_';
  const IN_APP = !!(window.HesabatiPlumbingApp && typeof window.HesabatiPlumbingApp.versionName === 'function');
  const RELEASES_API = 'https://api.github.com/repos/AhmedHassanAbdallah/Hesabaty-plumbing/releases/latest';
-@@ -133,7 +133,7 @@
+-const APK_URL = 'https://github.com/AhmedHassanAbdallah/Hesabaty-plumbing/releases/latest/download/hesabati-plumbing.apk';
+ let printJobName = APP_NAME;
+ if (IN_APP) {
+   window.open = function (u) { try { window.HesabatiPlumbingApp.openExternal(String(u)); } catch (e) {} return null; };
+@@ -133,7 +132,7 @@
  }
  function sendWhatsApp(phone, text) { window.open(`https://wa.me/${waPhone(phone)}?text=` + encodeURIComponent(text), '_blank'); }
  
@@ -277,7 +340,7 @@ Binary files Plumbing/icons/icon-maskable-512.png and Trade-Modules/Plumbing/ico
  const CURRENCIES = [
    { code: 'EGP', country: 'مصر', name: 'جنيه مصري', sym: 'ج.م', short: 'ج', dec: 2 },
    { code: 'SAR', country: 'السعودية', name: 'ريال سعودي', sym: 'ر.س', dec: 2 },
-@@ -485,7 +485,7 @@
+@@ -485,7 +484,7 @@
  }
  
  /* ---------------- التنقل بين الأقسام ---------------- */
@@ -286,7 +349,7 @@ Binary files Plumbing/icons/icon-maskable-512.png and Trade-Modules/Plumbing/ico
  const EDITOR_VIEWS = ['info', 'lines', 'summary'];
  let currentView = 'home';
  let lastTab = 'home';
-@@ -506,7 +506,7 @@
+@@ -506,7 +505,7 @@
    const order = EDITOR_VIEWS.indexOf(key);
    EDITOR_VIEWS.forEach((v, i) => { const b = document.getElementById('stepBtn-' + v); b.classList.toggle('on', i === order); b.classList.toggle('done', order > i); });
    document.getElementById('headerTitle').textContent = VIEW_TITLES[key] || '';
@@ -567,7 +630,7 @@ Binary files Plumbing/icons/icon-maskable-512.png and Trade-Modules/Plumbing/ico
   * (أو شغّل: node tools/bump-version.js 2.1.0 "ملاحظة 1" "ملاحظة 2").
   */
 -const SW_VERSION = "1.0.0";
-+const SW_VERSION = "1.0.6";
++const SW_VERSION = "1.1.0";
  
  const APP_PREFIX = "hesabati-plumbing-app-";
  const META_CACHE = "hesabati-plumbing-meta";
@@ -576,7 +639,7 @@ Binary files Plumbing/icons/icon-maskable-512.png and Trade-Modules/Plumbing/ico
  const APP_FILES = [
    "./",
 -  "./index.html",
-+  "./index.html", "./guide-steps.js",
++  "./index.html", "./app.html", "./trade.js", "./guide-steps.js",
    "./manifest.json",
    "./privacy.html",
    "./icons/icon-192.png",
@@ -596,7 +659,7 @@ Binary files Plumbing/icons/icon-maskable-512.png and Trade-Modules/Plumbing/ico
 +   الـ listener ده متسجّل قبل listener القسم، فبيرد على طلبات Shared-Assets بس. */
 +const AZ_SHARED_CACHE = "hesabati-plumbing-arzaqi-shared"; // باسم القسم، علشان كاش كل قسم يفضل منفصل
 +const AZ_SHARED_PATH = new URL("../../Shared-Assets/", self.location).pathname;
-+const AZ_SHARED_FILES = ["section-theme.css", "invoice.js", "invoice.css", "crew.js", "crew.css", "guide.js", "guide.css", "arzoqi-wordmark-light.png",
++const AZ_SHARED_FILES = ["../section/section.css", "../section/section.js", "../section/section-guide.js", "../section/old-data.js", "section-theme.css", "invoice.js", "invoice.css", "crew.js", "crew.css", "guide.js", "guide.css", "arzoqi-wordmark-light.png",
 +  "../fonts/arzoqi-fonts.css", "../images/developer.jpg", "../fonts/cairo-arabic.woff2", "../fonts/cairo-latin.woff2", "../fonts/cairo-latin-ext.woff2", "../fonts/inter-latin-wght-normal.woff2", "../fonts/inter-latin-ext-wght-normal.woff2",
 +  "../fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2", "../fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2",
 +  "../fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2", "../fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2"]
@@ -622,7 +685,21 @@ Binary files Plumbing/icons/icon-maskable-512.png and Trade-Modules/Plumbing/ico
  self.addEventListener("install", event => {
    event.waitUntil((async () => {
      const cache = await caches.open(APP_PREFIX + SW_VERSION);
-@@ -213,7 +240,4 @@
+@@ -162,9 +189,11 @@
+ 
+ /* ---------- تقديم الملفات ---------- */
+ async function serveApp(request) {
+-  const version = await resolveActiveVersion();
++  const url = new URL(request.url);
++  // الشكل الموحّد دايماً من أحدث إصدار متخزن — اختيار إصدار قديم بيخص القسم بشكله القديم بس
++  const unified = /\/(app\.html|trade\.js)$/.test(url.pathname);
++  const version = unified ? SW_VERSION : await resolveActiveVersion();
+   const cache = await caches.open(APP_PREFIX + version);
+-  const url = new URL(request.url);
+   // الصفحة الرئيسية فقط (وليس أي مسار فرعي مثل /beta/)
+   const isIndex = request.mode === "navigate" && (url.pathname === SCOPE_PATH || url.pathname === SCOPE_PATH + "index.html");
+   const hit = await cache.match(isIndex ? INDEX_URL : request, { ignoreSearch: true });
+@@ -213,7 +242,4 @@
      return;
    }
  
@@ -662,19 +739,111 @@ Binary files Plumbing/icons/icon-maskable-512.png and Trade-Modules/Plumbing/ico
    await shot('01-home');
  
    /* ---------- العملاء والمشروعات ---------- */
+--- /dev/null
++++ Trade-Modules/Plumbing/trade.js
+@@ -0,0 +1,88 @@
++/*
++ * أرزقي | Arzoqi — السباكة: مسميات القسم وطريقة حسابه بس.
++ * الشاشات والفواتير والنوتة وكشف الخامات من المحرك الموحّد (Shared-Assets/section/section.js) — نفس قسم الكهرباء.
++ */
++window.AZ_TRADE = {
++  id: 'plumbing', dir: 'Plumbing', tag: 'السباكة', keys: 'hesabati_plumbing_u1_', wa: '🚰',
++  docTitle: 'كشف حساب ومستخلص أعمال سباكة', copyright: 'حاسبة وفواتير السباكة والصحي', signLabel: 'توقيع السباك',
++  icons: {
++    drop: '<path d="M12 3s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10 12 3 12 3z"/>',
++    pipe: '<path d="M4 4v6a4 4 0 0 0 4 4h8a4 4 0 0 1 4 4v2"/><path d="M9 4v4a2 2 0 0 0 2 2h5"/><path d="M2 4h9"/><path d="M15 20h7"/>',
++    bath: '<path d="M4 12h16v3a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M6 12V6a2 2 0 0 1 4 0"/><path d="M7 20l-1 2M17 20l1 2"/>'
++  },
++  mode: {
++    name: 'نظام النقاط', seg: 'بالنقاط', badge: 'نقاط', icon: 'drop',
++    tile: 'فاتورة بالنقاط', tileSub: 'حمامات ومطبخ + خطوط وصواعد',
++    optSub: 'الحمامات والمطبخ بنقاط التغذية والصرف والتركيبات + الخطوط الرئيسية والصواعد (الحساب المعتاد)',
++    hint: 'حساب الحمامات والمطبخ بنقاط التغذية والصرف + الخطوط الرئيسية والصواعد (النظام المعتاد).'
++  },
++  items: { ex: 'تركيب خلاط', ex2: 'تسليك صرف', note: 'خلاط حوض شامل اللي والمحابس', extraPh: 'البند (سخان..)' },
++  place: {
++    one: 'مكان', the: 'المكان', many: 'الأماكن', head: 'الحمامات والمطبخ', all: 'إجمالي الأماكن', title: 'الأماكن والخطوط', col: 'المكان', icon: 'bath',
++    forms: ['مكان واحد', 'مكانين', 'أماكن', 'مكان'],
++    presets: ['الحمام الرئيسي', 'حمام الماستر', 'حمام الضيوف', 'التواليت', 'المطبخ', 'غرفة الغسيل', 'البلكونة', 'الروف', 'الجنينة']
++  },
++  points: { base: 'نقاط التأسيس والخطوط والصواعد', finish: 'نقاط التشطيب' },
++  measure: { unit: 'نقطة', room: 'نقاط المكان', all: 'إجمالي عدد النقاط الكلي', col: true },
++  fields: [
++    { k: 'feed', label: 'نقاط تغذية (بارد وساخن)', hint: 'الواحدة = 1 نقطة' },
++    { k: 'drain', label: 'نقاط صرف', hint: 'الواحدة = 1 نقطة' },
++    { k: 'fix', label: 'تركيب أطقم وخلاطات', hint: (v, H) => H.hintPrice('fixture', 'بسعر القطعة') },
++    { k: 'pipe', label: 'مواسير تغذية زيادة (متر)', hint: (v, H) => H.hintPrice('pipeM', 'بسعر المتر') },
++    { k: 'waste', label: 'مواسير صرف زيادة (متر)', hint: (v, H) => H.hintPrice('drainM', 'بسعر المتر') }
++  ],
++  cols: [['feed', 'نقاط تغذية'], ['drain', 'نقاط صرف'], ['fix', 'تركيبات']],
++  calc: (v, H) => ({
++    lines: [
++      H.pts('نقاط تغذية', v.feed, 1, { col: 'feed' }),
++      H.pts('نقاط صرف', v.drain, 1, { col: 'drain' }),
++      H.line('fixture', 'تركيب أطقم وخلاطات', 'قطعة', v.fix, { col: 'fix', m: false }),
++      H.line('pipeM', 'مواسير تغذية', 'م', v.pipe, { m: false }),
++      H.line('drainM', 'مواسير صرف', 'م', v.waste, { m: false })
++    ]
++  }),
++  board: {
++    title: 'الخطوط الرئيسية والصواعد', icon: 'pipe',
++    fields: [
++      { k: 'mains', label: 'خطوط رئيسية', one: 'الخط', unit: 'خط', pts: 2, ask: 'الخط الواحد بكام نقطة؟' },
++      { k: 'risers', label: 'صواعد وأعمدة صرف', one: 'الصاعد', unit: 'صاعد', pts: 2, ask: 'الصاعد الواحد بكام نقطة؟' }
++    ]
++  },
++  pricing: {
++    title: 'نظام التسعير',
++    seg: { opts: [{ v: 'modern', label: 'تسعيرة موحدة', badge: 'تسعيرة موحدة' }, { v: 'old', label: 'النظام القديم', badge: 'متوسط السعرين' }] },
++    fields: [
++      { k: 'oldPoint', label: 'سعر النقطة وقت بداية العمل (التأسيس)', only: 'old', wide: true },
++      { k: 'point', label: 'سعر النقطة الحالي', unit: 'نقطة', wide: true },
++      { k: 'fixture', label: 'تركيب القطعة (طقم / خلاط)', unit: 'قطعة', chip: 'تركيب القطعة' },
++      { k: 'pipeM', label: 'متر مواسير تغذية', unit: 'متر', chip: 'متر التغذية' },
++      { k: 'drainM', label: 'متر مواسير صرف', unit: 'متر', chip: 'متر الصرف' }
++    ],
++    note: (inv, H, u) => H.isOld
++      ? `<strong>النظام القديم</strong> (يظهر أعلى الفاتورة):<br>• نقاط التغذية والصرف والخطوط والصواعد بمتوسط السعرين = <strong>${u.fmt(H.avgRate)} ${u.cur}</strong><br>• التركيبات والمواسير بسعرها الحالي`
++      : `<strong>تسعيرة موحدة:</strong> كل النقاط تُحسب بسعر <strong>${u.fmt(H.price('point'))} ${u.cur}</strong> للنقطة، والتركيب بالقطعة والمواسير الزيادة بالمتر.`
++  },
++  notes: (inv, t, H, u) => {
++    const b = {}; t.board.rows.forEach(x => { b[x.f.k] = x; });
++    return ['نقطة التغذية (بارد أو ساخن) = 1 نقطة · نقطة الصرف = 1 نقطة.',
++      `الخط الرئيسي = ${u.fmt(b.mains.each)} نقطة · الصاعد = ${u.fmt(b.risers.each)} نقطة.`,
++      t.used.fixture ? 'تركيب الأطقم والخلاطات بالقطعة.' : '', t.used.pipeM || t.used.drainM ? 'المواسير الزيادة بالمتر الطولي.' : '',
++      H.isOld ? `النظام القديم: (${u.fmt(t.basePts)} ن) بمتوسط السعر (${u.money(H.avgRate)}).` : ''].filter(Boolean);
++  },
++  works: [['تأسيس حمام', 'مقطوعية'], ['تأسيس مطبخ', 'مقطوعية'], ['تشطيب حمام', 'مقطوعية'], ['تركيب خلاط'], ['تركيب حوض'], ['تركيب قاعدة حمام'], ['تركيب سخان'], ['تركيب طلمبة'], ['تركيب خزان'], ['تركيب فلتر'], ['تسليك صرف', 'مقطوعية'], ['كشف تسريب', 'زيارة'], ['تغيير محبس'], ['زيارة كشف', 'زيارة'], ['يومية سباك', 'يوم']],
++  itemUnits: ['عدد', 'نقطة', 'متر', 'زيارة', 'يوم', 'مقطوعية'],
++  mats: [['مواسير تغذية PPR', 'عود'], ['مواسير صرف PVC', 'عود'], ['كوع'], ['تيه'], ['جلبة'], ['مخفض'], ['نبل'], ['محبس'], ['محبس زاوية'], ['سيفون'], ['بيبة / صفاية أرضي'], ['خلاط'], ['حوض'], ['قاعدة حمام'], ['شطاف'], ['سخان'], ['طلمبة'], ['خزان'], ['أفيز'], ['تيفلون', 'لفة'], ['لزق PVC', 'علبة'], ['سيليكون', 'أنبوبة']],
++  matUnits: ['عدد', 'عود', 'متر', 'طقم', 'لفة', 'علبة', 'أنبوبة', 'كرتونة'],
++  matSizes: [
++    { test: /صرف|PVC/i, label: 'القطر', suffix: 'بوصة', values: ['1.5', '2', '3', '4', '6'], ph: '4' },
++    { test: /مواسير|ماسورة|كوع|تيه|جلبة|محبس|نبل|مخفض/, label: 'القطر', suffix: 'مم', values: ['20', '25', '32', '40', '50', '63'], ph: '25' }
++  ],
++  matSpecPh: '3/4 بوصة، أبيض، ماركة معينة', matTxnPh: 'مواسير ووصلات ومحابس',
++  guide: {
++    fields: 'نقاط السباكة في المكان', fieldsText: 'عدد نقاط التغذية والصرف وتركيب الأطقم، والمواسير الزيادة بالمتر — والإجمالي بيتحسب وانت بتكتب.',
++    price: '«تسعيرة موحدة»: سعر واحد لكل النقاط، وسعر تركيب القطعة ومتر المواسير. أو «النظام القديم» بمتوسط سعر التأسيس والسعر الحالي.',
++    board: 'عدد الخطوط الرئيسية والصواعد، وكل واحد بكام نقطة.', items: 'تركيب خلاط، تسليك صرف، تركيب سخان…',
++    demo: { prices: { point: 120, fixture: 150, pipeM: 40, drainM: 60 }, place: 'الحمام الرئيسي', v: { feed: 8, drain: 4, fix: 5 }, board: { mains: 2, risers: 1 } }
++  },
++  classic: { title: 'القسم بشكله القديم', sub: 'المشروعات والأجهزة والضمان والعقود وقوائم الأسعار والمخزن والعمال' }
++};
 --- Plumbing/version.json
 +++ Trade-Modules/Plumbing/version.json
-@@ -1,10 +1,16 @@
+@@ -1,10 +1,17 @@
  {
 -  "version": "1.0.0",
 -  "date": "2026-11-15",
-+  "version": "1.0.6",
-+  "date": "2026-12-01",
++  "version": "1.1.0",
++  "date": "2026-12-23",
    "notes": [
 -    "الإصدار الأول من حساباتي السباكة: مقايسات وفواتير السباكة والصحي",
 -    "الحساب بالنقطة والحمام والمطبخ والمتر والقطعة واليومية والمقاولة والزيارة والمتر المكعب والمراحل",
 -    "حاسبات النقاط والحمامات والمطابخ والمواسير والوصلات والخزانات والحفر",
 -    "العملاء والمشروعات وسجل الصيانة والخامات والعمال والمصروفات والأرباح"
++    "القسم بقى بنفس شكل قسم الكهرباء: نفس الصفحات والخطوات والفاتورة والنوتة وكشف الخامات — والمسميات وطرق الحساب بتاعة المهنة. شغلك القديم بيتنقل لوحده، والشكل القديم وكل أدواته موجودين في «المزيد»",
 +    "شكل جديد عصري: ألوان أفتح وأهدى، شريط علوي فاتح، كروت وأزرار أنعم، وشريط تنقل سفلي أنضف — في الفاتح والليلي (نفس الشاشات والوظايف بالظبط)",
 +    "«أسعاري» من الإعدادات بيفتح قايمة أسعار القسم على طول",
 +    "بيانات الصنايعي من الإعدادات (الاسم والمسمى الوظيفي والتليفون والعنوان واللوجو) بتظهر في كل المستندات، والعنوان بقى بيتاخد منها لو القسم ما كتبش عنوان",

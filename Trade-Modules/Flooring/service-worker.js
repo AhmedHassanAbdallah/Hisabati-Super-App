@@ -10,12 +10,12 @@
  * عند إصدار تحديث: غيّر VERSION هنا + APP_VERSION في index.html + version.json
  * (أو شغّل: node tools/bump-version.js 1.0.1 "ملاحظة")
  */
-const VERSION = '1.0.7';
+const VERSION = '1.1.0';
 const PREFIX = 'hflooring-';
 const CACHE = PREFIX + 'app-' + VERSION;
 const SCOPE_PATH = new URL('./', self.location).pathname;
 const FILES = [
-  './', './index.html', './guide-steps.js', './manifest.json', './privacy.html', './version.json',
+  './', './index.html', './app.html', './trade.js', './guide-steps.js', './manifest.json', './privacy.html', './version.json',
   './css/app.css', './css/flooring.css',
   './js/calc.js', './js/finance.js', './js/store.js', './js/ui.js', './js/app.js', './js/modules.js', './js/calculators.js', './js/docs.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-192.png', './icons/icon-maskable-512.png'
@@ -26,7 +26,7 @@ const FILES = [
    الـ listener ده متسجّل قبل listener القسم، فبيرد على طلبات Shared-Assets بس. */
 const AZ_SHARED_CACHE = CACHE; // باسم القسم، علشان كاش كل قسم يفضل منفصل
 const AZ_SHARED_PATH = new URL("../../Shared-Assets/", self.location).pathname;
-const AZ_SHARED_FILES = ["section-theme.css", "invoice.js", "invoice.css", "crew.js", "crew.css", "guide.js", "guide.css", "arzoqi-wordmark-light.png",
+const AZ_SHARED_FILES = ["../section/section.css", "../section/section.js", "../section/section-guide.js", "../section/old-data.js", "section-theme.css", "invoice.js", "invoice.css", "crew.js", "crew.css", "guide.js", "guide.css", "arzoqi-wordmark-light.png",
   "../fonts/arzoqi-fonts.css", "../fonts/cairo.css", "../images/developer.jpg", "../fonts/cairo-arabic.woff2", "../fonts/cairo-latin.woff2", "../fonts/cairo-latin-ext.woff2", "../fonts/inter-latin-wght-normal.woff2", "../fonts/inter-latin-ext-wght-normal.woff2",
   "../fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2", "../fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2",
   "../fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2", "../fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2"]
@@ -76,9 +76,10 @@ self.addEventListener('fetch', event => {
     event.respondWith(fetch(req).catch(() => caches.match(req)));
     return;
   }
-  // الصفحة الرئيسية: من الكاش فوراً (بدون إنترنت)، وفي الخلفية بيتحدث الـ SW نفسه
+  // الصفحة (الشكل الموحّد أو القديم): من الكاش فوراً (بدون إنترنت)، وفي الخلفية بيتحدث الـ SW نفسه
   if (req.mode === 'navigate') {
-    event.respondWith(caches.match('./index.html', { ignoreSearch: true }).then(r => r || fetch(req)));
+    const page = url.pathname.endsWith('/app.html') ? './app.html' : './index.html';
+    event.respondWith(caches.match(page, { ignoreSearch: true }).then(r => r || fetch(req)));
     return;
   }
   event.respondWith(caches.match(req, { ignoreSearch: true }).then(r => r || fetch(req).then(res => {

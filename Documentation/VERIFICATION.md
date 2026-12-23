@@ -742,3 +742,34 @@ section that renders the unified invoice. Each section's calculation code stays 
   * Turning the clause off asks nothing.
   * The popup lives in `Shared-Assets/brand/invoice.js` and `invoice.css`, so it is the same in all 14 sections. Its events stop at the document capture phase so section listeners (close-on-outside-tap, autosave) never see them.
 * **Tests:** `tests/agreement.e2e.js` checks the popup text, that the clause stays off while the popup is open, the three cancel paths with nothing saved, that the popup is never printed, accept → on, and that turning off asks nothing. The 14-section loop now goes through the popup and checks that the invoice preview stays open.
+
+## 44. 3.0.12 → 3.1.0 — every section looks and works like Electrical (trial branch first)
+
+Request: tour the app, fix what is missing, give all sections one identity like Electrical, and keep the inside of each section on the same idea
+with only names and calculation methods differing — without replacing the project until it has been tried. The work lives on
+`preview/unified-sections`; `main` is untouched.
+
+* **What the tour found and what was fixed**
+
+  | Found | Fixed |
+  |---|---|
+  | Bottom bar, (+) sheet, documents page, ledger and «المزيد» were different in almost every section | One engine (`Shared-Assets/section/`) draws the Electrical screens in all 13 sections; each has only its own `trade.js` |
+  | English tags in the header (“PLUMBING”, “❄ HVAC”) and English type names in Aluminium | Arabic names everywhere |
+  | «أسعاري» did not match what each section really asks for | Built from the section's own price fields, in all 14 sections |
+  | GitHub APK links still visible in the browser version of five sections | Removed |
+  | Electrical: an empty invoice created on its own and counted; developer's name shown to a new user; logo switch had no effect; WhatsApp ignored the customer's number; an extra item without a quantity was lost; wrong plurals («3 صنف») | Fixed, and the same behaviour in every section |
+  | Electrical's «البحث عن تحديثات» did nothing inside the Google Play app | Inside the app it now shows the version and says updates come from Google Play, like the other sections |
+
+* **Old work.** Customers, invoices/projects, payments, material lists and typed prices are copied into the unified section on first open, with
+  totals computed by the old section's own code. Old keys are read only. The old page stays available from «المزيد».
+* **Not touched:** package name, signing, Google sign-in, permissions, backup/restore code, section icons.
+* **Tests**
+  * New `tests/sections-same.e2e.js`: every section against Electrical — same bars, pages, (+) sheet, headings and computed styles in light and dark,
+    then a full click-through (prices → two places → edit/cancel → board → account → preview → WhatsApp → ledger, payment, materials → reopen → delete).
+  * New `tests/sections-calc.e2e.js`: hand-computed invoices for all 13 trades.
+  * New `tests/sections-import.e2e.js` (data in `tests/fixtures/old-sections.json`, all fictional): totals and balances before and after the move,
+    damaged records, full storage, and backup files between the old and the new look.
+  * `agreement`, `biz-precedence`, `crew`, `guide`, `launcher`, `list-delete`, `native-mode`, `pdf-button`, `prices` and `print-white` now also cover the unified pages.
+  * The unified pages were also run from an obfuscated copy (the way the Android build ships them) with the same results.
+* **Trial build:** `.github/workflows/android-preview.yml` builds «أرزقي تجريبي» (`com.ahmedhassan.arzaqi.preview`) next to the real app — see `ANDROID-STANDALONE.md`.
+* `tools/verify-integrity.sh`: the plastering original is now compared with the exact commit that was copied (`ac46676`); its local clone was empty when the first snapshot was taken.

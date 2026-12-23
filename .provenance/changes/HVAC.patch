@@ -1,4 +1,47 @@
 --- /dev/null
++++ Trade-Modules/HVAC/app.html
+@@ -0,0 +1,40 @@
++<!DOCTYPE html>
++<html lang="ar" dir="rtl">
++<head>
++  <meta charset="UTF-8">
++  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
++  <meta name="theme-color" content="#011a51">
++  <meta name="mobile-web-app-capable" content="yes">
++  <meta name="apple-mobile-web-app-capable" content="yes">
++  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
++  <meta name="author" content="أحمد حسن عبدالله">
++  <meta name="copyright" content="© 2026 أحمد حسن عبدالله - جميع الحقوق محفوظة">
++  <meta name="description" content="أرزقي | Arzoqi: حاسبة وفواتير التكييف والتبريد ونوتة العملاء وكشف الخامات - تصميم وتطوير أحمد حسن عبدالله">
++  <title>أرزقي | Arzoqi — حاسبة وفواتير التكييف والتبريد</title>
++  <link rel="manifest" href="./manifest.json">
++  <link rel="icon" type="image/png" href="./icons/icon-192.png">
++  <link rel="apple-touch-icon" href="./icons/icon-192.png">
++  <script>
++    // تطبيق المظهر المحفوظ قبل ظهور الصفحة (بدون وميض)
++    try {
++      var _t = (JSON.parse(localStorage.getItem('hesabati_hvac_u1_settings') || '{}') || {}).theme;
++      if (_t === 'dark' || _t === 'light') document.documentElement.setAttribute('data-theme', _t);
++    } catch (e) {}
++  </script>
++  <!--
++    أرزقي | Arzoqi — حاسبة وفواتير التكييف والتبريد
++    تصميم وتطوير: أحمد حسن عبدالله — © 2026 جميع الحقوق محفوظة.
++    الشاشات من المحرك الموحّد لكل الأقسام، والمسميات وطريقة الحساب من trade.js (الصفحة دي مولّدة من tools/section-pages.js)
++  -->
++  <link rel="stylesheet" href="../../Shared-Assets/section/section.css">
++  <link rel="stylesheet" href="../../Shared-Assets/brand/section-theme.css">
++  <script src="../../Shared-Assets/brand/invoice.js"></script>
++  <link rel="stylesheet" href="../../Shared-Assets/brand/guide.css"><script src="../../Shared-Assets/brand/guide.js"></script>
++</head>
++<body>
++<script src="./trade.js"></script>
++<script src="../../Shared-Assets/section/old-data.js"></script>
++<script src="../../Shared-Assets/section/section.js"></script>
++<script src="../../Shared-Assets/section/section-guide.js"></script>
++</body>
++</html>
+--- /dev/null
 +++ Trade-Modules/HVAC/guide-steps.js
 @@ -0,0 +1,39 @@
 +/* أرزقي | Arzoqi — التكييف والتبريد: خطوات «طريقة الاستخدام» (المحرك في Shared-Assets/brand/guide.js) */
@@ -121,15 +164,16 @@ Binary files HVAC/icons/icon-maskable-512.png and Trade-Modules/HVAC/icons/icon-
          <div class="btn-row">
            <button type="button" class="btn btn-ghost" onclick="exportBackupJSON()"><i data-icon="download"></i> نسخة كاملة</button>
            <button type="button" class="btn btn-ghost" onclick="document.getElementById('importFile').click()"><i data-icon="upload"></i> استعادة</button>
-@@ -933,13 +933,13 @@
- 
-       <div class="card hidden" id="apkCard">
-         <div class="card-title"><div class="t-ic orange"><i data-icon="download"></i></div><h2>تطبيق أندرويد</h2><span class="tag">APK</span></div>
--        <p class="hint" style="margin:-6px 0 12px">نزّل حساباتي HVAC كتطبيق أندرويد مستقل (مش هيأثر على حساباتي الكهرباء لو متثبت). بياناتك هنا مش بتتنقل لوحدها: خد «نسخة كاملة» واعمل لها «استعادة» جوه التطبيق.</p>
-+        <p class="hint" style="margin:-6px 0 12px">نزّل أرزقي HVAC كتطبيق أندرويد مستقل (مش هيأثر على أرزقي الكهرباء لو متثبت). بياناتك هنا مش بتتنقل لوحدها: خد «نسخة كاملة» واعمل لها «استعادة» جوه التطبيق.</p>
-         <a class="btn btn-accent" id="apkLink" href="#" rel="noopener"><i data-icon="download"></i> تحميل تطبيق أندرويد</a>
+@@ -931,15 +931,9 @@
+         </div>
        </div>
  
+-      <div class="card hidden" id="apkCard">
+-        <div class="card-title"><div class="t-ic orange"><i data-icon="download"></i></div><h2>تطبيق أندرويد</h2><span class="tag">APK</span></div>
+-        <p class="hint" style="margin:-6px 0 12px">نزّل حساباتي HVAC كتطبيق أندرويد مستقل (مش هيأثر على حساباتي الكهرباء لو متثبت). بياناتك هنا مش بتتنقل لوحدها: خد «نسخة كاملة» واعمل لها «استعادة» جوه التطبيق.</p>
+-        <a class="btn btn-accent" id="apkLink" href="#" rel="noopener"><i data-icon="download"></i> تحميل تطبيق أندرويد</a>
+-      </div>
+-
        <!-- عن المطور -->
        <div class="dev-card">
 -        <img class="dev-avatar" src="./icons/developer.jpg" alt="أحمد حسن عبدالله" width="96" height="96">
@@ -137,7 +181,7 @@ Binary files HVAC/icons/icon-maskable-512.png and Trade-Modules/HVAC/icons/icon-
          <div class="dev-name">أحمد حسن عبدالله</div>
          <div class="dev-role">مطوّر ومصمّم التطبيق</div>
          <div class="dev-links">
-@@ -950,7 +950,7 @@
+@@ -950,7 +944,7 @@
        </div>
  
        <div class="copyright">
@@ -146,7 +190,7 @@ Binary files HVAC/icons/icon-maskable-512.png and Trade-Modules/HVAC/icons/icon-
          AIR CONDITIONING &amp; REFRIGERATION MANAGEMENT<br>
          © <span id="copyYear">2026</span> <b>أحمد حسن عبدالله</b>. جميع الحقوق محفوظة.<br>
          التصميم والفكرة والكود البرمجي ملكية فكرية خاصة بالمطور، ويُمنع نسخها أو تعديلها أو إعادة نشرها دون إذن كتابي.<br>
-@@ -1057,14 +1057,15 @@
+@@ -1057,14 +1051,15 @@
    <div class="preview-toolbar">
      <div class="toolbar-row">
        <button type="button" class="tb-btn close" onclick="closeOverlay()" aria-label="إغلاق"><i data-icon="x"></i></button>
@@ -164,7 +208,7 @@ Binary files HVAC/icons/icon-maskable-512.png and Trade-Modules/HVAC/icons/icon-
    </div>
    <div class="page-label">صفحة A4 · 210 × 297 مم</div>
    <div id="printViewport"><div id="printSheet" class="show-edit-borders"></div></div>
-@@ -1122,5 +1123,6 @@
+@@ -1122,5 +1117,6 @@
  <script src="./js/calc.js"></script>
  <script src="./js/print.js"></script>
  <script src="./js/app.js"></script>
@@ -216,7 +260,7 @@ Binary files HVAC/icons/icon-maskable-512.png and Trade-Modules/HVAC/icons/icon-
    showAppToast('✔️ تم تنزيل تقرير الفواتير (Excel / CSV)');
  }
  
-@@ -333,7 +333,7 @@
+@@ -333,14 +333,13 @@
    if (state === 'start') txt.textContent = 'بيبدأ التحميل...';
    else if (state === 'progress') txt.textContent = `جاري التحميل ${Math.round(pct)}%`;
    else if (state === 'install') { txt.textContent = 'تم التحميل ✓ — اضغط «تثبيت» في الشاشة اللي ظهرت'; btn.disabled = false; btn.innerHTML = `${icon('download')} تثبيت التحديث`; }
@@ -225,6 +269,21 @@ Binary files HVAC/icons/icon-maskable-512.png and Trade-Modules/HVAC/icons/icon-
    else if (state === 'failed') { txt.textContent = 'التحميل وقف — تأكد من الإنترنت وجرب تاني'; btn.disabled = false; }
    else if (state === 'applying') txt.textContent = 'جاري التحديث... التطبيق هيفتح تاني بالإصدار الجديد';
  };
+ window.onAppResume = function () { if (Date.now() - lastAppCheck > 20 * 60 * 1000) checkAppUpdate(false); };
+ function initServiceWorker() {
+   if (IN_APP) { console.info('HESABATI_HVAC_READY ' + APP_VERSION + ' app=' + appVersion()); setTimeout(() => checkAppUpdate(false), 1500); renderUpdateUI(); return; }
+-  document.getElementById('apkCard').classList.remove('hidden');
+   if (IS_BETA || !('serviceWorker' in navigator) || location.protocol === 'file:') { renderUpdateUI(); return; }
+   navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'VERSION_AVAILABLE') evaluateUpdate(false); });
+   navigator.serviceWorker.addEventListener('controllerchange', () => evaluateUpdate(false));
+@@ -402,7 +401,6 @@
+   document.getElementById('aboutVersion').textContent = APP_VERSION;
+   document.getElementById('verCurrent').textContent = IN_APP ? appVersion() : APP_VERSION;
+   document.getElementById('copyYear').textContent = Math.max(2026, new Date().getFullYear());
+-  document.getElementById('apkLink').href = APK_URL;
+   syncPaymentsToCustomers();
+   showView('home');
+   setTimeout(cleanupMedia, 4000);
 --- HVAC/js/calc.js
 +++ Trade-Modules/HVAC/js/calc.js
 @@ -1,5 +1,5 @@
@@ -245,7 +304,7 @@ Binary files HVAC/icons/icon-maskable-512.png and Trade-Modules/HVAC/icons/icon-
     © 2026 أحمد حسن عبدالله - جميع الحقوق محفوظة.
 --- HVAC/js/core.js
 +++ Trade-Modules/HVAC/js/core.js
-@@ -1,16 +1,16 @@
+@@ -1,20 +1,19 @@
  /* =========================================================
 -   حساباتي HVAC - إدارة ومحاسبة أعمال التكييف والتبريد
 -   تطبيق مستقل من عائلة حساباتي
@@ -259,7 +318,7 @@ Binary files HVAC/icons/icon-maskable-512.png and Trade-Modules/HVAC/icons/icon-
     ========================================================= */
 -const APP_VERSION = '1.0.2';
 -const APP_NAME = 'حساباتي HVAC';
-+const APP_VERSION = '1.0.8';
++const APP_VERSION = '1.1.0';
 +const APP_NAME = 'أرزقي HVAC';
  const IS_BETA = /\/beta\//.test(location.pathname);
 -// كل مفاتيح التخزين تبدأ بهذا البادئ: لا تختلط أبداً ببيانات حساباتي الكهرباء أو النقاشة
@@ -267,7 +326,11 @@ Binary files HVAC/icons/icon-maskable-512.png and Trade-Modules/HVAC/icons/icon-
  const NS = (IS_BETA ? 'beta_' : '') + 'hesabati_hvac_';
  const IN_APP = !!(window.HesabatiHvacApp && typeof window.HesabatiHvacApp.versionName === 'function');
  const RELEASES_API = 'https://api.github.com/repos/AhmedHassanAbdallah/Hesabaty-HAVC/releases/latest';
-@@ -132,7 +132,7 @@
+-const APK_URL = 'https://github.com/AhmedHassanAbdallah/Hesabaty-HAVC/releases/latest/download/hesabati-hvac.apk';
+ let printJobName = APP_NAME;
+ if (IN_APP) {
+   window.open = function (u) { try { window.HesabatiHvacApp.openExternal(String(u)); } catch (e) {} return null; };
+@@ -132,7 +131,7 @@
  }
  function sendWhatsApp(phone, text) { window.open(`https://wa.me/${waPhone(phone)}?text=` + encodeURIComponent(text), '_blank'); }
  
@@ -276,7 +339,7 @@ Binary files HVAC/icons/icon-maskable-512.png and Trade-Modules/HVAC/icons/icon-
  const CURRENCIES = [
    { code: 'EGP', country: 'مصر', name: 'جنيه مصري', sym: 'ج.م', short: 'ج', dec: 2 },
    { code: 'SAR', country: 'السعودية', name: 'ريال سعودي', sym: 'ر.س', dec: 2 },
-@@ -475,7 +475,7 @@
+@@ -475,7 +474,7 @@
  }
  
  /* ---------------- التنقل بين الأقسام ---------------- */
@@ -285,7 +348,7 @@ Binary files HVAC/icons/icon-maskable-512.png and Trade-Modules/HVAC/icons/icon-
  const EDITOR_VIEWS = ['info', 'lines', 'summary'];
  let currentView = 'home';
  let lastTab = 'home';
-@@ -496,7 +496,7 @@
+@@ -496,7 +495,7 @@
    const order = EDITOR_VIEWS.indexOf(key);
    EDITOR_VIEWS.forEach((v, i) => { const b = document.getElementById('stepBtn-' + v); b.classList.toggle('on', i === order); b.classList.toggle('done', order > i); });
    document.getElementById('headerTitle').textContent = VIEW_TITLES[key] || '';
@@ -551,7 +614,7 @@ Binary files HVAC/icons/icon-maskable-512.png and Trade-Modules/HVAC/icons/icon-
   * (أو شغّل: node tools/bump-version.js 2.1.0 "ملاحظة 1" "ملاحظة 2").
   */
 -const SW_VERSION = "1.0.2";
-+const SW_VERSION = "1.0.8";
++const SW_VERSION = "1.1.0";
  
  const APP_PREFIX = "hesabati-hvac-app-";
  const META_CACHE = "hesabati-hvac-meta";
@@ -560,7 +623,7 @@ Binary files HVAC/icons/icon-maskable-512.png and Trade-Modules/HVAC/icons/icon-
  const APP_FILES = [
    "./",
 -  "./index.html",
-+  "./index.html", "./guide-steps.js",
++  "./index.html", "./app.html", "./trade.js", "./guide-steps.js",
    "./manifest.json",
    "./privacy.html",
    "./icons/icon-192.png",
@@ -580,7 +643,7 @@ Binary files HVAC/icons/icon-maskable-512.png and Trade-Modules/HVAC/icons/icon-
 +   الـ listener ده متسجّل قبل listener القسم، فبيرد على طلبات Shared-Assets بس. */
 +const AZ_SHARED_CACHE = "hesabati-hvac-arzaqi-shared"; // باسم القسم، علشان كاش كل قسم يفضل منفصل
 +const AZ_SHARED_PATH = new URL("../../Shared-Assets/", self.location).pathname;
-+const AZ_SHARED_FILES = ["section-theme.css", "invoice.js", "invoice.css", "crew.js", "crew.css", "guide.js", "guide.css", "arzoqi-wordmark-light.png",
++const AZ_SHARED_FILES = ["../section/section.css", "../section/section.js", "../section/section-guide.js", "../section/old-data.js", "section-theme.css", "invoice.js", "invoice.css", "crew.js", "crew.css", "guide.js", "guide.css", "arzoqi-wordmark-light.png",
 +  "../fonts/arzoqi-fonts.css", "../images/developer.jpg", "../fonts/cairo-arabic.woff2", "../fonts/cairo-latin.woff2", "../fonts/cairo-latin-ext.woff2", "../fonts/inter-latin-wght-normal.woff2", "../fonts/inter-latin-ext-wght-normal.woff2",
 +  "../fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2", "../fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2",
 +  "../fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2", "../fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2"]
@@ -606,7 +669,21 @@ Binary files HVAC/icons/icon-maskable-512.png and Trade-Modules/HVAC/icons/icon-
  self.addEventListener("install", event => {
    event.waitUntil((async () => {
      const cache = await caches.open(APP_PREFIX + SW_VERSION);
-@@ -213,7 +240,4 @@
+@@ -162,9 +189,11 @@
+ 
+ /* ---------- تقديم الملفات ---------- */
+ async function serveApp(request) {
+-  const version = await resolveActiveVersion();
++  const url = new URL(request.url);
++  // الشكل الموحّد دايماً من أحدث إصدار متخزن — اختيار إصدار قديم بيخص القسم بشكله القديم بس
++  const unified = /\/(app\.html|trade\.js)$/.test(url.pathname);
++  const version = unified ? SW_VERSION : await resolveActiveVersion();
+   const cache = await caches.open(APP_PREFIX + version);
+-  const url = new URL(request.url);
+   // الصفحة الرئيسية فقط (وليس أي مسار فرعي مثل /beta/)
+   const isIndex = request.mode === "navigate" && (url.pathname === SCOPE_PATH || url.pathname === SCOPE_PATH + "index.html");
+   const hit = await cache.match(isIndex ? INDEX_URL : request, { ignoreSearch: true });
+@@ -213,7 +242,4 @@
      return;
    }
  
@@ -637,15 +714,101 @@ Binary files HVAC/icons/icon-maskable-512.png and Trade-Modules/HVAC/icons/icon-
    const server = http.createServer((req, res) => {
      let p = decodeURIComponent(req.url.split('?')[0]).replace(/^\/Hesabaty-HAVC/, '');
      if (p === '/' || p === '') p = '/index.html';
+--- /dev/null
++++ Trade-Modules/HVAC/trade.js
+@@ -0,0 +1,82 @@
++/*
++ * أرزقي | Arzoqi — التكييف والتبريد: مسميات القسم وطريقة حسابه بس.
++ * الشاشات والفواتير والنوتة وكشف الخامات من المحرك الموحّد (Shared-Assets/section/section.js) — نفس قسم الكهرباء.
++ */
++window.AZ_TRADE = {
++  id: 'hvac', dir: 'HVAC', tag: 'التكييف', keys: 'hesabati_hvac_u1_', wa: '❄️',
++  docTitle: 'كشف حساب ومستخلص أعمال تكييف', copyright: 'حاسبة وفواتير التكييف والتبريد', signLabel: 'توقيع الفني',
++  icons: {
++    ac: '<rect x="2" y="4.5" width="20" height="8.5" rx="2"/><path d="M6 9.5h12M7 17c0 1.6-1.2 1.8-1.2 3.2M12 17v3.2M17 17c0 1.6 1.2 1.8 1.2 3.2"/>',
++    truck: '<path d="M2 6h12v10.5H2zM14 10h4l3.5 3.2v3.3H14z"/><circle cx="6.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/>'
++  },
++  mode: {
++    name: 'نظام الأجهزة', seg: 'بالأجهزة', badge: 'أجهزة', icon: 'ac',
++    tile: 'فاتورة تكييف', tileSub: 'غرف وأجهزة + حوامل ونقل',
++    optSub: 'كل غرفة بأجهزتها ونحاسها وصرفها وصيانتها + الحوامل وفك ونقل الأجهزة (الحساب المعتاد)',
++    hint: 'حساب كل غرفة بأجهزتها ومواسيرها وصيانتها + الحوامل وفك ونقل الأجهزة (النظام المعتاد).'
++  },
++  items: { ex: 'غسيل تكييف', ex2: 'شحن فريون', note: 'سبليت 1.5 حصان مع كشف الضغط', extraPh: 'البند (تخريم..)' },
++  place: {
++    one: 'غرفة', the: 'الغرفة', many: 'الغرف', head: 'الغرف والأجهزة', all: 'إجمالي الغرف', title: 'الغرف والأجهزة', col: 'الغرفة / المكان', icon: 'ac',
++    forms: ['غرفة واحدة', 'غرفتين', 'غرف', 'غرفة'],
++    presets: ['غرفة النوم الرئيسية', 'غرفة الأطفال', 'الصالة', 'الريسبشن', 'غرفة المعيشة', 'المكتب', 'المحل', 'المطبخ', 'غرفة الضيوف'],
++    noteLabel: 'الماركة والقدرة', notePh: 'مثال: كاريير 1.5 حصان بارد ساخن'
++  },
++  measure: { unit: 'جهاز', room: 'أجهزة الغرفة', all: 'إجمالي الأجهزة', col: false },
++  fields: [
++    { k: 'split', label: 'تركيب سبليت (جهاز)', hint: (v, H) => H.hintPrice('split', 'بسعر الجهاز') },
++    { k: 'ducted', label: 'كونسيلد / كاسيت (جهاز)', hint: (v, H) => H.hintPrice('ducted', 'بسعر الجهاز') },
++    { k: 'copper', label: 'مواسير نحاس (متر)', hint: (v, H) => H.hintPrice('copperM', 'بسعر المتر') },
++    { k: 'drain', label: 'مواسير صرف (متر)', hint: (v, H) => H.hintPrice('drainM', 'بسعر المتر') },
++    { k: 'service', label: 'غسيل وصيانة (جهاز)', hint: (v, H) => H.hintPrice('service', 'بسعر الجهاز') },
++    { k: 'gas', label: 'شحن فريون (كيلو)', step: 0.5, hint: (v, H) => H.hintPrice('gas', 'بسعر الكيلو') }
++  ],
++  cols: [['split', 'سبليت'], ['ducted', 'كونسيلد / كاسيت'], ['copper', 'نحاس'], ['service', 'صيانة']],
++  calc: (v, H) => ({
++    lines: [
++      H.line('split', 'تركيب سبليت', 'جهاز', v.split, { col: 'split' }),
++      H.line('ducted', 'تركيب كونسيلد / كاسيت', 'جهاز', v.ducted, { col: 'ducted' }),
++      H.line('copperM', 'مواسير نحاس', 'م', v.copper, { col: 'copper', m: false }),
++      H.line('drainM', 'مواسير صرف', 'م', v.drain, { m: false }),
++      H.line('service', 'غسيل وصيانة', 'جهاز', v.service, { col: 'service' }),
++      H.line('gas', 'شحن فريون', 'كجم', v.gas, { m: false })
++    ]
++  }),
++  board: {
++    title: 'الحوامل وفك ونقل الأجهزة', icon: 'truck',
++    fields: [
++      { k: 'brackets', label: 'حوامل أجهزة', one: 'الحامل', unit: 'حامل', price: 'bracket', ask: 'سعر الحامل الواحد' },
++      { k: 'moves', label: 'فك ونقل أجهزة', one: 'الجهاز', unit: 'جهاز', price: 'move', ask: 'سعر فك ونقل الجهاز' }
++    ]
++  },
++  pricing: {
++    title: 'أسعار الشغل',
++    seg: { swap: true, remember: true, chip: true, opts: [{ v: 'work', label: 'مصنعية فقط', badge: 'مصنعية فقط' }, { v: 'full', label: 'شامل الخامات', badge: 'شامل الخامات' }] },
++    fields: [
++      { k: 'split', label: 'تركيب السبليت', unit: 'جهاز' }, { k: 'ducted', label: 'تركيب كونسيلد / كاسيت', unit: 'جهاز' },
++      { k: 'copperM', label: 'متر النحاس', unit: 'متر' }, { k: 'drainM', label: 'متر الصرف', unit: 'متر' },
++      { k: 'service', label: 'غسيل وصيانة الجهاز', unit: 'جهاز' }, { k: 'gas', label: 'كيلو الفريون', unit: 'كيلو' }
++    ],
++    note: (inv, H, u) => inv.seg === 'full'
++      ? '<strong>شامل الخامات:</strong> الأسعار دي فيها الخامة والمصنعية مع بعض — النحاس والصرف بالمتر، والفريون بالكيلو.'
++      : '<strong>مصنعية فقط:</strong> سعر شغلك من غير خامات — والخامات تسجلها في كشف الخامات أو على حساب العميل.'
++  },
++  notes: (inv, t) => [
++    t.used.split || t.used.ducted ? 'تركيب الأجهزة بالجهاز الواحد.' : '', t.used.copperM || t.used.drainM ? 'مواسير النحاس والصرف بالمتر الطولي.' : '',
++    t.used.service ? 'الغسيل والصيانة بالجهاز.' : '', t.used.gas ? 'شحن الفريون بالكيلو جرام.' : ''].filter(Boolean),
++  works: [['غسيل تكييف سبليت', 'جهاز'], ['تركيب سبليت', 'جهاز'], ['فك تكييف', 'جهاز'], ['فك ونقل وتركيب', 'جهاز'], ['شحن فريون', 'كجم'], ['لحام نحاس وتسريب', 'مقطوعية'], ['تغيير كباس', 'عدد'], ['تغيير كارتة', 'عدد'], ['تغيير مروحة', 'عدد'], ['تخريم حائط', 'عدد'], ['صيانة ثلاجة', 'زيارة'], ['زيارة كشف', 'زيارة'], ['يومية فني', 'يوم']],
++  itemUnits: ['عدد', 'جهاز', 'متر', 'كجم', 'زيارة', 'يوم', 'مقطوعية'],
++  mats: [['مواسير نحاس', 'متر'], ['عازل أرمافلكس', 'متر'], ['خرطوم صرف', 'متر'], ['مواسير صرف PVC', 'متر'], ['كابل كهرباء', 'متر'], ['كابل ربط داخلي وخارجي', 'متر'], ['حامل وحدة خارجية', 'طقم'], ['فريون R22', 'كجم'], ['فريون R410A', 'كجم'], ['فريون R32', 'كجم'], ['شريط تلزيق', 'لفة'], ['ترانكات', 'متر'], ['مفتاح أوتوماتيك'], ['كباس'], ['كابستور'], ['كارتة'], ['موتور مروحة'], ['ريموت'], ['ترموستات'], ['مسامير وفيشر', 'علبة']],
++  matUnits: ['عدد', 'متر', 'كجم', 'لفة', 'طقم', 'علبة', 'أسطوانة', 'كرتونة'],
++  matSizes: [
++    { test: /نحاس|عازل/, label: 'القطر', suffix: 'بوصة', values: ['1/4', '3/8', '1/2', '5/8', '3/4', '7/8'], ph: '3/8' },
++    { test: /كابل/, label: 'المقطع', suffix: 'مم', values: ['3×2.5', '3×4', '3×6', '4×1.5', '5×2.5'], ph: '3×4' }
++  ],
++  matSpecPh: '1.5 حصان، 16 أمبير، ماركة معينة', matTxnPh: 'نحاس وعازل وحوامل',
++  guide: {
++    fields: 'أجهزة الغرفة', fieldsText: 'عدد أجهزة السبليت أو الكونسيلد، ومتر النحاس والصرف، والصيانة والفريون — والإجمالي بيتحسب وانت بتكتب.',
++    board: 'حوامل الأجهزة وفك ونقل الأجهزة، وسعر كل واحد.', items: 'غسيل تكييف، شحن فريون، نقل جهاز…',
++    demo: { prices: { split: 600, ducted: 1200, copperM: 180, drainM: 40, service: 250, gas: 350 }, place: 'غرفة النوم الرئيسية', v: { split: 1, copper: 4, drain: 3 }, board: { brackets: 1 }, boardPrices: { brackets: 150 } }
++  },
++  classic: { title: 'القسم بشكله القديم', sub: 'الأجهزة وحاسبة القدرة والصيانة الدورية والضمان والعقود والمخزن' }
++};
 --- HVAC/version.json
 +++ Trade-Modules/HVAC/version.json
-@@ -1,10 +1,16 @@
+@@ -1,10 +1,17 @@
  {
 -  "version": "1.0.2",
 -  "date": "2026-11-15",
-+  "version": "1.0.8",
-+  "date": "2026-12-01",
++  "version": "1.1.0",
++  "date": "2026-12-23",
    "notes": [
++    "القسم بقى بنفس شكل قسم الكهرباء: نفس الصفحات والخطوات والفاتورة والنوتة وكشف الخامات — والمسميات وطرق الحساب بتاعة المهنة. شغلك القديم بيتنقل لوحده، والشكل القديم وكل أدواته موجودين في «المزيد»",
 +    "شكل جديد عصري: ألوان أفتح وأهدى، شريط علوي فاتح، كروت وأزرار أنعم، وشريط تنقل سفلي أنضف — في الفاتح والليلي (نفس الشاشات والوظايف بالظبط)",
 +    "«أسعاري» من الإعدادات بيفتح قايمة أسعار القسم على طول",
 +    "بيانات الصنايعي من الإعدادات (الاسم والمسمى الوظيفي والتليفون والعنوان واللوجو) بتظهر في كل المستندات، والعنوان بقى بيتاخد منها لو القسم ما كتبش عنوان",

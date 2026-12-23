@@ -11,7 +11,7 @@
 (function () {
   'use strict';
 
-  const LAUNCHER_VERSION = '2.1.0'; // داخلي بس — مش بيظهر للمستخدم
+  const LAUNCHER_VERSION = '2.2.0'; // داخلي بس — مش بيظهر للمستخدم
   const LAST_KEY = 'hisabati_super_last_v1';
   const THEME_KEY = 'hisabati_super_theme_v1';
   const TRADES = window.HISABATI_TRADES || [];
@@ -27,6 +27,7 @@
   const icon = (n, cls) => `<svg${cls ? ` class="${cls}"` : ''} aria-hidden="true"><use href="#i-${n}"/></svg>`;
 
   const tradeBase = t => new URL('../Trade-Modules/' + t.dir + '/', location.href).href;
+  const tradeUrl = t => tradeBase(t) + (t.page || '');   // صفحة القسم (الشكل الموحّد app.html، والكهرباء صفحته الأصلية)
   const tradeIcon = t => '../Trade-Modules/' + t.dir + '/icons/icon-192.png';
   const initial = t => esc(t.name.replace(/^ال/, '').slice(0, 1));
 
@@ -143,7 +144,7 @@
     const push = !opts || opts.push !== false;
     const t = byId(id);
     if (!t || !t.available) return;
-    if (NATIVE_APP) { lsSet(LAST_KEY, t.id); location.href = tradeBase(t); return; }
+    if (NATIVE_APP) { lsSet(LAST_KEY, t.id); location.href = tradeUrl(t); return; }
     if (current && current.id === id && frame) { showRunner(); return; }
 
     destroyFrame();
@@ -161,7 +162,7 @@
     frame.title = t.full;
     frame.setAttribute('allow', 'clipboard-read; clipboard-write; web-share; fullscreen');
     frame.addEventListener('load', onFrameLoad);
-    frame.src = tradeBase(t);
+    frame.src = tradeUrl(t);
     $('frameHost').appendChild(frame);
 
     showRunner();
@@ -541,7 +542,6 @@
       case 'choose-trade': chooseTrade(a.dataset.v); break;
       case 'open-prices': openPrices(); break;
       case 'open-my-trade': if (myTrade()) { hideLayers(true); openTrade(myTrade().id); } break;
-      case 'prices-in-section': openPricesInSection(); break;
       case 'phone-backup': doPhoneBackup(); break;
       case 'phone-restore': $('restoreFile').click(); break;
       case 'factory-reset': doFactoryReset(); break;
@@ -696,50 +696,45 @@
     if (!myTrade()) { afterPick = 'prices'; openLayer('trade', openLayerName() === 'settings'); toast('اختار مهنتك الأول'); return; }
     openLayer('prices', openLayerName() === 'settings');
   }
-  function openPricesInSection() {
-    const t = myTrade(); if (!t) return;
-    try { sessionStorage.setItem('arzaqi_goto', JSON.stringify({ dir: t.dir, go: 'prices', at: Date.now() })); } catch (e) {}
-    hideLayers(true);
-    openTrade(t.id);
-  }
-  let plasterCat = null;
-  function loadPlasterCatalog() {
-    if (window.PlasterCatalog) return Promise.resolve(window.PlasterCatalog);
+  // خانات «أسعاري» هي نفس خانات الأسعار اللي جوه القسم: من ملف المسميات بتاعه (trade.js)
+  const tradeDefs = {};
+  function loadTradeDef(t) {
+    if (tradeDefs[t.id]) return Promise.resolve(tradeDefs[t.id]);
     return new Promise(res => {
       const sc = document.createElement('script');
-      sc.src = '../Trade-Modules/Plastering/js/catalog.js';
-      sc.onload = () => res(window.PlasterCatalog || null); sc.onerror = () => res(null);
+      sc.src = tradeBase(t) + 'trade.js';
+      sc.onload = () => { const T = window.AZ_TRADE; if (T && T.id === t.id) tradeDefs[t.id] = T; res(tradeDefs[t.id] || null); };
+      sc.onerror = () => { sc.remove(); res(null); };
       document.head.appendChild(sc);
     });
   }
-  function priceGroups(t, def) {
-    if (def.catalog !== 'Plastering') return Promise.resolve(def.groups || []);
-    return loadPlasterCatalog().then(C => {
-      if (!C) return [];
-      const U = { m2: 'م²', lm: 'م.ط', lump: 'مقطوعية', day: 'يوم', piece: 'قطعة', m3: 'م³' };
-      return Object.keys(C.SECTIONS).map(k => ({ title: C.SECTIONS[k].name, fields: C.WORK_TYPES.filter(w => w.section === k).map(w => [w.key, w.name, U[w.unit] || w.unit]) })).filter(g => g.fields.length);
+  // كل خانة: [المفتاح، الاسم، الوحدة، (اختياري) سعر قديم بيتحسب منه لو الخانة فاضية]
+  function priceGroups(t) {
+    if (!t.page) return Promise.resolve((PRICE_DEFS[t.id] || {}).groups || []);
+    return loadTradeDef(t).then(T => {
+      if (!T) return null;
+      const P = T.pricing, B = T.board, kind = P.seg && P.seg.swap ? ' — ' + P.seg.opts[0].label : '';
+      const name = f => f.label.replace(/\s*\((?:م²|م³|م\.ط|متر طولي|يوم)\)$/, '');   // الوحدة مكتوبة جنب الخانة
+      const board = B ? B.fields.filter(f => f.price).map(f => [f.price, name(f), f.unit]) : [];
+      return [{ title: P.title + kind, fields: P.fields.filter(f => !f.cfg && !f.only).map(f => [f.k, name(f), f.unit, f.from]) }]
+        .concat(board.length ? [{ title: B.title, fields: board }] : []);
     });
   }
   async function renderPrices() {
     const t = myTrade(), body = $('pricesBody');
     if (!t) { body.innerHTML = `<div class="empty">اختار مهنتك الأول.<br><button class="btn primary" type="button" data-act="open-trade-pick">اختار مهنتك</button></div>`; return; }
-    const def = PRICE_DEFS[t.id] || {};
     const head = `<div class="pr-head" style="--c:${esc(t.color)}"><img src="${esc(tradeIcon(t))}" alt="" width="46" height="46"><span class="set-row-t"><small>أسعار</small><strong>${esc(t.name)}</strong></span>
       <button class="btn ghost pr-change" type="button" data-act="open-trade-pick">غيّر المهنة</button></div>`;
-    if (def.link) {
-      body.innerHTML = head + `<div class="set-card"><p class="set-note first">${esc(def.desc)}</p>
-        <div class="set-actions"><button class="btn primary" type="button" data-act="prices-in-section">${icon('tag')} افتح «${esc(def.link)}»</button></div>
-        <p class="set-note">الأسعار دي هي اللي بتبدأ بيها أي فاتورة جديدة، وتقدر تغيّر أي سعر من جوه الفاتورة نفسها.</p></div>`;
-      return;
-    }
     body.innerHTML = head + `<div class="loading-row"><div class="spinner sm"></div> بنجهز الأسعار…</div>`;
-    const groups = await priceGroups(t, def);
+    const groups = await priceGroups(t);
+    if (myTrade() !== t) return;   // اتغيرت المهنة والأسعار لسه بتتحمّل
+    if (!groups) { body.innerHTML = head + `<div class="empty">معرفناش نجيب أسعار القسم — اتأكد من النت وجرّب تاني.</div>`; return; }
     const vals = priceStore()[t.id] || {};
-    const sym = 'ج.م';
+    const ph = f => { const v = f[3] ? Number(vals[f[3][0]]) * f[3][1] : 0; return v > 0 ? String(Math.round(v * 100) / 100) : '—'; };
     body.innerHTML = head + `<p class="set-note first">اكتب سعرك لكل نوع شغل. أي فاتورة أو بند جديد في قسم ${esc(t.name)} هيبدأ بالسعر ده على طول، وتقدر تغيّره من جوه الفاتورة. اللي تسيبه فاضي بيفضل زي ما هو.</p>
       ${groups.map(g => `<div class="set-card pr-group"><div class="set-sub">${esc(g.title)}</div>
         ${g.fields.map(f => `<label class="pr-row"><span class="pr-l">${esc(f[1])}</span>
-          <span class="pr-in"><input type="text" inputmode="decimal" dir="ltr" data-price="${esc(f[0])}" value="${esc(vals[f[0]] == null ? '' : vals[f[0]])}" placeholder="—"><small>لكل ${esc(f[2])}</small></span></label>`).join('')}</div>`).join('')}
+          <span class="pr-in"><input type="text" inputmode="decimal" dir="ltr" data-price="${esc(f[0])}" value="${esc(vals[f[0]] == null ? '' : vals[f[0]])}" placeholder="${esc(ph(f))}"><small>لكل ${esc(f[2])}</small></span></label>`).join('')}</div>`).join('')}
       <p class="set-note">بتتحفظ لوحدها أول ما تكتب، وبتتنسخ مع النسخة الاحتياطية.</p>
       <div class="set-actions"><button class="btn navy" type="button" data-act="open-my-trade">${icon('arrow')} افتح قسم ${esc(t.name)}</button></div>`;
   }

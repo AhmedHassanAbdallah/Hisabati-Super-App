@@ -144,3 +144,17 @@ Each section page loads `Shared-Assets/brand/guide.css` + `guide.js` in `<head>`
 read-only). The engine never changes how a section stores data: it snapshots the section's own keys before the walkthrough and puts
 them back afterwards (and on the next open if the app was closed mid-way). When a section's UI changes, update its
 `guide-steps.js`; `tests/guide.e2e.js` fails if any step no longer finds its element.
+
+## 6. Unified sections (since 3.1.0)
+Thirteen sections now open on `Trade-Modules/<dir>/app.html` (the `page` field in `Main-App/trades.js`) instead of the copied app's `index.html`.
+`app.html` loads the section's `trade.js` (`window.AZ_TRADE`: names, inputs, prices, `calc`, printed columns, materials) and then the shared
+engine in `Shared-Assets/section/`, which draws the same screens, steps, invoice, ledger and material lists as the Electrical section.
+Electrical itself is the reference and still runs from its own `index.html`.
+
+* Same origin, same iframe hosting, same back-button rules and native bridges as before: the Android shell recognises a section by its folder.
+* Storage uses the section's existing prefix plus `u1_`, so the backup, restore and factory-reset code needed no change.
+* On first open the engine copies the old section's customers, invoices, payments, material lists and typed prices into the new keys
+  (`old-data.js`), using the old section's own calculators so every total stays the same. Old keys are read, never written.
+* The old section page is still there, reachable from «المزيد» ← «القسم بشكله القديم».
+* Each section's service worker lists `app.html`, `trade.js` and the engine files; `tools/section-pages.js --check` and
+  `tools/bump-sections.js --check` keep the generated pages and version numbers in step.

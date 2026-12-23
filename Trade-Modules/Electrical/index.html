@@ -919,9 +919,10 @@
         <div class="card-title"><div class="t-ic"><i data-icon="briefcase"></i></div><h2>بياناتك على الفاتورة</h2></div>
         <div class="field"><label for="invoiceTitle">عنوان الفاتورة</label><input type="text" id="invoiceTitle" placeholder="كشف حساب ومستخلص أعمال كهرباء" oninput="saveInvoiceMeta()"></div>
         <div class="row-2 stack-sm">
-          <div class="field"><label for="techName">اسمك / لقبك المهني</label><input type="text" id="techName" placeholder="م/ أحمد حسن" oninput="saveInvoiceMeta()"></div>
+          <div class="field"><label for="techName">اسمك / لقبك المهني</label><input type="text" id="techName" placeholder="مثال: م/ محمد علي" oninput="saveInvoiceMeta()"></div>
           <div class="field"><label for="techPhone">رقم الهاتف</label><input type="text" inputmode="tel" id="techPhone" placeholder="010xxxxxxxx" oninput="saveInvoiceMeta()"></div>
         </div>
+        <div class="hint" style="margin:-4px 0 12px">الخانة اللي تسيبها فاضية بتتاخد من «بيانات الصنايعي» في إعدادات التطبيق.</div>
         <div class="logo-box">
           <img id="logoThumbImg" class="hidden" src="" alt="اللوجو">
           <div class="ph" id="logoPlaceholder"><i data-icon="image"></i></div>
@@ -933,7 +934,7 @@
           <button type="button" class="btn btn-danger btn-icon hidden" id="removeLogoBtn" onclick="removeLogo()" aria-label="حذف اللوجو"><i data-icon="trash"></i></button>
           <input type="file" id="logoInputFile" accept="image/*" class="hidden" onchange="uploadLogoFile(event)">
         </div>
-        <label class="switch"><span>إظهار اللوجو أعلى الفاتورة</span><input type="checkbox" id="showLogoCheck" onchange="saveInvoiceMeta()"></label>
+        <label class="switch"><span>إظهار اللوجو أعلى الفاتورة</span><input type="checkbox" id="showLogoCheck" onchange="setLogoShown(this.checked)"></label>
       </div>
 
       <h3 class="more-h">الإعدادات</h3>
@@ -954,7 +955,7 @@
 
       <h3 class="more-h">التطبيق وبياناتك</h3>
       <div class="card">
-        <div class="card-title"><div class="t-ic orange"><i data-icon="refresh"></i></div><h2>تحديثات التطبيق</h2></div>
+        <div class="card-title"><div class="t-ic orange"><i data-icon="refresh"></i></div><h2 id="verTitle">تحديثات التطبيق</h2></div>
         <div class="ver-box">
           <span class="dot" id="verDot"></span>
           <div style="flex:1">
@@ -968,12 +969,6 @@
           <button type="button" class="btn btn-soft" id="btnCheckUpdate" onclick="checkForUpdatesManual()"><i data-icon="refresh"></i> البحث عن تحديثات</button>
           <button type="button" class="btn btn-ghost hidden" id="btnRollback" onclick="rollbackVersion()"><i data-icon="undo"></i> <span id="btnRollbackText">الرجوع للإصدار السابق</span></button>
         </div>
-      </div>
-
-      <div class="card hidden" id="apkCard">
-        <div class="card-title"><div class="t-ic orange"><i data-icon="download"></i></div><h2>تطبيق أندرويد</h2><span class="tag">APK</span></div>
-        <p class="hint" style="margin:-6px 0 12px">نزّل التطبيق كملف APK وثبّته على أي موبايل أندرويد، وابعته لأي حد. بياناتك هنا مش بتتنقل لوحدها: خد «نسخة كاملة» من تحت واعمل لها «استعادة» جوه التطبيق.</p>
-        <a class="btn btn-accent" id="apkLink" href="https://github.com/AhmedHassanAbdallah/Ezaza/releases/latest/download/hesabaty.apk" rel="noopener"><i data-icon="download"></i> تحميل تطبيق أندرويد</a>
       </div>
 
       <div class="card">
@@ -1337,7 +1332,7 @@
      تصميم وتطوير: أحمد حسن عبدالله  |  واتساب: +201015421255
      © 2026 أحمد حسن عبدالله - جميع الحقوق محفوظة.
      ========================================================= */
-  const APP_VERSION = '2.4.8';
+  const APP_VERSION = '2.5.0';
   // النسخة التجريبية (/beta/) تعمل على نسخة مستقلة من البيانات ولا تلمس بيانات التطبيق الأصلي
   const IS_BETA = /\/beta\//.test(location.pathname);
   const KEY_PREFIX = IS_BETA ? 'beta_' : '';
@@ -1357,7 +1352,8 @@
   const BACKUP_KEY = KEY_PREFIX + 'hesabaty_last_backup';
   const MATLISTS_KEY = KEY_PREFIX + 'hesabaty_matlists_v1';
   const DEFAULT_TITLE = 'كشف حساب ومستخلص أعمال كهرباء';
-  const DEFAULT_TECH = 'م/ أحمد حسن - للأعمال والتشطيبات الكهربائية';
+  // الاسم اللي كان بيتكتب لوحده لأي مستخدم جديد في النسخ القديمة — مش بيتعامل كاسم الصنايعي
+  const OLD_DEFAULT_TECH = 'م/ أحمد حسن - للأعمال والتشطيبات الكهربائية';
   const ROOM_PRESETS = ['الريسبشن', 'الصالة', 'غرفة النوم الرئيسية', 'غرفة الأطفال', 'غرفة المعيشة', 'المطبخ', 'الحمام', 'الطرقة والمدخل', 'البلكونة'];
   const VIEW_TITLES = { home: 'أرزقي | Arzoqi', pricing: 'بيانات الفاتورة', rooms: 'الغرف واللوحة', summary: 'الحساب النهائي', docs: 'الفواتير والكشوفات', ledger: 'العملاء (النوتة)', more: 'المزيد' };
   const EDITOR_VIEWS = ['pricing', 'rooms', 'summary'];
@@ -1444,7 +1440,7 @@
     showAppToast(`✔️ العملة: ${c.name} (${c.sym}) — اتطبقت على كل الأسعار`);
   }
 
-  let appData = { invoiceTitle: DEFAULT_TITLE, techName: DEFAULT_TECH, techPhone: '', logoData: '', showLogo: false, currentId: null, invoices: [] };
+  let appData = { invoiceTitle: DEFAULT_TITLE, techName: '', techPhone: '', logoData: '', showLogo: false, currentId: null, invoices: [] };
   let customers = [];
   let settings = { linePoints: 2, riserPoints: 2, plasterProfilePrice: 0 };
   let currentCustomerId = null;
@@ -1691,6 +1687,7 @@
         canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
         appData.logoData = canvas.toDataURL('image/png');
         appData.showLogo = true;
+        appData.logoOff = false;
         saveToStorage();
         renderLogoUI();
         showAppToast('✔️ تم حفظ اللوجو');
@@ -1700,6 +1697,14 @@
     reader.readAsDataURL(file);
     event.target.value = '';
   }
+  // لوجو المستندات: لوجو القسم، ولو مفيش يبقى لوجو «بياناتي» — ولو صاحب الشغل خبّاه (logoOff) مفيش لوجو خالص
+  function docLogo() { return appData.logoOff ? false : (appData.showLogo && appData.logoData) || ownerProfile().logo || ''; }
+  function setLogoShown(on) {
+    appData.logoOff = !on;
+    appData.showLogo = !!on;
+    saveToStorage();
+    renderLogoUI();
+  }
   function removeLogo() {
     appData.logoData = '';
     appData.showLogo = false;
@@ -1708,12 +1713,12 @@
   }
   function renderLogoUI() {
     const img = document.getElementById('logoThumbImg');
-    document.getElementById('showLogoCheck').checked = !!appData.showLogo;
+    document.getElementById('showLogoCheck').checked = !!docLogo();
     const has = !!appData.logoData;
     img.classList.toggle('hidden', !has);
     document.getElementById('logoPlaceholder').classList.toggle('hidden', has);
     document.getElementById('removeLogoBtn').classList.toggle('hidden', !has);
-    document.getElementById('logoStatus').textContent = has ? 'اللوجو جاهز للطباعة' : 'لم يتم اختيار لوجو';
+    document.getElementById('logoStatus').textContent = has ? 'اللوجو جاهز للطباعة' : ownerProfile().logo ? 'لوجو «بيانات الصنايعي» هو اللي بيظهر' : 'لم يتم اختيار لوجو';
     if (has) img.src = appData.logoData;
   }
 
@@ -1739,14 +1744,14 @@
   function loadFromParsed(parsed) {
     appData = {
       invoiceTitle: parsed.invoiceTitle || DEFAULT_TITLE,
-      techName: parsed.techName != null ? parsed.techName : DEFAULT_TECH,
+      techName: parsed.techName === OLD_DEFAULT_TECH ? '' : parsed.techName || '',
       techPhone: parsed.techPhone || '',
       logoData: parsed.logoData || parsed.logoDataUrl || '',
       showLogo: !!parsed.showLogo,
+      logoOff: !!parsed.logoOff,
       currentId: parsed.currentId || null,
       invoices: Array.isArray(parsed.invoices) ? parsed.invoices : []
     };
-    if (!appData.techName) appData.techName = DEFAULT_TECH;
     normalizeInvoicesMigration();
   }
 
@@ -1812,7 +1817,10 @@
     });
     document.getElementById('clientName').addEventListener('focus', e => { if (DEFAULT_CLIENT_RE.test(e.target.value.trim())) e.target.select(); });
     document.getElementById('printSheet').addEventListener('input', () => requestAnimationFrame(fitPreview));
-    document.getElementById('aboutVersion').textContent = APP_VERSION;
+    document.getElementById('aboutVersion').textContent = appVersion();
+    const prof = ownerProfile();
+    if (prof.name) document.getElementById('techName').placeholder = `من الإعدادات: ${prof.name}`;
+    if (prof.phone) document.getElementById('techPhone').placeholder = prof.phone;
     document.getElementById('verCurrent').textContent = IN_APP ? appVersion() : APP_VERSION;
     document.getElementById('copyYear').textContent = Math.max(2026, new Date().getFullYear());
 
@@ -1830,17 +1838,26 @@
     catch (e) { showAppToast('⚠️ تعذر الحفظ: مساحة التخزين ممتلئة'); }
   }
 
+  // «بياناتي» من إعدادات التطبيق، واسم صاحب الشغل: اللي مكتوب في «المزيد» هنا، وإلا من «بياناتي»
+  function ownerProfile() { try { return JSON.parse(localStorage.getItem('arzaqi_profile_v1') || '{}') || {}; } catch (e) { return {}; } }
+  function ownerName() { return String(appData.techName || ownerProfile().name || '').trim(); }
   function getCurrentInvoice() {
     return appData.invoices.find(inv => inv.id === appData.currentId) || appData.invoices[0];
   }
 
   function azPrice(k, d) { try { return window.ArzoqiPrices ? window.ArzoqiPrices.val('electrical', k, d) : d; } catch (e) { return d; } }
+  // أول ما القسم يتفتح (أو لو كل الفواتير اتمسحت) بتتعمل فاتورة فاضية علشان الشاشات تترسم — مش بتظهر ولا بتتعد طول ما هي فاضية
+  function isBlankAuto(inv) {
+    return !!inv.auto && !inv.customerId && !(inv.rooms || []).length && !(inv.items || []).length && !inv.mainLines && !inv.mainRisers
+      && !inv.paidAmount && !inv.discountAmount && !inv.clientPhone && !inv.clientAddress && DEFAULT_CLIENT_RE.test(String(inv.clientName || '').trim());
+  }
+  function realInvoices() { return appData.invoices.filter(i => !isBlankAuto(i)); }
   function createNewInvoice(goPricing = true, mode = 'points') {
     const newInv = {
       billingMode: mode === 'items' ? 'items' : 'points',
       items: [],
       id: 'inv_' + Date.now(),
-      clientName: 'عميل جديد ' + (appData.invoices.length + 1),
+      clientName: 'عميل جديد ' + (realInvoices().length + 1),
       clientPhone: '',
       clientAddress: '',
       date: new Date().toLocaleDateString('ar-EG'),
@@ -1859,7 +1876,8 @@
       materialsDue: 0,
       rooms: []
     };
-    appData.invoices.unshift(newInv);
+    if (!goPricing) newInv.auto = true;
+    appData.invoices = [newInv].concat(realInvoices());
     appData.currentId = newInv.id;
     editingRoomIndex = null;
     saveToStorage();
@@ -1946,7 +1964,6 @@
     appData.invoiceTitle = document.getElementById('invoiceTitle').value || DEFAULT_TITLE;
     appData.techName = document.getElementById('techName').value;
     appData.techPhone = document.getElementById('techPhone').value;
-    appData.showLogo = document.getElementById('showLogoCheck').checked;
     inv.clientName = document.getElementById('clientName').value.trim() || 'بدون اسم';
     inv.date = document.getElementById('invoiceDate').value;
     inv.clientPhone = document.getElementById('clientPhone').value.trim();
@@ -1989,13 +2006,14 @@
     document.getElementById('extraItemsContainer').appendChild(div);
   }
 
+  // بند إضافي مكتوب من غير عدد = واحد، ومن غير اسم = «بند إضافي» — علشان مفيش بند بسعره يضيع من غير ما ياخد باله
   function getExtraItemsFromForm() {
     const items = [];
     document.querySelectorAll('#extraItemsContainer .extra-item-row').forEach(r => {
-      const name = r.querySelector('.ex-name').value.trim();
-      const qty = parseFloat(r.querySelector('.ex-qty').value) || 0;
-      const price = parseFloat(r.querySelector('.ex-price').value) || 0;
-      if (name && qty > 0) items.push({ name, qty, price });
+      const val = c => r.querySelector(c).value.trim();
+      const name = val('.ex-name'), price = parseFloat(val('.ex-price')) || 0;
+      const qty = val('.ex-qty') === '' ? (name || price ? 1 : 0) : parseFloat(val('.ex-qty')) || 0;
+      if ((name || price) && qty > 0) items.push({ name: name || 'بند إضافي', qty, price });
     });
     return items;
   }
@@ -2381,7 +2399,7 @@
     document.getElementById('heroL1').textContent = itemsMode ? 'عدد البنود' : 'إجمالي النقاط';
     document.getElementById('heroL2').textContent = itemsMode ? 'إجمالي البنود' : 'حساب النقاط';
     document.getElementById('heroL3').textContent = itemsMode ? 'المدفوع' : 'بروفايل وإضافي';
-    document.getElementById('topTotalPoints').textContent = itemsMode ? `${inv.items.length} بند` : `${fmt(t.allPointsCount)} نقطة`;
+    document.getElementById('topTotalPoints').textContent = itemsMode ? countWord(inv.items.length, ITEM_FORMS) : `${fmt(t.allPointsCount)} نقطة`;
     document.getElementById('topPointsCost').textContent = `${fmt(itemsMode ? t.itemsTotal : t.pointsCostTotal)} ${CUR}`;
     document.getElementById('topExtrasCost').textContent = `${fmt(itemsMode ? (inv.paidAmount || 0) : t.profileAndExtrasTotal)} ${CUR}`;
     document.getElementById('topNetRequired').textContent = fmt(t.netRemaining);
@@ -2414,8 +2432,20 @@
     if (currentView === 'home') renderHome();
   }
 
+  // العدد مع اسمه: غرفة واحدة / غرفتين / 5 غرف / 12 غرفة
+  const ITEM_FORMS = ['بند واحد', 'بندين', 'بنود', 'بند'], KIND_FORMS = ['صنف واحد', 'صنفين', 'أصناف', 'صنف', 'مفيش أصناف'];
+  const MOVE_FORMS = ['حركة واحدة', 'حركتين', 'حركات', 'حركة', 'مفيش حركات'], INVOICE_FORMS = ['فاتورة واحدة', 'فاتورتين', 'فواتير', 'فاتورة'];
+  function countWord(n, forms) {
+    n = Math.round(Number(n) || 0);
+    if (n === 0 && forms[4]) return forms[4];
+    if (n === 1) return forms[0];
+    if (n === 2) return forms[1];
+    const r = n % 100;
+    return `${fmt(n)} ${n === 0 || (r >= 3 && r <= 10) ? forms[2] : forms[3]}`;
+  }
   function invoiceMeta(inv, t) {
-    return t.mode === 'items' ? `${inv.items.length} بند` : `${inv.rooms.length} غرف · ${fmt(t.allPointsCount)} نقطة`;
+    return t.mode === 'items' ? countWord(inv.items.length, ITEM_FORMS)
+                              : `${countWord(inv.rooms.length, ['غرفة واحدة', 'غرفتين', 'غرف', 'غرفة'])} · ${fmt(t.allPointsCount)} نقطة`;
   }
   function invoiceCardHTML(inv) {
     const t = computeInvoice(inv);
@@ -2444,9 +2474,9 @@
     const q = (document.getElementById('invoiceSearch').value || '').trim();
     const box = document.getElementById('invoiceList');
     document.querySelectorAll('#invFilter .chip').forEach(b => b.classList.toggle('on', b.dataset.f === invFilter));
-    document.getElementById('docsInvCount').textContent = appData.invoices.length;
+    document.getElementById('docsInvCount').textContent = realInvoices().length;
     document.getElementById('docsMatCount').textContent = matLists.length;
-    const items = appData.invoices.filter(inv => {
+    const items = realInvoices().filter(inv => {
       if (q && !((inv.clientName || '').includes(q) || (inv.clientPhone || '').includes(q) || (inv.clientAddress || '').includes(q))) return false;
       if (invFilter === 'points') return !isItemsMode(inv);
       if (invFilter === 'items') return isItemsMode(inv);
@@ -2483,15 +2513,15 @@
   function renderHome() {
     const tot = ledgerTotals();
     const now = new Date();
-    const month = appData.invoices.filter(inv => { const d = new Date(invoiceTime(inv)); return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth(); }).length;
+    const month = realInvoices().filter(inv => { const d = new Date(invoiceTime(inv)); return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth(); }).length;
     document.getElementById('homeDue').textContent = fmt(tot.due);
     document.getElementById('homeMonth').textContent = month;
     document.getElementById('homeCust').textContent = customers.length;
     document.getElementById('homeMat').textContent = fmt(tot.mat);
-    const name = String(appData.techName || '').split(' - ')[0].trim();
+    const name = ownerName().split(' - ')[0].trim();
     document.getElementById('greetLine').textContent = name ? `أهلاً، ${name}` : 'أهلاً بيك';
     const box = document.getElementById('homeRecent');
-    const recent = appData.invoices.slice(0, 4);
+    const recent = realInvoices().slice(0, 4);
     if (!recent.length) { box.innerHTML = `<div class="home-empty">لسه مفيش فواتير. ابدأ بزرار <b>(+)</b> اللي تحت.</div>`; return; }
     box.innerHTML = recent.map(invoiceCardHTML).join('');
     bindInvoiceCards(box);
@@ -2554,14 +2584,14 @@
     applyPrintVariables();
     fitPreview();
   }
+  let previewDoc = null;   // المستند المفتوح في المعاينة: () => إعادة الرسم
   function toggleLogoFromPreview() {
-    if (!appData.logoData) { document.getElementById('logoInputFile').click(); return; }
-    appData.showLogo = !appData.showLogo;
-    document.getElementById('showLogoCheck').checked = appData.showLogo;
-    saveToStorage();
-    const logoEl = document.getElementById('previewLogoContainer');
-    if (logoEl) logoEl.style.display = appData.showLogo ? 'grid' : 'none';
+    const on = !docLogo();
+    if (on && !appData.logoData && !ownerProfile().logo) { document.getElementById('logoInputFile').click(); return; }
+    setLogoShown(on);
+    if (previewDoc) previewDoc();
     fitPreview();
+    showAppToast(on ? 'اللوجو ظاهر على المستند' : 'اللوجو اتشال من المستند');
   }
   function toggleEditHighlights() {
     const on = document.getElementById('printSheet').classList.toggle('show-edit-borders');
@@ -2604,7 +2634,7 @@
           <div class="inv-logo" id="previewLogoContainer" style="display:${showLogo ? 'grid' : 'none'};"><img src="${appData.logoData || ''}" alt="Logo"></div>
           <div style="min-width:0">
             <h1 ${CE}>${esc(title)}</h1>
-            <p ${CE}>${esc(appData.techName || 'للأعمال والتشطيبات الكهربائية')}</p>
+            <p ${CE}>${esc(ownerName() || 'للأعمال والتشطيبات الكهربائية')}</p>
             ${appData.techPhone ? `<p ${CE}>هاتف: <b dir="ltr">${esc(appData.techPhone)}</b></p>` : ''}
           </div>
         </div>
@@ -2619,7 +2649,7 @@
   function printFooterHTML() {
     return `
       <footer class="inv-foot">
-        <span ${CE}>شكراً لثقتكم — <b>${esc(appData.techName || '')}</b>${appData.techPhone ? ` · <span dir="ltr">${esc(appData.techPhone)}</span>` : ''}</span>
+        <span ${CE}>شكراً لثقتكم — <b>${esc(ownerName())}</b>${appData.techPhone ? ` · <span dir="ltr">${esc(appData.techPhone)}</span>` : ''}</span>
         <span>صدرت بواسطة تطبيق <b>أرزقي | Arzoqi</b></span>
       </footer>`;
   }
@@ -2631,7 +2661,7 @@
     const money = v => `${fmt(v)} ${CUR}`;
     const cust = customers.find(c => c.name === inv.clientName && (!inv.clientPhone || !c.phone || c.phone === inv.clientPhone));
     const lines = [];
-    if (t.mode === 'items') lines.push([`إجمالي البنود والأعمال (${inv.items.length} بند)`, t.itemsTotal]);
+    if (t.mode === 'items') lines.push([`إجمالي البنود والأعمال (${countWord(inv.items.length, ITEM_FORMS)})`, t.itemsTotal]);
     else {
       if (inv.systemType === 'old') {
         lines.push([`نقاط التأسيس واللوحة والصواعد (${fmt(t.totalBasePtsAll)} ن)`, t.totalBaseCostAll]);
@@ -2645,7 +2675,7 @@
     if (inv.discountAmount > 0) lines.push(['الخصم', inv.discountAmount, '-']);
     ArzaqiInvoice.wrapSheet(document.getElementById('printSheet'), {
       section: 'electrical', docKey: inv.id, docLabel: 'فاتورة', date: inv.date, billable: true,
-      business: { name: appData.techName || appData.invoiceTitle, trade: appData.techName ? appData.invoiceTitle : '', phone: appData.techPhone, logo: appData.showLogo ? appData.logoData : '' },
+      business: { name: appData.techName || appData.invoiceTitle, trade: appData.techName ? appData.invoiceTitle : '', phone: appData.techPhone, logo: docLogo() },
       client: { name: inv.clientName, phone: inv.clientPhone, address: inv.clientAddress, note: cust ? cust.note : '' },
       currency: currentCurrency().name + ' (' + CUR + ')',
       money, totals: { lines, total: t.grandTotal - (inv.discountAmount || 0) + (t.materialsDue || 0), paid: inv.paidAmount || 0 },
@@ -2680,7 +2710,7 @@
         </tr></thead>
         <tbody>${rows || '<tr><td colspan="5">لا توجد بنود مضافة</td></tr>'}</tbody>
         <tfoot><tr>
-          <td colspan="4" style="text-align:right;" ${CE}>إجمالي البنود (${inv.items.length} بند)</td>
+          <td colspan="4" style="text-align:right;" ${CE}>إجمالي البنود (${countWord(inv.items.length, ITEM_FORMS)})</td>
           <td class="money" ${CE}>${money(t.itemsTotal)}</td>
         </tr></tfoot>
       </table>
@@ -2701,7 +2731,7 @@
         </div>
         <div class="inv-totals">
           <table class="p-totals-table">
-            <tr><td ${CE}>إجمالي البنود (${inv.items.length} بند)</td><td ${CE}>${money(t.itemsTotal)}</td></tr>
+            <tr><td ${CE}>إجمالي البنود (${countWord(inv.items.length, ITEM_FORMS)})</td><td ${CE}>${money(t.itemsTotal)}</td></tr>
             <tr class="sub"><td ${CE}>إجمالي قيمة الأعمال المستحقة</td><td ${CE}>${money(t.grandTotal)}</td></tr>
             ${inv.discountAmount > 0 ? `<tr class="minus"><td ${CE}>الخصم</td><td ${CE}>- ${money(inv.discountAmount)}</td></tr>` : ''}
             ${inv.paidAmount > 0 ? `<tr class="paid"><td ${CE}>المدفوع تحت الحساب</td><td ${CE}>- ${money(inv.paidAmount)}</td></tr>` : ''}
@@ -2772,7 +2802,7 @@
           <div class="inv-logo" id="previewLogoContainer" style="display:${showLogo ? 'grid' : 'none'};"><img src="${appData.logoData || ''}" alt="Logo"></div>
           <div style="min-width:0">
             <h1 ${ce}>${esc(appData.invoiceTitle || DEFAULT_TITLE)}</h1>
-            <p ${ce}>${esc(appData.techName || 'للأعمال والتشطيبات الكهربائية')}</p>
+            <p ${ce}>${esc(ownerName() || 'للأعمال والتشطيبات الكهربائية')}</p>
             ${appData.techPhone ? `<p ${ce}>هاتف: <b dir="ltr">${esc(appData.techPhone)}</b></p>` : ''}
           </div>
         </div>
@@ -2882,13 +2912,14 @@
       </div>
 
       <footer class="inv-foot">
-        <span ${ce}>شكراً لثقتكم — <b>${esc(appData.techName || '')}</b>${appData.techPhone ? ` · <span dir="ltr">${esc(appData.techPhone)}</span>` : ''}</span>
+        <span ${ce}>شكراً لثقتكم — <b>${esc(ownerName())}</b>${appData.techPhone ? ` · <span dir="ltr">${esc(appData.techPhone)}</span>` : ''}</span>
         <span>صدرت بواسطة تطبيق <b>أرزقي | Arzoqi</b></span>
       </footer>`;
     azElectricalInvoice(inv, t);
   }
 
   function openSinglePagePreview(autoPrint = false) {
+    previewDoc = buildSinglePageHTML;
     buildSinglePageHTML();
     printJobName = 'فاتورة ' + (getCurrentInvoice().clientName || '');
     openOverlay('preview');
@@ -3035,7 +3066,7 @@
         else if (st.invs.length && round2(st.remaining) === 0) amt = `<div class="cust-amt ok">خالص ✓<small>لا يوجد متبقي</small></div>`;
         else if (st.remaining < 0) amt = `<div class="cust-amt ok">${fmt(-st.remaining)}<small>${CUR} ${st.invs.length ? 'زيادة له' : 'وصلك مقدماً'}</small></div>`;
         else amt = `<div class="cust-amt">0<small>لا توجد حركة</small></div>`;
-        const meta = [c.phone ? `<span dir="ltr">${esc(c.phone)}</span>` : '', `${c.entries.length} حركة`, st.invs.length ? `${st.invs.length} فاتورة` : 'بدون فاتورة'].filter(Boolean).join(' · ');
+        const meta = [c.phone ? `<span dir="ltr">${esc(c.phone)}</span>` : '', countWord(c.entries.length, MOVE_FORMS), st.invs.length ? countWord(st.invs.length, INVOICE_FORMS) : 'بدون فاتورة'].filter(Boolean).join(' · ');
         return `
           <div class="cust-card" data-id="${esc(c.id)}">
             <div class="inv-avatar">${customerInitial(c.name)}</div>
@@ -3094,7 +3125,7 @@
   function deleteCustomer(id) {
     const c = getCustomer(id);
     if (!c) return;
-    showAppConfirm(`حذف العميل "${c.name}" وكل سجلاته (${c.entries.length} حركة) نهائياً؟ الفواتير نفسها لن تُحذف.`, () => {
+    showAppConfirm(`حذف العميل "${c.name}" وكل سجلاته (${countWord(c.entries.length, MOVE_FORMS)}) نهائياً؟ الفواتير نفسها لن تُحذف.`, () => {
       customers = customers.filter(x => x.id !== id);
       closeAllThen(() => { afterLedgerChange(); showAppToast('تم حذف العميل من النوتة'); });
     });
@@ -3194,7 +3225,7 @@
     html += '</div>';
 
     // الفواتير المرتبطة
-    const cur = getCurrentInvoice();
+    const cur = isBlankAuto(getCurrentInvoice()) ? null : getCurrentInvoice();
     html += `<div class="card"><div class="card-title"><div class="t-ic">${icon('link')}</div><h2>فواتير العميل</h2><span class="tag">${st.invs.length}</span></div>`;
     if (!st.invs.length) html += `<p class="hint" style="margin:-4px 0 12px">لا توجد فاتورة مرتبطة بهذا العميل بعد. عند الربط يظهر صافي المدفوع في الفاتورة تلقائياً.</p>`;
     st.invs.slice().reverse().forEach(inv => {
@@ -3405,7 +3436,7 @@
     const money = v => `${fmt(v)} ${CUR}`;
     const line = '--------------------------------\n';
     let text = `*📒 كشف حساب العميل: ${c.name}*\n`;
-    if (appData.techName) text += `*${appData.techName}*\n`;
+    if (ownerName()) text += `*${ownerName()}*\n`;
     text += `*تاريخ الكشف:* ${fmtDate(todayISO())}\n` + line;
     const byDate = (a, b) => (a.date || '').localeCompare(b.date || '') || (a.createdAt - b.createdAt);
     const pays = c.entries.filter(e => e.kind === 'payment').sort(byDate);
@@ -3529,11 +3560,11 @@
     box.innerHTML = items.map(l => {
       const st = matListStats(l);
       const buyer = l.buyer ? BUYER_LABEL[l.buyer] : 'لم يحدد مين هيشتري';
-      const amt = l.buyer === 'me' ? `<div class="inv-amount">${fmt(st.total)}<small>${CUR} على حسابك</small></div>` : `<div class="inv-amount" style="color:var(--muted)">${st.count}<small>صنف</small></div>`;
+      const amt = l.buyer === 'me' ? `<div class="inv-amount">${fmt(st.total)}<small>${CUR} على حسابك</small></div>` : `<div class="inv-amount" style="color:var(--muted)">${st.count}<small>${st.count > 2 && st.count < 11 ? 'أصناف' : 'صنف'}</small></div>`;
       return `
         <div class="inv-card" data-id="${esc(l.id)}">
           <div class="inv-avatar" style="background:linear-gradient(135deg,var(--orange-400),var(--orange-600))">${icon('box')}</div>
-          <div class="inv-info"><div class="n">${esc(matListName(l))}</div><div class="m">${esc(fmtDate(l.date))} · ${st.count} صنف · ${buyer}</div></div>
+          <div class="inv-info"><div class="n">${esc(matListName(l))}</div><div class="m">${esc(fmtDate(l.date))} · ${countWord(st.count, KIND_FORMS)} · ${buyer}</div></div>
           ${amt}
           <button type="button" class="card-del" data-del="${esc(l.id)}" aria-label="حذف الكشف" title="حذف الكشف">${icon('trash')}</button>
         </div>`;
@@ -3652,7 +3683,7 @@
     const l = curMatList();
     if (!l) return;
     const me = l.buyer === 'me';
-    document.getElementById('mlCount').textContent = `${l.items.length} صنف`;
+    document.getElementById('mlCount').textContent = countWord(l.items.length, KIND_FORMS);
     const box = document.getElementById('mlItems');
     if (!l.items.length) {
       box.innerHTML = `<p class="hint" style="text-align:center;margin:4px 0 0">لم تضف أي خامة بعد. اضغط «إضافة خامة» واكتب الخامة والعدد والماركة.</p>`;
@@ -3682,11 +3713,11 @@
     const st = matListStats(l);
     const c = l.customerId ? getCustomer(l.customerId) : null;
     let html = `<div class="card"><div class="card-title"><div class="t-ic orange">${icon('calc')}</div><h2>ثمن الخامات</h2></div>
-      <div class="sum-total" style="margin-top:0"><span>إجمالي ثمن الخامات (${st.count} صنف)</span><strong id="mlTotalVal">${fmt(st.total)} ${CUR}</strong></div>`;
-    if (st.unpriced) html += `<div class="warn-box"><b>${st.unpriced} صنف</b> لسه من غير سعر — مش هيتسجل في النوتة غير لما تكتب سعره.</div>`;
+      <div class="sum-total" style="margin-top:0"><span>إجمالي ثمن الخامات (${countWord(st.count, KIND_FORMS)})</span><strong id="mlTotalVal">${fmt(st.total)} ${CUR}</strong></div>`;
+    if (st.unpriced) html += `<div class="warn-box"><b>${countWord(st.unpriced, KIND_FORMS)}</b> لسه من غير سعر — مش هيتسجل في النوتة غير لما تكتب سعره.</div>`;
     if (c) {
       const n = l.items.filter(it => matItemTotal(it) > 0).length;
-      html += `<div class="ok-box">✓ متسجلة في نوتة <b>${esc(c.name)}</b> في «حساب الخامات» كبنود منفصلة: <b>${n} بند</b> بإجمالي <b>${fmt(st.total)} ${CUR}</b>. أي تعديل هنا بيتحدث في النوتة تلقائياً، والسداد بتسجله من صفحة العميل («سداد خامات»).</div>`;
+      html += `<div class="ok-box">✓ متسجلة في نوتة <b>${esc(c.name)}</b> في «حساب الخامات» كبنود منفصلة: <b>${countWord(n, ITEM_FORMS)}</b> بإجمالي <b>${fmt(st.total)} ${CUR}</b>. أي تعديل هنا بيتحدث في النوتة تلقائياً، والسداد بتسجله من صفحة العميل («سداد خامات»).</div>`;
     } else {
       html += `<div class="warn-box">علشان الخامات تتسجل في النوتة تلقائياً لازم تربط الكشف بعميل.<button type="button" class="btn btn-accent btn-sm" style="width:100%;margin-top:8px" onclick="openPickCustomer('matlist')">${icon('book')} ربط الكشف بعميل من النوتة</button></div>`;
     }
@@ -3780,7 +3811,7 @@
     const q = (document.getElementById('pickSearch').value || '').trim();
     const list = customers.filter(c => !q || c.name.includes(q) || c.phone.includes(q));
     const newName = q || (l ? l.clientName.trim() : '');
-    let html = list.map(c => `<button type="button" data-id="${esc(c.id)}"><span class="s-av">${customerInitial(c.name)}</span><span>${esc(c.name)}<small>${c.phone ? esc(c.phone) + ' · ' : ''}${c.entries.length} حركة</small></span></button>`).join('');
+    let html = list.map(c => `<button type="button" data-id="${esc(c.id)}"><span class="s-av">${customerInitial(c.name)}</span><span>${esc(c.name)}<small>${c.phone ? esc(c.phone) + ' · ' : ''}${countWord(c.entries.length, MOVE_FORMS)}</small></span></button>`).join('');
     if (newName && !customers.some(c => c.name.trim() === newName)) html += `<button type="button" data-new="${esc(newName)}"><span class="s-av add">${icon('plus')}</span><span>إضافة «${esc(newName)}» كعميل جديد في النوتة<small>وربط الكشف بيه</small></span></button>`;
     if (!html) html = `<p class="hint" style="padding:14px;text-align:center">النوتة فاضية. اكتب اسم العميل في البحث لإضافته.</p>`;
     const box = document.getElementById('pickList');
@@ -3964,7 +3995,7 @@
         <div class="inv-side">${notes}${sign}</div>
         <div class="inv-totals">
           <table class="p-totals-table">
-            <tr><td ${CE}>عدد الأصناف</td><td ${CE}>${st.count} صنف</td></tr>
+            <tr><td ${CE}>عدد الأصناف</td><td ${CE}>${countWord(st.count, KIND_FORMS)}</td></tr>
             <tr class="sub"><td ${CE}>إجمالي ثمن الخامات</td><td ${CE}>${money(st.total)}</td></tr>
           </table>
           <div class="inv-net"><span ${CE}>إجمالي الخامات</span><strong ${CE}>${money(st.total)}</strong></div>
@@ -3994,9 +4025,12 @@
     const l = curMatList();
     if (!l) return;
     if (!l.items.length) { showAppToast('⚠️ ضيف الخامات الأول قبل الطباعة'); return; }
-    buildMatListHTML(l);
-  // أرزقي: كل المستندات اللي بتتطبع بنفس شكل الفواتير الموحدة (هيدر بياناتك + سطر العميل + فوتر أرزقي | Arzoqi)
-    if (window.ArzaqiInvoice) ArzaqiInvoice.skin(document.getElementById('printSheet'), { titleFrom: 'h1', business: { name: appData.techName || appData.invoiceTitle, trade: appData.techName ? appData.invoiceTitle : '', phone: appData.techPhone, logo: appData.showLogo ? appData.logoData : '' } });
+    previewDoc = () => {
+      buildMatListHTML(l);
+      // أرزقي: كل المستندات اللي بتتطبع بنفس شكل الفواتير الموحدة (هيدر بياناتك + سطر العميل + فوتر أرزقي | Arzoqi)
+      if (window.ArzaqiInvoice) ArzaqiInvoice.skin(document.getElementById('printSheet'), { titleFrom: 'h1', business: { name: appData.techName || appData.invoiceTitle, trade: appData.techName ? appData.invoiceTitle : '', phone: appData.techPhone, logo: docLogo() } });
+    };
+    previewDoc();
     printJobName = 'كشف خامات ' + matListName(l);
     openOverlay('preview');
     const modal = document.getElementById('printPreviewModal');
@@ -4010,7 +4044,7 @@
     const st = matListStats(l);
     const line = '--------------------------------\n';
     let text = `*📋 كشف الخامات المطلوبة*\n`;
-    if (appData.techName) text += `*${appData.techName}*\n`;
+    if (ownerName()) text += `*${ownerName()}*\n`;
     text += `*العميل:* ${matListName(l)} | *التاريخ:* ${fmtDate(l.date)}\n`;
     if (l.clientAddress) text += `*العنوان:* ${l.clientAddress}\n`;
     if (l.title) text += `*ملاحظة:* ${l.title}\n`;
@@ -4046,7 +4080,7 @@
     const t = computeInvoice(inv);
     const p = t.panel;
     let text = `*⚡ ${appData.invoiceTitle || 'كشف حساب أعمال كهرباء'}*\n`;
-    if (appData.techName) text += `*${appData.techName}*\n`;
+    if (ownerName()) text += `*${ownerName()}*\n`;
     text += `*العميل:* ${inv.clientName} | *التاريخ:* ${inv.date || '-'}\n`;
     if (inv.clientPhone) text += `*هاتف العميل:* ${inv.clientPhone}\n`;
     if (inv.clientAddress) text += `*العنوان:* ${inv.clientAddress}\n`;
@@ -4100,8 +4134,11 @@
     else copyFallback();
   }
 
+  // لو تليفون العميل مكتوب في الفاتورة المحادثة بتتفتح معاه على طول
   function sendInvoiceWhatsApp() {
-    window.open('https://wa.me/?text=' + encodeURIComponent(buildWhatsAppText()), '_blank');
+    let phone = (getCurrentInvoice().clientPhone || '').replace(/\D/g, '');
+    if (/^01\d{9}$/.test(phone)) phone = '2' + phone;
+    window.open(`https://wa.me/${phone}?text=` + encodeURIComponent(buildWhatsAppText()), '_blank');
   }
 
   /* ---------------- النسخ الاحتياطي ---------------- */
@@ -4235,11 +4272,13 @@
       applyBtn.classList.toggle('hidden', !appUpdate);
       dot.classList.toggle('warn', !!appUpdate);
       rollBtn.classList.add('hidden');
+      document.getElementById('btnCheckUpdate').classList.toggle('hidden', !appUpdate);
+      document.getElementById('verTitle').textContent = appUpdate ? 'تحديثات التطبيق' : 'إصدار التطبيق';
       if (appUpdate) {
         document.getElementById('btnApplyUpdateText').textContent = `تحميل الإصدار ${appUpdate.version}`;
         applyBtn.onclick = openAppUpdateSheet;
         status.innerHTML = `يوجد إصدار جديد <strong>${esc(appUpdate.version)}</strong> جاهز للتحميل. اضغط «تحميل» أو على فقاعة «تحديث جديد».`;
-      } else status.innerHTML = 'التطبيق بيدوّر على التحديثات كل ما تفتحه، ولما ينزل إصدار جديد هتظهرلك فقاعة <strong>«تحديث جديد»</strong> فيها كل الجديد.';
+      } else status.textContent = 'التحديثات بتنزل من Google Play، وبياناتك بتفضل محفوظة زي ما هي.';
       return;
     }
     if (IS_BETA) {
@@ -4438,7 +4477,6 @@
 
   function initServiceWorker() {
     if (IN_APP) { console.info('HESABATY_READY ' + APP_VERSION + ' app=' + appVersion()); setTimeout(() => checkAppUpdate(false), 1500); renderUpdateUI(); return; }
-    document.getElementById('apkCard').classList.remove('hidden');
     if (IS_BETA || !('serviceWorker' in navigator)) { renderUpdateUI(); return; }
     navigator.serviceWorker.addEventListener('message', e => {
       if (e.data && e.data.type === 'VERSION_AVAILABLE') evaluateUpdate(false);

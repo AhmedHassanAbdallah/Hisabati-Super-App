@@ -32,6 +32,11 @@ original app for that trade runs inside the unified app — unchanged.
 (bilingual name أرزقي | Arzoqi, theme, fonts, icons, unified invoice) — each changed file is pinned in `.provenance/changes/`.
 The original repositories are never modified. See `Documentation/ARZAQI.md`.
 
+## One look for every section (since 3.1.0)
+Every section works the Electrical way — same screens, steps, invoice, ledger and material lists; only names and calculation
+methods differ (`Trade-Modules/<trade>/trade.js`). The shared engine is `Shared-Assets/section/`. The original pages stay available
+from «المزيد» ← «القسم بشكله القديم». Details in `Documentation/ARZAQI.md`.
+
 ## Run
 ```bash
 tools/serve.sh            # → http://127.0.0.1:8790/
@@ -42,6 +47,10 @@ Any static web host works (GitHub Pages, Netlify, …): publish the whole folder
 ```bash
 tools/verify-integrity.sh /path/to/original/repos   # copies == baseline, originals unchanged
 node tests/launcher.e2e.js http://127.0.0.1:8790/   # launcher + every app (Playwright)
+node tests/sections-same.e2e.js http://127.0.0.1:8790/     # every section looks and works like Electrical
+node tests/sections-calc.e2e.js http://127.0.0.1:8790/     # hand-computed invoices for every trade
+node tests/sections-import.e2e.js http://127.0.0.1:8790/   # old work moves over with the same totals
+node tools/section-pages.js --check && node tools/bump-sections.js --check
 tools/run-trade-suites.sh                           # every app's own test suite on the copies
 ```
 

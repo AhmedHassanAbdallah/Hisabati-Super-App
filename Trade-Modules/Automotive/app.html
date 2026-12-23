@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#011a51">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="author" content="أحمد حسن عبدالله">
+  <meta name="copyright" content="© 2026 أحمد حسن عبدالله - جميع الحقوق محفوظة">
+  <meta name="description" content="أرزقي | Arzoqi: حاسبة وفواتير ميكانيكا السيارات والموتوسيكلات ونوتة العملاء وكشف الخامات - تصميم وتطوير أحمد حسن عبدالله">
+  <title>أرزقي | Arzoqi — حاسبة وفواتير ميكانيكا السيارات والموتوسيكلات</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <script>
+    // تطبيق المظهر المحفوظ قبل ظهور الصفحة (بدون وميض)
+    try {
+      var _t = (JSON.parse(localStorage.getItem('hauto_u1_settings') || '{}') || {}).theme;
+      if (_t === 'dark' || _t === 'light') document.documentElement.setAttribute('data-theme', _t);
+    } catch (e) {}
+  </script>
+  <!--
+    أرزقي | Arzoqi — حاسبة وفواتير ميكانيكا السيارات والموتوسيكلات
+    تصميم وتطوير: أحمد حسن عبدالله — © 2026 جميع الحقوق محفوظة.
+    الشاشات من المحرك الموحّد لكل الأقسام، والمسميات وطريقة الحساب من trade.js (الصفحة دي مولّدة من tools/section-pages.js)
+  -->
+  <link rel="stylesheet" href="../../Shared-Assets/section/section.css">
+  <link rel="stylesheet" href="../../Shared-Assets/brand/section-theme.css">
+  <script src="../../Shared-Assets/brand/invoice.js"></script>
+  <link rel="stylesheet" href="../../Shared-Assets/brand/guide.css"><script src="../../Shared-Assets/brand/guide.js"></script>
+</head>
+<body>
+<script src="./trade.js"></script>
+<script src="../../Shared-Assets/section/old-data.js"></script>
+<script src="../../Shared-Assets/section/section.js"></script>
+<script src="../../Shared-Assets/section/section-guide.js"></script>
+</body>
+</html>

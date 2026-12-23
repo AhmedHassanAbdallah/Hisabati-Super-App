@@ -7,14 +7,13 @@
    core.js: الثوابت، التخزين المستقل، العملات، المظهر، الأيقونات،
    النوافذ والصفحات وزر الرجوع، والتنقل بين الأقسام.
    ========================================================= */
-const APP_VERSION = '1.0.6';
+const APP_VERSION = '1.1.0';
 const APP_NAME = 'أرزقي السباكة';
 const IS_BETA = /\/beta\//.test(location.pathname);
 // كل مفاتيح التخزين تبدأ بهذا البادئ: لا تختلط أبداً ببيانات أرزقي الكهرباء أو النقاشة أو التكييف
 const NS = (IS_BETA ? 'beta_' : '') + 'hesabati_plumbing_';
 const IN_APP = !!(window.HesabatiPlumbingApp && typeof window.HesabatiPlumbingApp.versionName === 'function');
 const RELEASES_API = 'https://api.github.com/repos/AhmedHassanAbdallah/Hesabaty-plumbing/releases/latest';
-const APK_URL = 'https://github.com/AhmedHassanAbdallah/Hesabaty-plumbing/releases/latest/download/hesabati-plumbing.apk';
 let printJobName = APP_NAME;
 if (IN_APP) {
   window.open = function (u) { try { window.HesabatiPlumbingApp.openExternal(String(u)); } catch (e) {} return null; };

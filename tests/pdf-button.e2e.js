@@ -7,9 +7,11 @@
  * usage: node tests/pdf-button.e2e.js http://127.0.0.1:8790/
  */
 const { chromium } = require('playwright');
+const { pageUrl, unified, pool } = require('./_sections.js');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8790/').replace(/\/?$/, '/');
 let ok = 0, bad = 0;
-const check = (name, cond, info) => { if (cond) { ok++; console.log('  ✔ ' + name); } else { bad++; console.log('  ✘ ' + name + (info !== undefined ? '  →  ' + JSON.stringify(info) : '')); } };
+const newCheck = log => (name, cond, info) => { if (cond) { ok++; log('  ✔ ' + name); } else { bad++; log('  ✘ ' + name + (info !== undefined ? '  →  ' + JSON.stringify(info) : '')); } };
+const check = newCheck(l => console.log(l));
 const C = {
   Electrical: () => { quickNewInvoice('items'); openSinglePagePreview(false); },
   Plumbing: () => { DB.docs.push(NORMALIZERS.docs({ id: 'd1', docType: 'invoice', number: 'INV-1', clientName: 'م. خالد', lines: [] })); settings.currentDocId = 'd1'; openDocPreview(false); },
@@ -33,12 +35,13 @@ const INIT = () => {
 };
 (async () => {
   const b = await chromium.launch();
-  for (const [sec, fn] of Object.entries(C)) {
-    console.log('\n[' + sec + ']');
+  // الأقسام بشكلها القديم + نفس خطوات الكهرباء على الـ 13 قسم الموحّدين
+  await pool(Object.entries(Object.assign({}, C, unified(C.Electrical))), async ([sec, fn], log) => {
+    const check = newCheck(log); log('\n[' + sec + ']');
     const ctx = await b.newContext({ viewport: { width: 360, height: 780 } });
     await ctx.addInitScript(INIT);
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
-    await p.goto(`${BASE}Trade-Modules/${sec}/`); await p.waitForTimeout(1200);
+    await p.goto(pageUrl(BASE, sec)); await p.waitForTimeout(1200);
     await p.evaluate(() => { const o = document.querySelector('.azg-root'); if (o) o.remove(); });
     await p.evaluate(fn); await p.waitForTimeout(900);
     const info = await p.evaluate(() => {
@@ -74,7 +77,7 @@ const INIT = () => {
     check('زرار «حفظ PDF» مش بيظهر في الطباعة', hidden);
     check('من غير أخطاء JavaScript', errs.length === 0, errs);
     await ctx.close();
-  }
+  });
 
   console.log('\n[نوتة العمال]');
   {

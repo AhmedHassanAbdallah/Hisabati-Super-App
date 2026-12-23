@@ -1,5 +1,5 @@
 /*
- * «بند اتفاق» الاختياري في الفواتير النهائية (Shared-Assets/brand/invoice.js) — في كل الأقسام الـ 14.
+ * «بند اتفاق» الاختياري في الفواتير النهائية (Shared-Assets/brand/invoice.js) — في كل الأقسام الـ 14 (بشكلها القديم والموحّد app.html).
  *  - بيظهر بس في الفواتير اللي ليها حساب (مش عروض الأسعار/المقايسات ولا كشوف الحساب)، ومقفول افتراضيًا.
  *  - لما يتفعل: المبلغ الكامل والمدفوع والباقي بالحروف، تاريخ السداد وآخر ميعاد، والنص بيتعدّل وبيتحفظ لكل فاتورة.
  *  - قبل التفعيل بيظهر تنبيه إن النص نموذج مساعد مش استشارة قانونية؛ «إلغاء» بيسيبه مقفول.
@@ -7,6 +7,7 @@
  * usage: node tests/agreement.e2e.js http://127.0.0.1:8790/
  */
 const { chromium } = require('playwright');
+const { pageUrl, unified, pool } = require('./_sections.js');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8790/').replace(/\/?$/, '/');
 const B = BASE + 'Trade-Modules/Metalwork/index.html';
 let fails = 0; const ok = (c, m) => { console.log((c ? '  ✔ ' : '  ✘ ') + m); if (!c) fails++; };
@@ -119,11 +120,12 @@ Object.assign(C, {
   await mk({ docKey: 'statement:c1' }); ok(await p.locator('.az-agree-ui').count() === 0, 'no toggle on statement');
   ok(!errs.length, 'no page errors ' + errs.join(' | '));
   }
-  for (const [sec, fn] of Object.entries(C)) {
+  const EL = unified(C.Electrical);   // نفس خطوات الكهرباء على الأقسام الموحّدة
+  await pool(Object.entries(Object.assign({}, C, EL)), async ([sec, fn], log) => {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
     await ctx.addInitScript(FORCE);
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
-    await p.goto(BASE + 'Trade-Modules/' + sec + '/'); await p.waitForTimeout(1100);
+    await p.goto(pageUrl(BASE, sec)); await p.waitForTimeout(1100);
     await p.evaluate(f => (0, eval)('(' + f + ')')(), fn.toString()); await p.waitForTimeout(900);
     const why = []; let ok = true;
     const tg = p.locator('[data-az-agree-on]:visible');
@@ -148,9 +150,9 @@ Object.assign(C, {
       why.push(pr.cur);
     }
     if (errs.length) { ok = false; why.push('errs=' + errs.join('|')); }
-    console.log((ok ? '✔ ' : '✘ ') + sec + ' ' + why.join(' ; ')); if (!ok) fails++;
+    log((ok ? '✔ ' : '✘ ') + sec + ' ' + why.join(' ; ')); if (!ok) fails++;
     await ctx.close();
-  }
+  });
   // بيانات حقيقية من غير أي تعديل: كل الأقسام بتعرض الاختيار في الفاتورة، ومش في عرض السعر
   const REAL = Object.assign({}, C, {
     Plastering: () => { const S = UI.S; S.db().clients.push({ id: 'c1', name: 'م. خالد' }); const pr = S.newProject({ clientId: 'c1' }); Docs.openDoc('inv_labor', { pid: pr.id }); },
@@ -161,17 +163,17 @@ Object.assign(C, {
     Metalwork: () => { const A = window.MetalApp; A.db.customers.push({ id: 'c1', name: 'م. خالد' }); A.db.jobs.push({ id: 'j1', number: 'MTL-0001', customerId: 'c1', title: '', date: '2026-11-22', items: [], materials: [], consumables: [], payments: [], discount: {} }); A.openPreview({ doc: 'quote', jobId: 'j1' }); },
     Plumbing: () => { DB.docs.push(NORMALIZERS.docs({ id: 'd1', docType: 'quote', number: 'Q-1', clientName: 'م. خالد', lines: [] })); settings.currentDocId = 'd1'; openDocPreview(false); }
   };
-  for (const [sec, fn] of Object.entries(REAL).concat(Object.entries(QUOTE).map(([k, f]) => [k + ':quote', f]))) {
+  await pool(Object.entries(Object.assign({}, REAL, EL)).concat(Object.entries(QUOTE).map(([k, f]) => [k + ':quote', f])), async ([sec, fn], log) => {
     const isQ = sec.endsWith(':quote'), dir = sec.split(':')[0];
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
     await ctx.addInitScript(() => { window.print = () => {}; });
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
-    await p.goto(BASE + 'Trade-Modules/' + dir + '/'); await p.waitForTimeout(1100);
+    await p.goto(pageUrl(BASE, dir)); await p.waitForTimeout(1100);
     await p.evaluate(f => (0, eval)('(' + f + ')')(), fn.toString()); await p.waitForTimeout(900);
     const n = await p.locator('[data-az-agree-on]:visible').count(), inv = await p.locator('.az-inv:visible').count();
     const good = inv > 0 && (isQ ? n === 0 : n === 1) && !errs.length;
-    console.log((good ? '✔ ' : '✘ ') + 'real ' + sec + ' toggle=' + n + ' inv=' + inv + (errs.length ? ' errs=' + errs.join('|') : '')); if (!good) fails++;
+    log((good ? '✔ ' : '✘ ') + 'real ' + sec + ' toggle=' + n + ' inv=' + inv + (errs.length ? ' errs=' + errs.join('|') : '')); if (!good) fails++;
     await ctx.close();
-  }
+  });
   await b.close(); console.log(fails ? 'FAIL ' + fails : 'ALL OK'); process.exit(fails ? 1 : 0);
 })();

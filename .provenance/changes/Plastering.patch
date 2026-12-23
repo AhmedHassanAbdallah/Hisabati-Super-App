@@ -1,4 +1,47 @@
 --- /dev/null
++++ Trade-Modules/Plastering/app.html
+@@ -0,0 +1,40 @@
++<!DOCTYPE html>
++<html lang="ar" dir="rtl">
++<head>
++  <meta charset="UTF-8">
++  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
++  <meta name="theme-color" content="#011a51">
++  <meta name="mobile-web-app-capable" content="yes">
++  <meta name="apple-mobile-web-app-capable" content="yes">
++  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
++  <meta name="author" content="أحمد حسن عبدالله">
++  <meta name="copyright" content="© 2026 أحمد حسن عبدالله - جميع الحقوق محفوظة">
++  <meta name="description" content="أرزقي | Arzoqi: حاسبة وفواتير المحارة والواجهات ونوتة العملاء وكشف الخامات - تصميم وتطوير أحمد حسن عبدالله">
++  <title>أرزقي | Arzoqi — حاسبة وفواتير المحارة والواجهات</title>
++  <link rel="manifest" href="./manifest.json">
++  <link rel="icon" type="image/png" href="./icons/icon-192.png">
++  <link rel="apple-touch-icon" href="./icons/icon-192.png">
++  <script>
++    // تطبيق المظهر المحفوظ قبل ظهور الصفحة (بدون وميض)
++    try {
++      var _t = (JSON.parse(localStorage.getItem('hplaster_u1_settings') || '{}') || {}).theme;
++      if (_t === 'dark' || _t === 'light') document.documentElement.setAttribute('data-theme', _t);
++    } catch (e) {}
++  </script>
++  <!--
++    أرزقي | Arzoqi — حاسبة وفواتير المحارة والواجهات
++    تصميم وتطوير: أحمد حسن عبدالله — © 2026 جميع الحقوق محفوظة.
++    الشاشات من المحرك الموحّد لكل الأقسام، والمسميات وطريقة الحساب من trade.js (الصفحة دي مولّدة من tools/section-pages.js)
++  -->
++  <link rel="stylesheet" href="../../Shared-Assets/section/section.css">
++  <link rel="stylesheet" href="../../Shared-Assets/brand/section-theme.css">
++  <script src="../../Shared-Assets/brand/invoice.js"></script>
++  <link rel="stylesheet" href="../../Shared-Assets/brand/guide.css"><script src="../../Shared-Assets/brand/guide.js"></script>
++</head>
++<body>
++<script src="./trade.js"></script>
++<script src="../../Shared-Assets/section/old-data.js"></script>
++<script src="../../Shared-Assets/section/section.js"></script>
++<script src="../../Shared-Assets/section/section-guide.js"></script>
++</body>
++</html>
+--- /dev/null
 +++ Trade-Modules/Plastering/guide-steps.js
 @@ -0,0 +1,46 @@
 +/* أرزقي | Arzoqi — المحارة والواجهات: خطوات «طريقة الاستخدام» (المحرك في Shared-Assets/brand/guide.js) */
@@ -203,7 +246,7 @@ Binary files Plastering/icons/icon-maskable-512.png and Trade-Modules/Plastering
    'use strict';
    const U = window.UI, S = U.S;
 -  window.APP_VERSION = '1.0.0';
-+  window.APP_VERSION = '1.0.7';
++  window.APP_VERSION = '1.1.0';
  
    S.load();
    U.applyTheme();
@@ -304,7 +347,7 @@ Binary files Plastering/icons/icon-maskable-512.png and Trade-Modules/Plastering
   * (الكهرباء وغيرها) حتى لو كانوا على نفس النطاق ahmedhassanabdallah.github.io.
   */
  (function (root, factory) {
-@@ -124,7 +124,7 @@
+@@ -124,17 +124,17 @@
    function importJSON(text) {
      const parsed = JSON.parse(text);
      const data = parsed && parsed.app === 'HESABATI_PLASTER' ? parsed.data : null;
@@ -313,6 +356,18 @@ Binary files Plastering/icons/icon-maskable-512.png and Trade-Modules/Plastering
      DB = normalize(data);
      saveNow();
      return DB;
+   }
+-  // مسح بيانات هذا التطبيق فقط (مفاتيح hplaster_) — لا يلمس أي تطبيق آخر
++  // مسح بيانات هذا التطبيق فقط (مفاتيح hplaster_) — لا يلمس أي تطبيق آخر، ولا بيانات القسم بشكله الموحّد (hplaster_u1_)
+   function resetAll() {
+     const ls = storage();
+     if (ls) {
+       const keys = [];
+-      for (let i = 0; i < ls.length; i++) { const k = ls.key(i); if (k && k.indexOf(PREFIX) === 0) keys.push(k); }
++      for (let i = 0; i < ls.length; i++) { const k = ls.key(i); if (k && k.indexOf(PREFIX) === 0 && k.indexOf(PREFIX + 'u1_') !== 0) keys.push(k); }
+       keys.forEach(k => ls.removeItem(k));
+     }
+     DB = emptyDB();
 @@ -223,7 +223,8 @@
      const mm = wt.measureMode || (wt.unit === 'lump' || wt.unit === 'day' || wt.unit === 'piece' ? 'manual' : 'room');
      return Object.assign({
@@ -450,7 +505,7 @@ Binary files Plastering/icons/icon-maskable-512.png and Trade-Modules/Plastering
   * عند إصدار تحديث: غيّر VERSION هنا + APP_VERSION في js/app.js + version.json
   */
 -const VERSION = '1.0.0';
-+const VERSION = '1.0.7';
++const VERSION = '1.1.0';
  const PREFIX = 'hplaster-';
  const APP_CACHE = PREFIX + 'app-' + VERSION;
  const RUNTIME_CACHE = PREFIX + 'runtime';
@@ -458,7 +513,7 @@ Binary files Plastering/icons/icon-maskable-512.png and Trade-Modules/Plastering
  const APP_FILES = [
    './',
 -  './index.html',
-+  './index.html', './guide-steps.js',
++  './index.html', './app.html', './trade.js', './guide-steps.js',
    './manifest.json',
    './privacy.html',
    './css/app.css',
@@ -472,7 +527,7 @@ Binary files Plastering/icons/icon-maskable-512.png and Trade-Modules/Plastering
 +   الـ listener ده متسجّل قبل listener القسم، فبيرد على طلبات Shared-Assets بس. */
 +const AZ_SHARED_CACHE = RUNTIME_CACHE; // باسم القسم، علشان كاش كل قسم يفضل منفصل
 +const AZ_SHARED_PATH = new URL("../../Shared-Assets/", self.location).pathname;
-+const AZ_SHARED_FILES = ["section-theme.css", "invoice.js", "invoice.css", "crew.js", "crew.css", "guide.js", "guide.css", "arzoqi-wordmark-light.png",
++const AZ_SHARED_FILES = ["../section/section.css", "../section/section.js", "../section/section-guide.js", "../section/old-data.js", "section-theme.css", "invoice.js", "invoice.css", "crew.js", "crew.css", "guide.js", "guide.css", "arzoqi-wordmark-light.png",
 +  "../fonts/arzoqi-fonts.css", "../fonts/cairo-arabic.woff2", "../fonts/cairo-latin.woff2", "../fonts/cairo-latin-ext.woff2", "../fonts/inter-latin-wght-normal.woff2", "../fonts/inter-latin-ext-wght-normal.woff2",
 +  "../fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2", "../fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2",
 +  "../fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2", "../fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2"]
@@ -514,19 +569,117 @@ Binary files Plastering/icons/icon-maskable-512.png and Trade-Modules/Plastering
    if (url.origin !== self.location.origin) return;
    // داخل نطاق التطبيق فقط
    const scope = new URL('./', self.location).pathname;
+@@ -71,7 +89,8 @@
+ 
+   // صفحة التطبيق: من الكاش (تعمل بدون إنترنت)
+   if (req.mode === 'navigate') {
+-    event.respondWith(caches.match('./index.html').then(hit => hit || fetch(req)).catch(() => caches.match('./index.html')));
++    const page = url.pathname.endsWith('/app.html') ? './app.html' : './index.html';   // الشكل الموحّد أو القديم
++    event.respondWith(caches.match(page).then(hit => hit || fetch(req)).catch(() => caches.match('./index.html')));
+     return;
+   }
+   // version.json: الشبكة أولاً
+--- /dev/null
++++ Trade-Modules/Plastering/trade.js
+@@ -0,0 +1,84 @@
++/*
++ * أرزقي | Arzoqi — المحارة والواجهات: مسميات القسم وطريقة حسابه بس.
++ * الشاشات والفواتير والنوتة وكشف الخامات من المحرك الموحّد (Shared-Assets/section/section.js) — نفس قسم الكهرباء.
++ */
++window.AZ_TRADE = {
++  id: 'plastering', dir: 'Plastering', tag: 'المحارة', keys: 'hplaster_u1_', wa: '🧱',
++  docTitle: 'كشف حساب ومستخلص أعمال محارة', copyright: 'حاسبة وفواتير المحارة والواجهات', signLabel: 'توقيع المبيض',
++  icons: {
++    trowel: '<path d="M3 4h18v5.5H3z"/><path d="M12 9.5V13M9.5 13h5v8h-5z"/>',
++    scaffold: '<path d="M5 2v20M19 2v20M5 7.5h14M5 15h14M5 15l14-7.5M5 22l14-7"/>'
++  },
++  mode: {
++    name: 'نظام المتر المسطح', seg: 'بالمتر', badge: 'متر', icon: 'trowel',
++    tile: 'فاتورة بالمتر', tileSub: 'أماكن + سقالة ويوميات',
++    optSub: 'كل مكان بحوائطه وسقفه وزواياه بعد خصم الفتحات + السقالة واليوميات (الحساب المعتاد)',
++    hint: 'حساب الأماكن بالمتر المسطح بعد خصم الأبواب والشبابيك + السقالة واليوميات (النظام المعتاد).'
++  },
++  items: { ex: 'محارة واجهة', ex2: 'معالجة شروخ', note: 'محارة أسمنتية ناعمة مع البؤج والأوتار', extraPh: 'البند (شبك..)' },
++  place: {
++    one: 'مكان', the: 'المكان', many: 'الأماكن', head: 'الأماكن والواجهات', all: 'إجمالي الأماكن', title: 'الأماكن والسقالة', col: 'المكان', icon: 'trowel',
++    forms: ['مكان واحد', 'مكانين', 'أماكن', 'مكان'],
++    presets: ['الصالة', 'الريسبشن', 'غرفة النوم الرئيسية', 'غرفة الأطفال', 'المطبخ', 'الحمام', 'السلم', 'الواجهة الأمامية', 'الواجهة الخلفية', 'المنور', 'السور', 'البلكونة'],
++    noteLabel: 'نوع الشغل', notePh: 'مثال: طرطشة وبؤج وأوتار ووش ناعم'
++  },
++  measure: { unit: 'م²', room: 'مساحة المكان', all: 'إجمالي المساحة', col: true },
++  onPreset: n => (/واجهة|السور|المنور/.test(n) ? { shape: 'wall', kind: 'outer' } : { shape: 'room', kind: 'inner' }),
++  fields: [
++    { k: 'kind', label: 'نوع المحارة', type: 'chips', opts: [['inner', 'داخلية'], ['outer', 'واجهات'], ['gyps', 'جبسية'], ['graf', 'جرافيت / دهارة']], sticky: true, hint: (v, H) => H.hintPrice(v.kind, 'بسعر المتر') },
++    { k: 'shape', label: 'المقاس', type: 'seg', opts: [['room', 'غرفة كاملة'], ['wall', 'حائط / واجهة'], ['area', 'مساحة جاهزة']], sticky: true },
++    { k: 'len', label: 'الطول (متر)', step: 0.5, when: v => v.shape !== 'area' },
++    { k: 'wid', label: 'العرض (متر)', step: 0.5, when: v => v.shape === 'room' },
++    { k: 'hgt', label: 'الارتفاع (متر)', step: 0.1, sticky: true, when: v => v.shape !== 'area' },
++    { k: 'area', label: 'مساحة الحوائط (م²)', when: v => v.shape === 'area' },
++    { k: 'lm', label: 'زوايا وأسفال (متر)', hint: (v, H) => H.hintPrice('lm', 'بسعر المتر') },
++    { k: 'ceil', label: 'السقف', type: 'seg', opts: [['no', 'من غير سقف'], ['yes', 'مع السقف']], def: 'yes', sticky: true, when: v => v.shape !== 'wall', hint: (v, H) => (v.ceil === 'yes' ? H.hintPrice('ceil', 'بسعر المتر') : '') },
++    { k: 'carea', label: 'مساحة السقف (م²)', when: v => v.shape === 'area' && v.ceil === 'yes' },
++    { k: 'doors', label: 'أبواب (تتخصم)', hint: (v, H) => `بيتخصم ${H.price('cutDoor')} م² للباب` },
++    { k: 'wins', label: 'شبابيك (تتخصم)', hint: (v, H) => `بيتخصم ${H.price('cutWin')} م² للشباك` }
++  ],
++  cols: [['wall', 'حوائط'], ['ceil', 'سقف'], ['lm', 'زوايا وأسفال']],
++  calc: (v, H) => {
++    const s = H.space(v), names = { inner: 'محارة داخلية', outer: 'محارة واجهات', gyps: 'محارة جبسية', graf: 'جرافيت / دهارة' };
++    return {
++      dims: s.dims, note: s.cut ? `بعد خصم ${s.cut} م² فتحات` : '',
++      lines: [
++        H.line(v.kind, names[v.kind], 'م²', s.walls, { col: 'wall' }),
++        v.ceil === 'yes' && H.line('ceil', 'محارة سقف', 'م²', s.ceil, { col: 'ceil' }),
++        H.line('lm', 'زوايا وأسفال', 'م', v.lm, { col: 'lm', m: false })
++      ]
++    };
++  },
++  board: {
++    title: 'السقالة واليوميات', icon: 'scaffold',
++    fields: [
++      { k: 'scaff', label: 'سقالة (يوم)', name: 'سقالة', one: 'اليوم', unit: 'يوم', price: 'scaffold', ask: 'سعر يوم السقالة' },
++      { k: 'days', label: 'يوميات', one: 'اليومية', unit: 'يومية', price: 'day', ask: 'سعر اليومية' }
++    ]
++  },
++  pricing: {
++    title: 'أسعار المحارة',
++    seg: { swap: true, remember: true, chip: true, opts: [{ v: 'work', label: 'مصنعية فقط', badge: 'مصنعية فقط' }, { v: 'full', label: 'شامل الخامات', badge: 'شامل الخامات' }] },
++    fields: [
++      { k: 'inner', label: 'متر المحارة الداخلية', unit: 'م²', from: ['int_cement', 1] }, { k: 'outer', label: 'متر محارة الواجهات', unit: 'م²', from: ['ext_facade', 1] },
++      { k: 'gyps', label: 'متر المحارة الجبسية', unit: 'م²', from: ['int_gypsum', 1] }, { k: 'graf', label: 'متر الجرافيت / الدهارة', unit: 'م²', from: ['gr_coarse', 1] },
++      { k: 'ceil', label: 'متر السقف', unit: 'م²' }, { k: 'lm', label: 'متر الزوايا والأسفال', unit: 'م.ط' },
++      { k: 'cutDoor', label: 'الباب بيتخصم كام م²؟', cfg: true, def: 2 }, { k: 'cutWin', label: 'الشباك بيتخصم كام م²؟', cfg: true, def: 1.5 }
++    ],
++    note: (inv) => `<strong>${inv.seg === 'full' ? 'شامل الخامات' : 'مصنعية فقط'}:</strong> الحوائط = محيط المكان × الارتفاع − الفتحات، والزوايا والأسفال بالمتر الطولي.<br>لو مش بتخصم الفتحات اكتب صفر في الخصم.`
++  },
++  notes: (inv, t, H) => ['مساحة الحوائط = (الطول + العرض) × 2 × الارتفاع، ومساحة السقف = الطول × العرض.',
++    H.price('cutDoor') || H.price('cutWin') ? `الأبواب والشبابيك مخصومة: الباب ${H.price('cutDoor')} م² · الشباك ${H.price('cutWin')} م².` : 'الأبواب والشبابيك مش مخصومة من المساحة.',
++    t.used.lm ? 'الزوايا والأسفال بالمتر الطولي.' : ''].filter(Boolean),
++  works: [['محارة داخلية', 'م²'], ['محارة واجهات', 'م²'], ['محارة جبسية', 'م²'], ['جرافيت', 'م²'], ['دهارة', 'م²'], ['بؤج وأوتار', 'م²'], ['طرطشة', 'م²'], ['تركيب شبك', 'متر'], ['زوايا وأسفال', 'متر'], ['كرانيش واجهات', 'متر'], ['معالجة شروخ', 'متر'], ['عزل واجهات', 'م²'], ['يومية مبيض', 'يوم']],
++  itemUnits: ['عدد', 'م²', 'متر', 'يوم', 'مقطوعية'],
++  mats: [['أسمنت', 'شيكارة'], ['رمل', 'نقلة'], ['جبس محارة', 'شيكارة'], ['محارة جاهزة', 'شيكارة'], ['أسمنت أبيض', 'شيكارة'], ['جرافيت', 'شيكارة'], ['دهارة', 'شيكارة'], ['شبك فايبر', 'لفة'], ['شبك معدن', 'لفة'], ['زوايا حديد', 'عود'], ['إضافات / أديبوند', 'جركن'], ['مادة عازلة', 'بستلة'], ['مسامير', 'كيلو']],
++  matUnits: ['شيكارة', 'نقلة', 'م³', 'لفة', 'عود', 'جركن', 'بستلة', 'كيلو', 'عدد'],
++  matSpecPh: '42.5، ناعم، لون بيج', matTxnPh: 'أسمنت ورمل وشبك',
++  guide: {
++    fields: 'مقاسات المكان', fieldsText: 'نوع المحارة، والطول والعرض والارتفاع، وعدد الأبواب والشبابيك اللي بتتخصم — والمساحة والإجمالي بيتحسبوا وانت بتكتب.',
++    board: 'أيام السقالة واليوميات، وسعر كل واحد.', items: 'محارة حائط، ترميم، زوايا…',
++    demo: { prices: { inner: 70, outer: 110, gyps: 90, graf: 130, ceil: 75, lm: 20 }, place: 'الصالة', v: { kind: 'inner', shape: 'room', len: 5, wid: 4, hgt: 3, ceil: 'yes', doors: 1 }, board: { days: 2 }, boardPrices: { days: 400 } }
++  },
++  classic: { title: 'القسم بشكله القديم', sub: 'حاسبات الخامات والواجهات والجرافيت والمعاينات والعمال' }
++};
 --- Plastering/version.json
 +++ Trade-Modules/Plastering/version.json
-@@ -1,10 +1,16 @@
+@@ -1,10 +1,17 @@
  {
 -  "version": "1.0.0",
 -  "date": "2026-11-18",
-+  "version": "1.0.7",
-+  "date": "2026-12-01",
++  "version": "1.1.0",
++  "date": "2026-12-23",
    "notes": [
 -    "أول إصدار من حساباتي للمحارة وتشطيبات الواجهات",
 -    "حاسبات المساحات والمحارة والجرافيت والدهارة والمعجون والواجهات",
 -    "المشروعات والعملاء والعمال والمخزن والمستندات والتقارير",
 -    "يعمل بالكامل بدون إنترنت"
++    "القسم بقى بنفس شكل قسم الكهرباء: نفس الصفحات والخطوات والفاتورة والنوتة وكشف الخامات — والمسميات وطرق الحساب بتاعة المهنة. شغلك القديم بيتنقل لوحده، والشكل القديم وكل أدواته موجودين في «المزيد»",
 +    "شكل جديد عصري: ألوان أفتح وأهدى، شريط علوي فاتح، كروت وأزرار أنعم، وشريط تنقل سفلي أنضف — في الفاتح والليلي (نفس الشاشات والوظايف بالظبط)",
 +    "«أسعاري» من الإعدادات: أي بند جديد بيبدأ بسعر مصنعيتك لنوع الشغل",
 +    "بيانات الصنايعي من الإعدادات (الاسم والمسمى الوظيفي والتليفون والعنوان واللوجو) بتظهر في كل المستندات، والعنوان بقى بيتاخد منها لو القسم ما كتبش عنوان",

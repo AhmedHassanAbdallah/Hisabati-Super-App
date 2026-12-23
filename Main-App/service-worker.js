@@ -4,7 +4,7 @@
  * فكل تطبيق بيفضل متحكم فيه الـ Service Worker الأصلي بتاعه زي ما هو.
  * أسماء الكاش كلها بتبدأ بـ hisabati-super- (مختلفة عن كل التطبيقات).
  */
-const VERSION = '3.0.12';
+const VERSION = '3.1.0';
 const CACHE = 'hisabati-super-' + VERSION;
 const PREFIX = 'hisabati-super-';
 const TRADE_DIRS = ['Electrical', 'Plumbing', 'HVAC', 'Painting', 'Flooring', 'Gypsum', 'Plastering', 'Metalwork', 'Carpentry', 'Masonry', 'LowCurrent', 'Aluminium', 'Marble', 'Automotive'];
@@ -19,7 +19,8 @@ const FILES = [
   '../Shared-Assets/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2', '../Shared-Assets/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2',
   '../Shared-Assets/icons/icon-192.png', '../Shared-Assets/icons/icon-512.png',
   '../Shared-Assets/icons/icon-maskable-192.png', '../Shared-Assets/icons/icon-maskable-512.png'
-].concat(TRADE_DIRS.map(d => '../Trade-Modules/' + d + '/icons/icon-192.png'));
+].concat(TRADE_DIRS.map(d => '../Trade-Modules/' + d + '/icons/icon-192.png'),
+  TRADE_DIRS.filter(d => d !== 'Electrical').map(d => '../Trade-Modules/' + d + '/trade.js'));   // خانات «أسعاري» لكل مهنة
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {

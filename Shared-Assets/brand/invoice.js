@@ -64,7 +64,7 @@
       name: secName || p.name || b.name || '',
       trade: secName ? (b.trade || p.trade || '') : (p.name ? (p.trade || '') : (p.trade || b.trade || '')),
       phone: own(b.phone) || p.phone || '',
-      logo: b.logo || p.logo || '',
+      logo: b.logo === false ? '' : b.logo || p.logo || '',   // false = صاحب الشغل خبّا اللوجو
       // العنوان زي باقي الخانات: عنوان القسم لو مكتوب، وإلا عنوان «بيانات الصنايعي»
       address: own(b.address) || p.address || ''
     };

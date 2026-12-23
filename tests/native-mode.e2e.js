@@ -57,10 +57,10 @@ async function drive(route) {
   console.log('\n[1] فتح الأقسام كصفحات كاملة');
   await p.goto(LAUNCHER); await sleep(700);
   check('الواجهة عارفة إنها جوه التطبيق المستقل', await p.evaluate(() => window.__hisabatiLauncher.nativeApp === true));
-  for (const [id, dir] of [['electrical', 'Electrical'], ['plastering', 'Plastering'], ['hvac', 'HVAC']]) {
+  for (const [id, dir, file] of [['electrical', 'Electrical', ''], ['plastering', 'Plastering', 'app.html'], ['hvac', 'HVAC', 'app.html']]) {
     await Promise.all([p.waitForNavigation(), p.evaluate(id => window.__hisabatiLauncher.openTrade(id), id)]);
     await sleep(900);
-    check(`${id}: اتفتح كصفحة كاملة من فولدره (مش iframe)`, p.url().split('#')[0] === BASE + 'Trade-Modules/' + dir + '/', p.url());
+    check(`${id}: اتفتح كصفحة كاملة من فولدره (مش iframe)`, p.url().split('#')[0] === BASE + 'Trade-Modules/' + dir + '/' + file, p.url());
     await Promise.all([p.waitForNavigation(), p.goBack()]);
     await sleep(700);
     check(`${id}: الرجوع رجّع للرئيسية`, p.url().startsWith(LAUNCHER) && !!(await p.$('#myTradeCard')), p.url());

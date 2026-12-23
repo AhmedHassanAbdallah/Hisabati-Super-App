@@ -5,6 +5,7 @@
  * usage: node tests/print-white.e2e.js http://127.0.0.1:8790/
  */
 const { chromium } = require('playwright');
+const { pageUrl, unified, pool } = require('./_sections.js');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8790/').replace(/\/?$/, '/');
 const C = {
   Electrical: () => { quickNewInvoice('items'); openSinglePagePreview(false); },
@@ -24,10 +25,10 @@ const C = {
 };
 (async () => {
   const b = await chromium.launch(); let ok = 0, bad = 0;
-  for (const [sec, fn] of Object.entries(C)) {
+  await pool(Object.entries(Object.assign({}, C, unified(C.Electrical))), async ([sec, fn], log) => {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, colorScheme: 'dark' });
     const p = await ctx.newPage();
-    await p.goto(`${BASE}Trade-Modules/${sec}/`); await p.waitForTimeout(1200);
+    await p.goto(pageUrl(BASE, sec)); await p.waitForTimeout(1200);
     await p.addStyleTag({ url: BASE + 'Shared-Assets/brand/crew.css' }); // زي ما نوتة العمال بتعمل لما تتفتح صفحة عميل
     await p.evaluate(fn); await p.waitForTimeout(800);
     await p.emulateMedia({ media: 'print', colorScheme: 'dark' });
@@ -45,9 +46,9 @@ const C = {
     });
     const pass = r.htmlWhite && !r.dark.length && !r.margins.length;
     pass ? ok++ : bad++;
-    console.log(`  ${pass ? '✔' : '✘'} ${sec}: الورقة بيضا في الطباعة (الوضع الغامق) ومن غير هوامش زيادة` + (pass ? '' : '  →  ' + JSON.stringify(r)));
+    log(`  ${pass ? '✔' : '✘'} ${sec}: الورقة بيضا في الطباعة (الوضع الغامق) ومن غير هوامش زيادة` + (pass ? '' : '  →  ' + JSON.stringify(r)));
     await ctx.close();
-  }
+  });
   await b.close();
   console.log(`\nالنتيجة: ${ok} نجح · ${bad} فشل`); process.exit(bad ? 1 : 0);
 })();

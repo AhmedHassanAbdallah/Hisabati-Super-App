@@ -28,12 +28,20 @@ const TRADES = [
   { id: 'painting', dir: 'Painting' }, { id: 'flooring', dir: 'Flooring' }, { id: 'gypsum', dir: 'Gypsum' },
   { id: 'plastering', dir: 'Plastering' }, { id: 'metalwork', dir: 'Metalwork' }, { id: 'carpentry', dir: 'Carpentry' }, { id: 'masonry', dir: 'Masonry' }, { id: 'lowcurrent', dir: 'LowCurrent' }, { id: 'aluminium', dir: 'Aluminium' }, { id: 'marble', dir: 'Marble' }, { id: 'automotive', dir: 'Automotive' }
 ];
+// الكهرباء هي المرجع وبتتفتح من index.html، وباقي الأقسام بشكلها الموحّد من app.html
+TRADES.forEach(t => { t.url = BASE + 'Trade-Modules/' + t.dir + '/' + (t.id === 'electrical' ? '' : 'app.html'); });
 
 let passed = 0, failed = 0;
-const check = (name, cond, extra) => {
-  if (cond) { passed++; console.log('  ✔ ' + name); }
-  else { failed++; console.log('  ✘ ' + name + (extra !== undefined ? '  → ' + JSON.stringify(extra) : '')); }
+const newCheck = out => (name, cond, extra) => {
+  if (cond) { passed++; out('  ✔ ' + name); }
+  else { failed++; out('  ✘ ' + name + (extra !== undefined ? '  → ' + JSON.stringify(extra) : '')); }
 };
+const check = newCheck(l => console.log(l));
+// الأقسام بتتجرب 4 مع بعض، وسطور كل قسم بتتطبع مع بعضها
+async function eachTrade(fn) {
+  const q = TRADES.slice();
+  await Promise.all([0, 1, 2, 3].map(async () => { while (q.length) { const t = q.shift(), lines = []; try { await fn(t, newCheck(l => lines.push(l)), l => lines.push(l)); } finally { console.log(lines.join('\n')); } } }));
+}
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 async function newCtx(browser) {
@@ -116,22 +124,22 @@ const openPlus = async f => {
     await shot(page, '01-pick');
     await page.click('#tradeDrop [data-v="hvac"]');
     const f = await appFrame(page);
-    check('اختيار المهنة بيفتح قسمها على طول', noHash(f.url()) === BASE + 'Trade-Modules/HVAC/');
+    check('اختيار المهنة بيفتح قسمها على طول', noHash(f.url()) === BASE + 'Trade-Modules/HVAC/app.html');
     check('والمهنة اتحفظت', (await page.evaluate(() => localStorage.getItem('arzaqi_my_trade_v1'))) === 'hvac');
     await page.evaluate(() => history.back()); await sleep(700);
     check('الرجوع من القسم بيروح للرئيسية', (await view(page)) === 'home');
     check('الرئيسية بقت بكارت «مهنتك» وزرار «تغيير المهنة»', /مهنتك/.test(await page.textContent('#myTradeCard')) && /تغيير المهنة/.test(await page.textContent('#myTradeCard')));
     await page.click('#myTradeCard [data-act="open-my-trade"]');
     const f2 = await appFrame(page);
-    check('كارت مهنتك بيفتح القسم', noHash(f2.url()) === BASE + 'Trade-Modules/HVAC/');
+    check('كارت مهنتك بيفتح القسم', noHash(f2.url()) === BASE + 'Trade-Modules/HVAC/app.html');
     check('مفيش أخطاء', errors.length === 0, errors);
     await ctx.close();
   }
 
   /* ---------------- 2–4) كل مهنة ---------------- */
-  for (const t of TRADES) {
-    console.log(`\n[2-4] ${t.id}`);
-    const url = BASE + 'Trade-Modules/' + t.dir + '/';
+  await eachTrade(async (t, check, log) => {
+    log(`\n[2-4] ${t.id}`);
+    const url = t.url;
 
     // المرجع: التطبيق لوحده في سياق جديد
     const solo = await newCtx(browser);
@@ -181,34 +189,31 @@ const openPlus = async f => {
 
     check('مفيش أخطاء JavaScript', errors.length === 0, errors);
     await ctx.close();
-  }
+  });
 
   /* ---------------- 5) حفظ البيانات ---------------- */
   console.log('\n[5] حفظ البيانات (من واجهة كل تطبيق)');
-  {
+  await eachTrade(async (t, check) => {
     const { ctx, page, errors } = await newCtx(browser);
-    await page.goto(LAUNCHER);
-    for (const t of TRADES) {
-      await page.goto(LAUNCHER + '#' + t.id);
-      let f = await appFrame(page);
-      const th0 = await f.evaluate(() => document.documentElement.getAttribute('data-theme'));
-      await f.click('#themeBtn, [data-act="toggleTheme"]'); await sleep(400);
-      const th1 = await f.evaluate(() => document.documentElement.getAttribute('data-theme'));
-      check(`${t.id}: زرار الثيم جوه التطبيق اشتغل`, th1 && th1 !== th0, { th0, th1 });
-      const snap = await dataSnapshot(page);
-      await page.reload(); f = await appFrame(page);
-      check(`${t.id}: الإعداد محفوظ بعد إعادة تحميل اللانشر`, (await f.evaluate(() => document.documentElement.getAttribute('data-theme'))) === th1);
-      const solo = await ctx.newPage(); await solo.goto(BASE + 'Trade-Modules/' + t.dir + '/'); await sleep(1200);
-      check(`${t.id}: نفس البيانات لما التطبيق يتفتح لوحده`, (await solo.evaluate(() => document.documentElement.getAttribute('data-theme'))) === th1);
-      await solo.close();
-      const snap2 = await dataSnapshot(page);
-      check(`${t.id}: إعادة التحميل ما غيرتش أي بيانات (ماعدا طوابع الوقت اللي التطبيق بيحدثها لوحده)`, snap === snap2, snap === snap2 ? undefined : { before: snap.slice(0, 300), after: snap2.slice(0, 300) });
-    }
+    await page.goto(LAUNCHER + '#' + t.id);
+    let f = await appFrame(page);
+    const th0 = await f.evaluate(() => document.documentElement.getAttribute('data-theme'));
+    await f.click('#themeBtn, [data-act="toggleTheme"]'); await sleep(400);
+    const th1 = await f.evaluate(() => document.documentElement.getAttribute('data-theme'));
+    check(`${t.id}: زرار الثيم جوه التطبيق اشتغل`, th1 && th1 !== th0, { th0, th1 });
+    const snap = await dataSnapshot(page);
+    await page.reload(); f = await appFrame(page);
+    check(`${t.id}: الإعداد محفوظ بعد إعادة تحميل اللانشر`, (await f.evaluate(() => document.documentElement.getAttribute('data-theme'))) === th1);
+    const solo = await ctx.newPage(); await solo.goto(t.url); await sleep(1200);
+    check(`${t.id}: نفس البيانات لما التطبيق يتفتح لوحده`, (await solo.evaluate(() => document.documentElement.getAttribute('data-theme'))) === th1);
+    await solo.close();
+    const snap2 = await dataSnapshot(page);
+    check(`${t.id}: إعادة التحميل ما غيرتش أي بيانات (ماعدا طوابع الوقت اللي التطبيق بيحدثها لوحده)`, snap === snap2, snap === snap2 ? undefined : { before: snap.slice(0, 300), after: snap2.slice(0, 300) });
     const launcherKeys = (await lsKeys(page)).filter(k => k.startsWith('hisabati_super_'));
-    check('اللانشر بيستخدم مفاتيحه بس (hisabati_super_*)', launcherKeys.every(k => /^hisabati_super_(last|theme)_v1$/.test(k)), launcherKeys);
-    check('مفيش أخطاء', errors.length === 0, errors);
+    check(`${t.id}: اللانشر بيستخدم مفاتيحه بس (hisabati_super_*)`, launcherKeys.every(k => /^hisabati_super_(last|theme)_v1$/.test(k)), launcherKeys);
+    check(`${t.id}: مفيش أخطاء`, errors.length === 0, errors);
     await ctx.close();
-  }
+  });
 
   /* ---------------- 6–7) فاتورة كهرباء + طباعة ---------------- */
   console.log('\n[6-7] فاتورة كهرباء: نفس النتيجة + الطباعة من جوه التطبيق');

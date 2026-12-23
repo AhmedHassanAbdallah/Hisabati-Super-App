@@ -2,7 +2,7 @@
 # اختبار تشغيل "أرزقي" على المحاكي: يتثبت، يفتح الرئيسية، يفتح كل قسم من الأقسام الـ 14
 # من جوه التطبيق، ويتأكد إن كل صفحة اتحملت وجسرها موجود ومفيش أخطاء JavaScript ولا انهيار.
 set -uo pipefail
-PKG=com.ahmedhassan.arzaqi
+PKG="${PKG:-com.ahmedhassan.arzaqi}"   # النسخة التجريبية بتتبني باسم باكدج تاني (android-preview.yml)
 # اسم الكلاس في الكود (namespace) مختلف عن اسم الباكدج، فلازم الاسم الكامل
 ACT=$PKG/com.ahmedhassan.hisabati.offline.MainActivity
 APK="$(ls apk/*.apk | head -1)"
@@ -46,9 +46,11 @@ grep -E "Hisabati|AndroidRuntime|FATAL|ActivityTaskManager.*$PKG|cr_|chromium" l
 echo "::endgroup::"
 sleep 2; adb exec-out screencap -p > shots/00-home.png || true
 
+# كل قسم بصفحته اللي بتفتح من الرئيسية (page في trades.js: app.html = الشكل الموحّد)
 for d in Electrical Plumbing HVAC Painting Flooring Gypsum Plastering Metalwork Carpentry Masonry LowCurrent Aluminium Marble Automotive; do
+  page=app.html; [ "$d" = Electrical ] && page=
   adb logcat -c || true
-  adb shell am start -W -n "$ACT" -e path "Trade-Modules/$d/" >/dev/null
+  adb shell am start -W -n "$ACT" -e path "Trade-Modules/$d/$page" >/dev/null
   if wait_for "HISABATI_CHECK https://appassets.androidplatform.net/Trade-Modules/$d/"; then
     line="$(grep -o "HISABATI_CHECK https://appassets.androidplatform.net/Trade-Modules/$d/.*" logcat.txt | tail -1)"
     echo "✔ $d: $line"

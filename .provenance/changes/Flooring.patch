@@ -1,4 +1,47 @@
 --- /dev/null
++++ Trade-Modules/Flooring/app.html
+@@ -0,0 +1,40 @@
++<!DOCTYPE html>
++<html lang="ar" dir="rtl">
++<head>
++  <meta charset="UTF-8">
++  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
++  <meta name="theme-color" content="#011a51">
++  <meta name="mobile-web-app-capable" content="yes">
++  <meta name="apple-mobile-web-app-capable" content="yes">
++  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
++  <meta name="author" content="أحمد حسن عبدالله">
++  <meta name="copyright" content="© 2026 أحمد حسن عبدالله - جميع الحقوق محفوظة">
++  <meta name="description" content="أرزقي | Arzoqi: حاسبة وفواتير الأرضيات والتشطيبات ونوتة العملاء وكشف الخامات - تصميم وتطوير أحمد حسن عبدالله">
++  <title>أرزقي | Arzoqi — حاسبة وفواتير الأرضيات والتشطيبات</title>
++  <link rel="manifest" href="./manifest.json">
++  <link rel="icon" type="image/png" href="./icons/icon-192.png">
++  <link rel="apple-touch-icon" href="./icons/icon-192.png">
++  <script>
++    // تطبيق المظهر المحفوظ قبل ظهور الصفحة (بدون وميض)
++    try {
++      var _t = (JSON.parse(localStorage.getItem('hflooring_u1_settings') || '{}') || {}).theme;
++      if (_t === 'dark' || _t === 'light') document.documentElement.setAttribute('data-theme', _t);
++    } catch (e) {}
++  </script>
++  <!--
++    أرزقي | Arzoqi — حاسبة وفواتير الأرضيات والتشطيبات
++    تصميم وتطوير: أحمد حسن عبدالله — © 2026 جميع الحقوق محفوظة.
++    الشاشات من المحرك الموحّد لكل الأقسام، والمسميات وطريقة الحساب من trade.js (الصفحة دي مولّدة من tools/section-pages.js)
++  -->
++  <link rel="stylesheet" href="../../Shared-Assets/section/section.css">
++  <link rel="stylesheet" href="../../Shared-Assets/brand/section-theme.css">
++  <script src="../../Shared-Assets/brand/invoice.js"></script>
++  <link rel="stylesheet" href="../../Shared-Assets/brand/guide.css"><script src="../../Shared-Assets/brand/guide.js"></script>
++</head>
++<body>
++<script src="./trade.js"></script>
++<script src="../../Shared-Assets/section/old-data.js"></script>
++<script src="../../Shared-Assets/section/section.js"></script>
++<script src="../../Shared-Assets/section/section-guide.js"></script>
++</body>
++</html>
+--- /dev/null
 +++ Trade-Modules/Flooring/guide-steps.js
 @@ -0,0 +1,43 @@
 +/* أرزقي | Arzoqi — الأرضيات: خطوات «طريقة الاستخدام» (المحرك في Shared-Assets/brand/guide.js) */
@@ -106,7 +149,7 @@ Binary files Flooring/icons/icon-maskable-512.png and Trade-Modules/Flooring/ico
  <div id="appToast" class="toast" role="status" aria-live="polite"></div>
  
 -<script>window.APP_VERSION = '1.0.0';</script>
-+<script>window.APP_VERSION = '1.0.7';</script>
++<script>window.APP_VERSION = '1.1.0';</script>
  <script src="./js/calc.js"></script>
  <script src="./js/finance.js"></script>
  <script src="./js/store.js"></script>
@@ -478,7 +521,7 @@ Binary files Flooring/icons/icon-maskable-512.png and Trade-Modules/Flooring/ico
   * (أو شغّل: node tools/bump-version.js 1.0.1 "ملاحظة")
   */
 -const VERSION = '1.0.0';
-+const VERSION = '1.0.7';
++const VERSION = '1.1.0';
  const PREFIX = 'hflooring-';
  const CACHE = PREFIX + 'app-' + VERSION;
  const SCOPE_PATH = new URL('./', self.location).pathname;
@@ -486,7 +529,7 @@ Binary files Flooring/icons/icon-maskable-512.png and Trade-Modules/Flooring/ico
 -  './', './index.html', './manifest.json', './privacy.html', './version.json',
 -  './css/app.css', './css/flooring.css', './fonts/cairo.css',
 -  './fonts/cairo-arabic.woff2', './fonts/cairo-latin.woff2', './fonts/cairo-latin-ext.woff2',
-+  './', './index.html', './guide-steps.js', './manifest.json', './privacy.html', './version.json',
++  './', './index.html', './app.html', './trade.js', './guide-steps.js', './manifest.json', './privacy.html', './version.json',
 +  './css/app.css', './css/flooring.css',
    './js/calc.js', './js/finance.js', './js/store.js', './js/ui.js', './js/app.js', './js/modules.js', './js/calculators.js', './js/docs.js',
 -  './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-192.png', './icons/icon-maskable-512.png', './icons/developer.jpg'
@@ -498,7 +541,7 @@ Binary files Flooring/icons/icon-maskable-512.png and Trade-Modules/Flooring/ico
 +   الـ listener ده متسجّل قبل listener القسم، فبيرد على طلبات Shared-Assets بس. */
 +const AZ_SHARED_CACHE = CACHE; // باسم القسم، علشان كاش كل قسم يفضل منفصل
 +const AZ_SHARED_PATH = new URL("../../Shared-Assets/", self.location).pathname;
-+const AZ_SHARED_FILES = ["section-theme.css", "invoice.js", "invoice.css", "crew.js", "crew.css", "guide.js", "guide.css", "arzoqi-wordmark-light.png",
++const AZ_SHARED_FILES = ["../section/section.css", "../section/section.js", "../section/section-guide.js", "../section/old-data.js", "section-theme.css", "invoice.js", "invoice.css", "crew.js", "crew.css", "guide.js", "guide.css", "arzoqi-wordmark-light.png",
 +  "../fonts/arzoqi-fonts.css", "../fonts/cairo.css", "../images/developer.jpg", "../fonts/cairo-arabic.woff2", "../fonts/cairo-latin.woff2", "../fonts/cairo-latin-ext.woff2", "../fonts/inter-latin-wght-normal.woff2", "../fonts/inter-latin-ext-wght-normal.woff2",
 +  "../fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2", "../fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2",
 +  "../fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2", "../fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2"]
@@ -523,6 +566,19 @@ Binary files Flooring/icons/icon-maskable-512.png and Trade-Modules/Flooring/ico
  
  self.addEventListener('install', event => {
    event.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))));
+@@ -49,9 +76,10 @@
+     event.respondWith(fetch(req).catch(() => caches.match(req)));
+     return;
+   }
+-  // الصفحة الرئيسية: من الكاش فوراً (بدون إنترنت)، وفي الخلفية بيتحدث الـ SW نفسه
++  // الصفحة (الشكل الموحّد أو القديم): من الكاش فوراً (بدون إنترنت)، وفي الخلفية بيتحدث الـ SW نفسه
+   if (req.mode === 'navigate') {
+-    event.respondWith(caches.match('./index.html', { ignoreSearch: true }).then(r => r || fetch(req)));
++    const page = url.pathname.endsWith('/app.html') ? './app.html' : './index.html';
++    event.respondWith(caches.match(page, { ignoreSearch: true }).then(r => r || fetch(req)));
+     return;
+   }
+   event.respondWith(caches.match(req, { ignoreSearch: true }).then(r => r || fetch(req).then(res => {
 --- Flooring/tests/e2e-modules.js
 +++ Trade-Modules/Flooring/tests/e2e-modules.js
 @@ -183,14 +183,19 @@
@@ -551,14 +607,97 @@ Binary files Flooring/icons/icon-maskable-512.png and Trade-Modules/Flooring/ico
  
    if (errs.length) { console.log('ERRORS:\n' + errs.join('\n')); process.exitCode = 1; } else console.log('\nكل اختبارات الوحدات نجحت بدون أخطاء JavaScript');
    await b.close();
+--- /dev/null
++++ Trade-Modules/Flooring/trade.js
+@@ -0,0 +1,80 @@
++/*
++ * أرزقي | Arzoqi — الأرضيات والتشطيبات: مسميات القسم وطريقة حسابه بس.
++ * الشاشات والفواتير والنوتة وكشف الخامات من المحرك الموحّد (Shared-Assets/section/section.js) — نفس قسم الكهرباء.
++ */
++window.AZ_TRADE = {
++  id: 'flooring', dir: 'Flooring', tag: 'الأرضيات', keys: 'hflooring_u1_', wa: '🧱',
++  docTitle: 'كشف حساب ومستخلص أعمال أرضيات', copyright: 'حاسبة وفواتير الأرضيات والتشطيبات', signLabel: 'توقيع الصنايعي',
++  icons: {
++    tiles: '<rect x="3" y="3" width="18" height="18" rx="1.6"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',
++    stairs: '<path d="M3 20h4.5v-4H12v-4h4.5V8H21V4"/>'
++  },
++  mode: {
++    name: 'نظام المتر المسطح', seg: 'بالمتر', badge: 'متر', icon: 'tiles',
++    tile: 'فاتورة بالمتر', tileSub: 'أماكن + سلالم وتكسير',
++    optSub: 'كل مكان بمقاسه ونوع أرضيته ووزره وحوائطه + درج السلالم والتكسير (الحساب المعتاد)',
++    hint: 'حساب الأماكن بالمتر المسطح حسب نوع الأرضية + درج السلالم والتكسير (النظام المعتاد).'
++  },
++  items: { ex: 'تركيب سيراميك', ex2: 'تركيب وزر', note: 'سيراميك 60×60 مع السقية', extraPh: 'البند (عتبة..)' },
++  place: {
++    one: 'مكان', the: 'المكان', many: 'الأماكن', head: 'الأماكن والمساحات', all: 'إجمالي الأماكن', title: 'الأماكن والسلالم', col: 'المكان', icon: 'tiles',
++    forms: ['مكان واحد', 'مكانين', 'أماكن', 'مكان'],
++    presets: ['الصالة', 'الريسبشن', 'غرفة النوم الرئيسية', 'غرفة الأطفال', 'المطبخ', 'الحمام', 'الطرقة', 'البلكونة', 'المدخل', 'الروف', 'الجراج'],
++    noteLabel: 'مقاس البلاطة والنوع', notePh: 'مثال: 60×60 مطفي'
++  },
++  measure: { unit: 'م²', room: 'مساحة المكان', all: 'إجمالي المساحة', col: false },
++  fields: [
++    { k: 'shape', label: 'المقاس', type: 'seg', opts: [['dims', 'طول × عرض'], ['area', 'مساحة جاهزة']], sticky: true },
++    { k: 'len', label: 'الطول (متر)', step: 0.5, when: v => v.shape !== 'area' },
++    { k: 'wid', label: 'العرض (متر)', step: 0.5, when: v => v.shape !== 'area' },
++    { k: 'area', label: 'مساحة الأرضية (م²)', when: v => v.shape === 'area' },
++    { k: 'kind', label: 'نوع الأرضية', type: 'chips', opts: [['ceramic', 'سيراميك'], ['porcelain', 'بورسلين'], ['parquet', 'باركيه / HDF'], ['marble', 'رخام'], ['interlock', 'إنترلوك']], sticky: true, hint: (v, H) => H.hintPrice(v.kind, 'بسعر المتر') },
++    { k: 'skirt', label: 'وزر (متر طولي)', hint: (v, H) => H.hintPrice('skirt', 'بسعر المتر') },
++    { k: 'waste', label: 'نسبة الهالك (%)', def: 10, sticky: true, step: 1, hint: (v, H) => { const a = H.floor(v); return a && v.waste ? `هتشتري ≈ ${H.r2(a * (1 + v.waste / 100))} م²` : 'لحساب الخامة المطلوبة بس'; } },
++    { k: 'wallH', label: 'سيراميك حوائط بارتفاع (متر)', step: 0.1, when: v => v.shape !== 'area', hint: (v, H) => { const w = H.r2(2 * ((v.len || 0) + (v.wid || 0)) * (v.wallH || 0)); return w ? `مساحة الحوائط ${w} م²` : 'للحمامات والمطابخ — سيبها فاضية لو أرضية بس'; } },
++    { k: 'wallA', label: 'سيراميك حوائط (م²)', when: v => v.shape === 'area', hint: (v, H) => H.hintPrice('wall', 'بسعر المتر') }
++  ],
++  cols: [['floor', 'الأرضية'], ['wall', 'حوائط'], ['skirt', 'وزر']],
++  calc: (v, H) => {
++    const names = { ceramic: 'أرضية سيراميك', porcelain: 'أرضية بورسلين', parquet: 'أرضية باركيه', marble: 'أرضية رخام', interlock: 'أرضية إنترلوك' };
++    const wall = v.shape === 'area' ? v.wallA : 2 * ((v.len || 0) + (v.wid || 0)) * (v.wallH || 0);
++    return {
++      dims: v.shape === 'area' ? '' : H.dims([v.len, v.wid]),
++      lines: [
++        H.line(v.kind, names[v.kind], 'م²', H.floor(v), { col: 'floor' }),
++        H.line('wall', 'سيراميك حوائط', 'م²', wall, { col: 'wall' }),
++        H.line('skirt', 'وزر', 'م', v.skirt, { col: 'skirt', m: false })
++      ]
++    };
++  },
++  board: {
++    title: 'السلالم والتكسير', icon: 'stairs',
++    fields: [
++      { k: 'stairs', label: 'درج سلم', one: 'الدرجة', unit: 'درجة', price: 'stair', ask: 'سعر الدرجة الواحدة' },
++      { k: 'demo', label: 'تكسير وإزالة (م²)', name: 'تكسير وإزالة', one: 'المتر', unit: 'م²', price: 'demo', ask: 'سعر متر التكسير' }
++    ]
++  },
++  pricing: {
++    title: 'أسعار التركيب',
++    seg: { swap: true, remember: true, chip: true, opts: [{ v: 'work', label: 'مصنعية فقط', badge: 'مصنعية فقط' }, { v: 'full', label: 'شامل الخامات', badge: 'شامل الخامات' }] },
++    fields: [
++      { k: 'ceramic', label: 'متر السيراميك', unit: 'م²' }, { k: 'porcelain', label: 'متر البورسلين', unit: 'م²' },
++      { k: 'parquet', label: 'متر الباركيه / HDF', unit: 'م²' }, { k: 'marble', label: 'متر الرخام', unit: 'م²' },
++      { k: 'interlock', label: 'متر الإنترلوك', unit: 'م²' }, { k: 'wall', label: 'متر سيراميك الحوائط', unit: 'م²' }, { k: 'skirt', label: 'متر الوزر', unit: 'م.ط' }
++    ],
++    note: (inv) => `<strong>${inv.seg === 'full' ? 'شامل الخامات' : 'مصنعية فقط'}:</strong> الأرضية = الطول × العرض بسعر النوع اللي بتختاره، والوزر بالمتر الطولي.<br>نسبة الهالك لحساب الخامة المطلوبة بس، ومش بتدخل في الحساب.`
++  },
++  notes: (inv, t) => ['مساحة الأرضية = الطول × العرض، بسعر المتر المسطح حسب النوع.', t.used.wall ? 'سيراميك الحوائط = محيط المكان × ارتفاع التركيب.' : '', t.used.skirt ? 'الوزر بالمتر الطولي.' : ''].filter(Boolean),
++  works: [['تركيب سيراميك', 'م²'], ['تركيب بورسلين', 'م²'], ['تركيب باركيه', 'م²'], ['تركيب رخام', 'م²'], ['تركيب إنترلوك', 'م²'], ['سيراميك حوائط', 'م²'], ['تركيب وزر', 'متر'], ['تركيب درج', 'درجة'], ['تكسير وإزالة', 'م²'], ['لياسة وتسوية', 'م²'], ['سقية', 'م²'], ['تلميع وجلي', 'م²'], ['يومية مبلط', 'يوم']],
++  itemUnits: ['عدد', 'م²', 'متر', 'درجة', 'يوم', 'مقطوعية'],
++  mats: [['سيراميك أرضيات', 'م²'], ['سيراميك حوائط', 'م²'], ['بورسلين', 'م²'], ['باركيه HDF', 'م²'], ['رخام', 'م²'], ['إنترلوك', 'م²'], ['وزر', 'متر'], ['أسمنت', 'شيكارة'], ['أسمنت أبيض', 'شيكارة'], ['رمل', 'نقلة'], ['غراء سيراميك', 'شيكارة'], ['سقية', 'كيلو'], ['صلايب', 'كيس'], ['فوم أسفل الباركيه', 'لفة'], ['بروفايل نهايات', 'عود'], ['زوايا سيراميك', 'عود'], ['أسطوانة قطعية']],
++  matUnits: ['م²', 'متر', 'كرتونة', 'شيكارة', 'نقلة', 'كيلو', 'كيس', 'لفة', 'عود', 'عدد'],
++  matSizes: [{ test: /سيراميك|بورسلين|رخام/, label: 'المقاس', suffix: '', values: ['30×30', '30×60', '40×40', '60×60', '60×120', '80×80', '120×120'], ph: '60×60' }],
++  matSpecPh: '60×60 مطفي، فرز أول', matTxnPh: 'سيراميك وأسمنت وغراء',
++  guide: {
++    fields: 'مساحة الأرضية ونوعها', fieldsText: 'الطول والعرض (أو المساحة على طول)، ونوع الأرضية، ومتر الوزر — والمساحة والإجمالي بيتحسبوا وانت بتكتب.',
++    board: 'عدد درج السلم ومتر التكسير، وسعر كل واحد.', items: 'تركيب سيراميك، جلي رخام، ترويب…',
++    demo: { prices: { ceramic: 90, porcelain: 120, parquet: 70, marble: 200, interlock: 60, wall: 100, skirt: 20 }, place: 'الصالة', v: { shape: 'dims', len: 5, wid: 4, kind: 'ceramic', skirt: 16 }, board: { stairs: 10 }, boardPrices: { stairs: 60 } }
++  },
++  classic: { title: 'القسم بشكله القديم', sub: 'مكتبة الأنواع والمخزن والعمال والمصروفات وعروض الأسعار' }
++};
 --- Flooring/version.json
 +++ Trade-Modules/Flooring/version.json
-@@ -1,12 +1,16 @@
+@@ -1,12 +1,17 @@
  {
 -  "version": "1.0.0",
 -  "date": "2026-11-17",
-+  "version": "1.0.7",
-+  "date": "2026-12-01",
++  "version": "1.1.0",
++  "date": "2026-12-23",
    "notes": [
 -    "أول إصدار من حساباتي للأرضيات والتشطيبات",
 -    "7 حاسبات: المساحات، البلاط، الباركيه، الإنترلوك، الرخام، السلالم، اللاصق والترويبة",
@@ -566,6 +705,7 @@ Binary files Flooring/icons/icon-maskable-512.png and Trade-Modules/Flooring/ico
 -    "المشروعات والعملاء والخامات والمخزون والعمال والمصروفات والأرباح والنوتة",
 -    "فواتير ومقايسات وعروض أسعار ومستخلصات وإيصالات وكشوف حساب PDF",
 -    "يعمل بدون إنترنت مع نسخ احتياطي واستعادة"
++    "القسم بقى بنفس شكل قسم الكهرباء: نفس الصفحات والخطوات والفاتورة والنوتة وكشف الخامات — والمسميات وطرق الحساب بتاعة المهنة. شغلك القديم بيتنقل لوحده، والشكل القديم وكل أدواته موجودين في «المزيد»",
 +    "شكل جديد عصري: ألوان أفتح وأهدى، شريط علوي فاتح، كروت وأزرار أنعم، وشريط تنقل سفلي أنضف — في الفاتح والليلي (نفس الشاشات والوظايف بالظبط)",
 +    "«أسعاري» من الإعدادات بيفتح قايمة أسعار القسم على طول",
 +    "بيانات الصنايعي من الإعدادات (الاسم والمسمى الوظيفي والتليفون والعنوان واللوجو) بتظهر في كل المستندات، والعنوان بقى بيتاخد منها لو القسم ما كتبش عنوان",

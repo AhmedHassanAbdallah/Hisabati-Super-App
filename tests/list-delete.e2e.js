@@ -5,6 +5,7 @@
  * usage: node tests/list-delete.e2e.js http://127.0.0.1:8790/
  */
 const { chromium } = require('playwright');
+const { UNIFIED, pageUrl, pool } = require('./_sections.js');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8790/').replace(/\/?$/, '/');
 const nativeJob = (app, extra) => `(() => { const A = window.${app}; A.db.customers.push({ id: 'c1', name: 'م. خالد' }); ['j1','j2'].forEach((id, i) => A.db.jobs.push(Object.assign({ id, number: 'N-' + i, customerId: 'c1', title: 'شغلانة ' + i, date: '2026-12-01', status: 'active', items: [], costs: [], materials: [], consumables: [], payments: [], discount: {}, labor: [], parts: [], outside: [], findings: [], recs: [], checkin: {}, next: {} }, ${extra || '{}'}))); })()`;
 const CASES = [
@@ -20,14 +21,18 @@ const CASES = [
     ({ sec, what: 'حساب/مشروع', setup: nativeJob(app) + "; document.getElementById('navBtn-jobs').click()", sel: '[data-act="delJob"][data-jid]', count: `window.${app}.db.jobs.length` })),
   { sec: 'Automotive', what: 'مركبة', setup: "(() => { const A = window.AutoApp; A.db.customers.push({ id: 'c1', name: 'م. خالد' }); A.db.vehicles.push({ id: 'v1', customerId: 'c1', cls: 'car', make: 'تويوتا', model: 'كورولا', plate: '123' }, { id: 'v2', customerId: 'c1', cls: 'car', make: 'هيونداي', model: 'إلنترا', plate: '456' }); document.getElementById('navBtn-vehicles').click(); })()", sel: '[data-act="delVeh"][data-vid]', count: 'window.AutoApp.db.vehicles.length' }
 ];
+// الأقسام الموحّدة: نفس خطوات الكهرباء
+['Electrical', ...UNIFIED.map(d => d + '/app.html')].forEach(sec => CASES.push(
+  { sec, what: 'فاتورة', setup: "quickNewInvoice('points'); quickNewInvoice('points'); switchView('docs'); setDocsTab('inv')", sel: '#invoiceList .card-del', count: 'appData.invoices.length' },
+  { sec, what: 'كشف خامات', setup: "matLists.push(...normalizeMatLists([{ id: 'm1', clientName: 'كشف 1', items: [] }, { id: 'm2', clientName: 'كشف 2', items: [] }])); saveMatLists(); switchView('docs'); setDocsTab('mat')", sel: '#matListBox .card-del', count: 'matLists.length' }));
 let passed = 0, failed = 0;
 (async () => {
   const b = await chromium.launch();
-  for (const c of CASES) {
+  await pool(CASES, async (c, log) => {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
     await ctx.addInitScript(() => { try { localStorage.setItem('arzaqi_guide_off', '1'); } catch (e) {} });
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
-    await p.goto(BASE + 'Trade-Modules/' + c.sec + '/'); await p.waitForTimeout(1200);
+    await p.goto(pageUrl(BASE, c.sec)); await p.waitForTimeout(1200);
     let why = '', ok = false;
     try {
       await p.evaluate(s => (0, eval)(s), c.setup); await p.waitForTimeout(700);
@@ -48,10 +53,10 @@ let passed = 0, failed = 0;
       }
     } catch (e) { why = 'error ' + e.message.split('\n')[0]; }
     if (errs.length) { ok = false; why += ' errs=' + errs.join(' | '); }
-    console.log((ok ? '  ✔ ' : '  ✘ ') + c.sec + ': حذف ' + c.what + ' من الكارت — ' + why);
+    log((ok ? '  ✔ ' : '  ✘ ') + c.sec + ': حذف ' + c.what + ' من الكارت — ' + why);
     ok ? passed++ : failed++;
     await ctx.close();
-  }
+  });
   await b.close();
   console.log(`\nالنتيجة: ${passed} نجح · ${failed} فشل`);
   process.exit(failed ? 1 : 0);

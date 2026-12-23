@@ -339,7 +339,6 @@ window.onAppUpdateProgress = function (pct, state) {
 window.onAppResume = function () { if (Date.now() - lastAppCheck > 20 * 60 * 1000) checkAppUpdate(false); };
 function initServiceWorker() {
   if (IN_APP) { console.info('HESABATI_PLUMBING_READY ' + APP_VERSION + ' app=' + appVersion()); setTimeout(() => checkAppUpdate(false), 1500); renderUpdateUI(); return; }
-  document.getElementById('apkCard').classList.remove('hidden');
   if (IS_BETA || !('serviceWorker' in navigator) || location.protocol === 'file:') { renderUpdateUI(); return; }
   navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'VERSION_AVAILABLE') evaluateUpdate(false); });
   navigator.serviceWorker.addEventListener('controllerchange', () => evaluateUpdate(false));
@@ -404,7 +403,6 @@ function initApp() {
   document.getElementById('aboutVersion').textContent = APP_VERSION;
   document.getElementById('verCurrent').textContent = IN_APP ? appVersion() : APP_VERSION;
   document.getElementById('copyYear').textContent = Math.max(2026, new Date().getFullYear());
-  document.getElementById('apkLink').href = APK_URL;
   syncPaymentsToCustomers();
   showView('home');
   setTimeout(cleanupMedia, 4000);

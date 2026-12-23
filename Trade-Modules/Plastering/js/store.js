@@ -129,12 +129,12 @@
     saveNow();
     return DB;
   }
-  // مسح بيانات هذا التطبيق فقط (مفاتيح hplaster_) — لا يلمس أي تطبيق آخر
+  // مسح بيانات هذا التطبيق فقط (مفاتيح hplaster_) — لا يلمس أي تطبيق آخر، ولا بيانات القسم بشكله الموحّد (hplaster_u1_)
   function resetAll() {
     const ls = storage();
     if (ls) {
       const keys = [];
-      for (let i = 0; i < ls.length; i++) { const k = ls.key(i); if (k && k.indexOf(PREFIX) === 0) keys.push(k); }
+      for (let i = 0; i < ls.length; i++) { const k = ls.key(i); if (k && k.indexOf(PREFIX) === 0 && k.indexOf(PREFIX + 'u1_') !== 0) keys.push(k); }
       keys.forEach(k => ls.removeItem(k));
     }
     DB = emptyDB();

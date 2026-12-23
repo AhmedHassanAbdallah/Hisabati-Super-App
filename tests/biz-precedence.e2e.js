@@ -5,6 +5,7 @@
  * usage: node tests/biz-precedence.e2e.js http://127.0.0.1:8790/
  */
 const { chromium } = require('playwright');
+const { pageUrl, unified, pool } = require('./_sections.js');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8790/').replace(/\/?$/, '/');
 // فتح فاتورة/مستند في كل قسم (نفس طريقة اختبار الطباعة)
 const OPEN = {
@@ -27,18 +28,19 @@ const SET = {
   Gypsum: (n, ph) => { DB().settings.bizName = n; DB().settings.phone = ph; },
   Plastering: (n, ph) => { UI.S.db().settings.bizName = n; UI.S.db().settings.bizPhone = ph; }
 };
+Object.assign(OPEN, unified(OPEN.Electrical)); Object.assign(SET, unified(SET.Electrical));
 const PROFILE = { name: 'م. الصفحة الرئيسية', trade: 'صنايعي', phone: '01000000001' };
 let passed = 0, failed = 0;
 const check = (n, c, x) => { if (c) { passed++; console.log('  ✔ ' + n); } else { failed++; console.log('  ✘ ' + n + (x !== undefined ? '  → ' + JSON.stringify(x).slice(0, 300) : '')); } };
 
 (async () => {
   const b = await chromium.launch();
-  for (const sec of Object.keys(OPEN)) {
+  await pool(Object.keys(OPEN), async sec => {
     for (const own of [false, true]) {
       const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
       await ctx.addInitScript(p => { try { localStorage.setItem('arzaqi_profile_v1', JSON.stringify(p)); } catch (e) {} }, PROFILE);
       const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
-      await p.goto(`${BASE}Trade-Modules/${sec}/`); await p.waitForTimeout(1100);
+      await p.goto(pageUrl(BASE, sec)); await p.waitForTimeout(1100);
       const o = OPEN[sec];
       await p.evaluate(([o, own, set, nat]) => {
         const n = 'ورشة القسم', ph = '01099999999';
@@ -53,7 +55,7 @@ const check = (n, c, x) => { if (c) { passed++; console.log('  ✔ ' + n); } els
       if (errs.length) check(`${sec}: مفيش أخطاء`, false, errs);
       await ctx.close();
     }
-  }
+  });
   await b.close();
   console.log(`\nالنتيجة: ${passed} نجح · ${failed} فشل`);
   process.exit(failed ? 1 : 0);

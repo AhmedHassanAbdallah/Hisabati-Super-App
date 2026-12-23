@@ -2,8 +2,8 @@
  * «بيانات الصنايعي» + «مهنتي» + «أسعاري» (2.9.7)
  *  - بيانات الصنايعي (الاسم/المسمى/التليفون/العنوان/اللوجو) في أول الإعدادات، وبتظهر في الترحيب وفي المستندات.
  *  - اختيار المهنة: كارت «مهنتك» في الرئيسية في كل فتحة (دوسة بتفتح قسمها).
- *  - «أسعاري»: الأسعار بتتحفظ في arzaqi_prices_v1، والأقسام بتبدأ بيها أي فاتورة/بند جديد؛
- *    والأقسام اللي عندها قايمة أسعار جواها بتتفتح عليها على طول.
+ *  - «أسعاري»: نفس خانات الأسعار اللي جوه كل قسم، بتتحفظ في arzaqi_prices_v1، والـ 14 قسم بيبدأوا بيها أي فاتورة جديدة؛
+ *    والشكل القديم لكل قسم لسه بيقرا منها، وقوايم أسعاره بتتفتح بالطلب.
  * usage: node tests/prices.e2e.js http://127.0.0.1:8790/
  */
 const { chromium } = require('playwright');
@@ -98,10 +98,11 @@ const NOGUIDE = () => { try { localStorage.setItem('arzaqi_guide_off', '1'); } c
     check('بيتحفظ لوحده (والأرقام العربي بتتحول)، والفاضي بيتشال', st.metalwork && st.metalwork.laser === 1250 && !('door' in st.metalwork), st);
     await p.goBack(); await p.waitForTimeout(400);
     check('الرجوع من أسعاري بيرجّع للإعدادات', await p.evaluate(() => document.querySelector('#settingsSheet').classList.contains('open') && !document.querySelector('#pricesSheet').classList.contains('open')));
-    // المحارة: الأنواع من كتالوج القسم
+    // المحارة: نفس خانات كارت الأسعار اللي جوه القسم
     await p.evaluate(() => localStorage.setItem('arzaqi_my_trade_v1', 'plastering'));
-    await p.click('#settingsBody [data-act="open-prices"]'); await p.waitForTimeout(1200);
-    check('أسعار المحارة: كل أنواع الشغل من كتالوج القسم', await p.evaluate(() => document.querySelectorAll('#pricesBody [data-price]').length) > 40);
+    await p.click('#settingsBody [data-act="open-prices"]'); await p.waitForSelector('#pricesBody [data-price="inner"]');
+    const pk = await p.$$eval('#pricesBody [data-price]', els => els.map(e => e.dataset.price).join());
+    check('أسعار المحارة: نفس خانات الأسعار اللي جوه القسم', pk === 'inner,outer,gyps,graf,ceil,lm,scaffold,day', pk);
     check('من غير أخطاء JavaScript', errs.length === 0, errs);
     await ctx.close();
   }
@@ -149,9 +150,36 @@ const NOGUIDE = () => { try { localStorage.setItem('arzaqi_guide_off', '1'); } c
     await ctx.close();
   }
 
-  console.log('\n[5] الأقسام اللي عندها قايمة أسعار: «أسعاري» بيفتحها على طول');
+  const pool = async (list, fn) => { const q = list.slice(); await Promise.all([0, 1, 2, 3].map(async () => { while (q.length) await fn(q.shift()); })); };
+
+  console.log('\n[5] الأقسام الموحّدة: السعر اللي كتبته في «أسعاري» هو سعر أول فاتورة');
+  {
+    const UNI = ['Plumbing', 'HVAC', 'Painting', 'Flooring', 'Gypsum', 'Plastering', 'Metalwork', 'Carpentry', 'Masonry', 'LowCurrent', 'Aluminium', 'Marble', 'Automotive'];
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+    await ctx.addInitScript(NOGUIDE);
+    await pool(UNI, async dir => {
+      const p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
+      await p.goto(BASE + 'Trade-Modules/' + dir + '/app.html'); await p.waitForFunction(() => window.AZ_TRADE && typeof createNewInvoice === 'function');
+      const r = await p.evaluate(() => {
+        const T = window.AZ_TRADE, ks = T.pricing.fields.filter(f => !f.cfg && !f.only).map(f => f.k).concat(T.board.fields.filter(f => f.price).map(f => f.price));
+        const all = JSON.parse(localStorage.getItem('arzaqi_prices_v1') || '{}'); all[T.id] = Object.fromEntries(ks.map((k, i) => [k, 100 + i]));
+        localStorage.setItem('arzaqi_prices_v1', JSON.stringify(all));
+        createNewInvoice(false);
+        const inv = appData.invoices[0], bad = ks.filter((k, i) => (inv.prices[k] !== 100 + i));
+        // تغيير السعر في الفاتورة بتاعها هي بس، والجديدة بترجع لـ«أسعاري»
+        inv.prices[ks[0]] = 7; saveToStorage(); createNewInvoice(false);
+        return { n: ks.length, bad, next: appData.invoices[0].prices[ks[0]], prev: inv.prices[ks[0]], full: T.pricing.seg ? T.pricing.seg.opts.length : 0 };
+      });
+      check(`${dir}: ${r.n} سعر وصلوا للفاتورة، والتعديل جوه فاتورة ما بيغيّرش «أسعاري»`, !r.bad.length && r.next === 100 && r.prev === 7, r);
+      check(`${dir}: من غير أخطاء`, errs.length === 0, errs);
+      await p.close();
+    });
+    await ctx.close();
+  }
+
+  console.log('\n[6] الشكل القديم: قوايم الأسعار بتتفتح بالطلب');
   const LINKS = { Plumbing: 'قوائم الأسعار', HVAC: 'قوائم الأسعار', Painting: 'قوائم الأسعار', Flooring: 'أنواع الأرضيات والأعمال', LowCurrent: 'المصنعية', Aluminium: 'المصنعية والإعدادات', Marble: 'المصنعية', Automotive: 'الأسعار والإعدادات' };
-  for (const [dir, txt] of Object.entries(LINKS)) {
+  await pool(Object.entries(LINKS), async ([dir, txt]) => {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto(BASE + 'Trade-Modules/' + dir + '/'); await p.waitForTimeout(800);
@@ -166,7 +194,7 @@ const NOGUIDE = () => { try { localStorage.setItem('arzaqi_guide_off', '1'); } c
     check(`${dir}: من غير الشرح فوقها، والطلب اتمسح`, !r.guide && r.flag === null && r.off === null, r);
     check(`${dir}: من غير أخطاء`, errs.length === 0, errs);
     await ctx.close();
-  }
+  });
 
   await b.close();
   console.log(`\nالنتيجة: ${ok} نجح · ${bad} فشل`);
