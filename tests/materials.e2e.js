@@ -228,6 +228,11 @@ async function run(b, sec, log) {
   const news = await q.evaluate(() => [ArzoqiGuide.step.total, ArzoqiGuide.step.title, ArzoqiGuide.step.el, document.querySelector('.azg-sec').textContent.includes('الجديد في القسم')]);
   await Promise.all([q.waitForNavigation(), q.click('.azg-card [data-azg="finish"]')]); await ready(q); await q.waitForTimeout(1300);
   check('الشرح بيعرض «قايمة خاماتي» بس للي شافه قبل كده، ومرة واحدة', JSON.stringify(news) === JSON.stringify([1, 'قايمة خاماتي', true, true]) && !(await q.evaluate(() => ArzoqiGuide.running)) && (await saved(q)).length === both.length + 1, news);
+  // قايمة كبيرة: الصفوف بتتعرض على دفعات، والبحث بيلاقي أي خامة حتى لو مش معروضة
+  const big = await q.evaluate(() => { settings.matLib = Array.from({ length: 200 }, (_, i) => ({ id: 'b' + i, name: 'خامة كتير', spec: 'رقم ' + (i + 1), unit: 'عدد' })); saveSettings(); switchView('materials'); MatLib.open(false); return MatLib.all().length; });
+  const more = [(await rows(q)).length, await q.$eval('[data-more]', e => e.textContent)]; await q.click('[data-more]'); more.push((await rows(q)).length); await q.fill('#libSearch', 'كتير رقم 200'); more.push((await rows(q)).join());
+  await q.click('#libBox .lib-row'); more.push(await q.inputValue('#miSpec')); await q.click('#matItemSheet .close-x');
+  check('قايمة كبيرة: دفعات، والبحث في كل الخامات', big > 200 && more[0] === 80 && more[1].includes('اعرض كمان (' + (big - 80) + ')') && more[2] === 160 && more[3] === 'خامة كتير رقم 200' && more[4] === 'رقم 200', [big, more]);
   check('مفيش أخطاء JavaScript', !p.errs.length && !q.errs.length, p.errs.concat(q.errs));
   // النسخة الاحتياطية للتطبيق كله (من غير أي تعديل فيها) بتاخد القايمة وبترجّعها
   await p.goto(BASE + 'Main-App/index.html'); await p.waitForFunction(() => window.HisabatiBackup);

@@ -24,12 +24,15 @@
   const collator = new Intl.Collator('ar', { numeric: true, sensitivity: 'base' });
 
   let mem = null;            // القايمة اللي شغالين عليها
+  let index = null;          // نفس القايمة مترتبة وجاهزة للبحث (بتتبني لما تتغيّر بس، علشان الكتابة تفضل سريعة مع قايمة كبيرة)
   let presets = [];          // خامات المهنة الجاهزة [{ n: الاسم, u: وحدته }]
   let units = [];            // وحدات المهنة
   let form = null;           // الفورم مفتوح على القايمة نفسها: { id } — أو null لو على كشف
   let unitTouched = false;   // اختار الوحدة بإيده
   let autoNote = '';         // الملاحظة اللي اتحطت من القايمة
   let picking = false;       // القايمة مفتوحة للاختيار لكشف
+  let shown = 0;             // عدد الصفوف المعروضة في صفحة القايمة
+  const PAGE = 80;
   const multi = new Set();   // كذا مقاس مرة واحدة (إضافة للقايمة)
   const picked = new Map();  // معرّف الخامة ← الكمية
 
@@ -65,6 +68,7 @@
     const saved = settings.matLib;
     if (mem && saved === mem) return mem;
     const before = mem;
+    index = null;
     mem = Array.isArray(saved) ? clean(saved) : [];
     // رجّع نسخة للقسم وهو فاتح: خاماته اللي كانت هنا بتفضل مع اللي في النسخة (زي النوتة والكشوفات)
     if (before) { const have = new Set(mem.map(key)); mem = clean(mem.concat(before.filter(m => !have.has(key(m))))); }
@@ -72,10 +76,18 @@
     return mem;
   }
   function persist() { settings.matLib = lib(); saveSettings(); }
+  function look() {
+    const all = lib();
+    if (index) return index;
+    const rows = all.map(m => { const name = norm(m.name); return { m, name, k: key(m), text: [name, norm(matSpecText(m)), norm(m.brand), norm(m.note)].join(' ') }; }).sort((a, b) => order(a.m, b.m));
+    index = { rows, byKey: new Map(rows.map(x => [x.k, x.m])) };
+    return index;
+  }
   const byId = id => lib().find(m => m.id === id) || null;
-  const same = it => { const k = key(it); return lib().find(m => key(m) === k) || null; };
+  const same = it => look().byKey.get(key(it)) || null;
   function put(d, id) {
-    const twin = lib().find(m => m.id !== id && key(m) === key(d)), cur = id ? byId(id) : null;
+    const hit = same(d), twin = hit && hit.id !== id ? hit : null, cur = id ? byId(id) : null;
+    index = null;
     if (cur) {
       Object.assign(cur, d);
       if (twin) { cur.n += twin.n; mem.splice(mem.indexOf(twin), 1); }
@@ -100,11 +112,12 @@
   function find(text, byName) {
     const words = norm(text).split(' ').filter(Boolean), q = words.join(' ');
     const has = (h, w) => h.includes(w) || (w.length > 4 && w.startsWith('ال') && h.includes(w.slice(2)));
-    return lib().map(m => {
-      const name = norm(m.name), all = [name, norm(matSpecText(m)), norm(m.brand), norm(m.note)].join(' ');
-      if ((byName && words.length && !has(name, words[0])) || !words.every(w => has(all, w))) return null;
-      return { m, r: !q || name === q ? 0 : name.startsWith(q) ? 1 : (' ' + name).includes(' ' + q) ? 2 : 3 };
-    }).filter(Boolean).sort((a, b) => a.r - b.r || order(a.m, b.m)).map(x => x.m);
+    const best = [[], [], [], []];   // نفس الاسم بالظبط، ثم اللي بيبدأ بيه، ثم أول كلمة جواه، ثم الباقي — وكل مجموعة مترتبة بالاسم والمقاس
+    look().rows.forEach(({ m, name, text: all }) => {
+      if ((byName && words.length && !has(name, words[0])) || !words.every(w => has(all, w))) return;
+      best[!q || name === q ? 0 : name.startsWith(q) ? 1 : (' ' + name).includes(' ' + q) ? 2 : 3].push(m);
+    });
+    return best[0].concat(best[1], best[2], best[3]);
   }
 
   /* ---------------- الشكل ---------------- */
@@ -158,14 +171,14 @@
   /* ---------------- صفحة القايمة ---------------- */
   function open(pick) {
     picking = !!pick; picked.clear();
-    $('libSearch').value = '';
+    $('libSearch').value = ''; shown = PAGE;
     render();
     openOverlay('matLib');
   }
   // خامات الكشوفات اللي اتعملت قبل كده ولسه مش في القايمة (بتتعرض مرة واحدة)
   function oldOnes() {
     if (settings.matLibOld) return [];
-    const have = new Set(lib().map(key)), out = new Map();
+    const have = look().byKey, out = new Map();
     matLists.forEach(l => l.items.forEach(it => {
       const k = key(it), x = out.get(k);
       if (have.has(k)) return;
@@ -177,7 +190,7 @@
   function takeOld(yes) {
     const list = oldOnes();
     settings.matLibOld = 1;
-    if (yes) list.forEach(m => put(m));
+    if (yes) { list.forEach(m => mem.push(Object.assign({ id: uid('m'), n: 0 }, m))); index = null; }
     persist(); render();
     if (yes) showAppToast(`✔️ اتضاف لقايمتك ${countWord(list.length, FORMS)}`);
   }
@@ -199,7 +212,7 @@
   }
   function render() {
     const all = lib(), l = picking ? curMatList() : null, q = $('libSearch').value;
-    const old = picking && all.length ? [] : oldOnes(), them = old.length === 1 ? 'ضيفها' : 'ضيفهم';   // وهو بيختار لكشف: الكارت بيظهر بس لو القايمة فاضية
+    const old = (picking && all.length) || q ? [] : oldOnes(), them = old.length === 1 ? 'ضيفها' : 'ضيفهم';   // وهو بيختار لكشف: الكارت بيظهر بس لو القايمة فاضية
     $('libTitle').textContent = picking ? 'اختار من قايمة خاماتي' : 'قايمة خاماتي';
     $('libSub').textContent = l ? 'لكشف: ' + matListName(l) : countWord(all.length, FORMS);
     show('libAdd', !picking || !all.length);
@@ -210,7 +223,7 @@
     const list = find(q);
     $('libBox').innerHTML = !all.length ? `<div class="card empty"><div class="big">${icon('layers')}</div><p>القايمة لسه فاضية.<br>سجّل كل خامة بتستخدمها بمقاسها وماركتها ووحدتها مرة واحدة، وبعدها أول ما تكتب اسمها في أي كشف تطلعلك وتختارها بضغطة.</p></div>`
       : !list.length ? `<div class="card empty"><div class="big">${icon('layers')}</div><p>مفيش خامة بالاسم ده في قايمتك.</p></div>`
-      : `<div class="card lib-card">${list.map(m => rowHTML(m, l)).join('')}</div>${picking ? '' : '<div class="hint lib-tip">دوس على أي خامة عشان تعدّلها.</div>'}`;
+      : `<div class="card lib-card">${list.slice(0, shown).map(m => rowHTML(m, l)).join('')}</div>${list.length > shown ? `<button type="button" class="btn btn-ghost" data-more="1">اعرض كمان (${list.length - shown})</button>` : ''}${picking ? '' : '<div class="hint lib-tip">دوس على أي خامة عشان تعدّلها.</div>'}`;
     bar();
   }
   function bar() {
@@ -249,7 +262,7 @@
     const m = byId(id);
     if (!m) return;
     showAppConfirm(`حذف «${title(m)}» من قايمة خاماتك؟ الكشوفات اللي عملتها قبل كده مش هتتغير.`, () => {
-      mem.splice(mem.indexOf(m), 1);
+      mem.splice(mem.indexOf(m), 1); index = null;
       picked.delete(id);
       persist(); render(); badge();
       if (done) done();
@@ -424,9 +437,10 @@
     $('openMatLib').onclick = () => open(false);
     $('libAdd').onclick = $('libPlus').onclick = () => edit(null);
     $('libDone').onclick = addPicked;
-    $('libSearch').oninput = render;
+    $('libSearch').oninput = () => { shown = PAGE; render(); };
     $('libOld').onclick = e => { const b = e.target.closest('[data-old]'); if (b) takeOld(b.dataset.old === '1'); };
     $('libBox').onclick = e => {
+      if (e.target.closest('[data-more]')) { shown += PAGE; render(); return; }
       const a = e.target.closest('[data-act]'), row = a && a.closest('.lib-row'), step = e.target.closest('.stepper');
       if (!row) return;
       // «−» والكمية 1 = شيل الاختيار
