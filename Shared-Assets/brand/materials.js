@@ -198,14 +198,15 @@
       </div>`;
   }
   function render() {
-    const all = lib(), l = picking ? curMatList() : null, q = $('libSearch').value, old = oldOnes();
+    const all = lib(), l = picking ? curMatList() : null, q = $('libSearch').value;
+    const old = picking && all.length ? [] : oldOnes(), them = old.length === 1 ? 'ضيفها' : 'ضيفهم';   // وهو بيختار لكشف: الكارت بيظهر بس لو القايمة فاضية
     $('libTitle').textContent = picking ? 'اختار من قايمة خاماتي' : 'قايمة خاماتي';
     $('libSub').textContent = l ? 'لكشف: ' + matListName(l) : countWord(all.length, FORMS);
     show('libAdd', !picking || !all.length);
     show('libFind', all.length > 0);
     $('libOld').innerHTML = old.length ? `
-      <div class="card lib-old"><p>كشوفاتك اللي فاتت فيها <b>${countWord(old.length, FORMS)}</b> مش في القايمة — نضيفهم؟</p>
-        <div class="btn-row"><button type="button" class="btn btn-primary btn-sm" data-old="1">ضيفهم للقايمة</button><button type="button" class="btn btn-ghost btn-sm" data-old="0">لأ، شكرًا</button></div></div>` : '';
+      <div class="card lib-old"><p>كشوفاتك اللي فاتت فيها <b>${countWord(old.length, FORMS)}</b> مش في القايمة — ${old.length === 1 ? 'نضيفها' : 'نضيفهم'}؟</p>
+        <div class="btn-row"><button type="button" class="btn btn-primary btn-sm" data-old="1">${them} للقايمة</button><button type="button" class="btn btn-ghost btn-sm" data-old="0">لأ، شكرًا</button></div></div>` : '';
     const list = find(q);
     $('libBox').innerHTML = !all.length ? `<div class="card empty"><div class="big">${icon('layers')}</div><p>القايمة لسه فاضية.<br>سجّل كل خامة بتستخدمها بمقاسها وماركتها ووحدتها مرة واحدة، وبعدها أول ما تكتب اسمها في أي كشف تطلعلك وتختارها بضغطة.</p></div>`
       : !list.length ? `<div class="card empty"><div class="big">${icon('layers')}</div><p>مفيش خامة بالاسم ده في قايمتك.</p></div>`

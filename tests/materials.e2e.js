@@ -17,7 +17,7 @@ const newCheck = log => (name, cond, x) => { if (cond) { passed++; log('  ✔ ' 
 
 async function openPage(b, sec, ctx) {
   if (!ctx) {
-    ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'ar-EG', serviceWorkers: 'block' });
+    ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'ar-EG', serviceWorkers: 'block', hasTouch: true });
     await ctx.addInitScript(() => { try { localStorage.setItem('arzaqi_guide_off', '1'); } catch (e) {} window.print = () => {}; window.open = u => { window.__opened = u; return null; }; });
   }
   const p = await ctx.newPage(); p.setDefaultTimeout(8000); p.errs = [];
@@ -124,7 +124,7 @@ async function run(b, sec, log) {
   check('كتابة الاسم بتطلّع كل الخامات اللي بنفس الاسم بمقاسها وماركتها ووحدتها', sg.length === 3 && sg.every(x => x.includes(A.name) && x.includes(A.brand) && x.includes(A.unit)) && sg[0].includes('2.5 سم') && sg[2].includes('130'), sg);
   await p.fill('#miName', 'خامة 5'); check('الاسم والمقاس مع بعض بيقربوا الاختيار', (await sug()).length === 2, await sug());
   await p.fill('#miName', 'اسم مش عندي'); check('اسم مش في القايمة: مفيش اقتراحات، ومفتاح الحفظ شغال', !(await sug()).length && (await vis(p, '#miKeep')) && (await p.isChecked('#miKeepBox')));
-  await p.fill('#miName', 'أولى'); await p.click('#miSuggest button:has-text("10 سم")');
+  await p.fill('#miName', 'أولى'); await p.tap('#miSuggest button:has-text("10 سم")');   // بالصباع زي الموبايل
   const filled = await p.evaluate(() => [miName.value, miSpec.value, miBrand.value, matItemUnit, miNote.value, document.activeElement.id, document.querySelector('#miUnits .on').dataset.u, miSuggest.getClientRects().length, miKnown.getClientRects().length > 0, miKeep.getClientRects().length]);
   check('الاختيار ملا كل الخانات والمؤشر راح للكمية', JSON.stringify(filled) === JSON.stringify([A.name, '10 سم', A.brand, A.unit, A.note, 'miQty', A.unit, 0, true, 0]), filled);
   await p.keyboard.type('4'); await p.click('#saveMatItemBtn'); await depth(p, 1);
@@ -147,7 +147,7 @@ async function run(b, sec, log) {
   // ---------- [3] الاختيار من القايمة ----------
   await p.click('#btnPickLib'); await depth(p, 2);
   const row = t => `#libBox .lib-row:has-text("${t}")`;
-  check('الموجود في الكشف مكتوب جنبه كميته', /في الكشف: 4/.test(await p.$eval(row('10 سم'), e => e.textContent)) && !(await vis(p, '#libBar')));
+  check('الموجود في الكشف مكتوب جنبه كميته', /في الكشف: 4/.test(await p.$eval(row('10 سم'), e => e.textContent)) && !(await vis(p, '#libBar')) && !(await vis(p, '#libOld .card')));
   await p.click(row(A.name + ' 5 سم')); await p.click(row('10 سم')); await p.click(row(A.name + ' 2.5 سم'));
   await p.fill(row(A.name + ' 5 سم') + ' input', '2.5'); await p.click(row('10 سم') + ' [data-step="1"]'); await p.click(row(A.name + ' 2.5 سم') + ' [data-step="-1"]');
   check('الكمية بالكتابة وبـ + و−، و− عند 1 بيشيل الاختيار', JSON.stringify(await p.$$eval('#libBox .lib-row.on input', e => e.map(x => x.value))) === JSON.stringify(['2.5', '2']) && /ضيف خامتين للكشف/.test(await p.$eval('#libDone', e => e.textContent)), await p.$$eval('#libBox .lib-row.on input', e => e.map(x => x.value)));
@@ -174,6 +174,8 @@ async function run(b, sec, log) {
   await p.evaluate(() => { matLists.push(normalizeMatLists([{ clientName: 'قديم', buyer: 'me', items: [{ name: 'خامة من كشف قديم', spec: 'كبير', unit: 'علبة', price: 33, qty: 2 }, { name: 'خامة من كشف قديم', spec: 'كبير', unit: 'علبة', qty: 1 }, { name: 'خامة من كشف قديم', spec: 'صغير', unit: 'علبة', qty: 5 }] }])[0]); saveMatLists(); });
   await p.click('#matPage .icon-btn'); await depth(p, 0); await p.click('#openMatLib'); await depth(p, 1);
   const oldText = await p.$eval('#libOld', e => e.textContent), before = (await saved(p)).length;
+  const one1 = await p.evaluate(() => { const k = matLists; matLists = [k[k.length - 1]]; matLists = normalizeMatLists([Object.assign({}, matLists[0], { items: matLists[0].items.slice(-1) })]); libSearch.oninput(); const t = libOld.textContent; matLists = k; libSearch.oninput(); return t; });
+  check('وصيغة المفرد لو خامة واحدة', /خامة واحدة.*نضيفها؟.*ضيفها للقايمة/.test(one1.replace(/\s+/g, ' ')), one1);
   await p.click('#libOld [data-old="1"]');
   const old = (await saved(p)).filter(x => x[0] === 'خامة من كشف قديم');
   check('خامات الكشوفات اللي فاتت بتتضاف مرة واحدة من غير تكرار', /4 خامات/.test(oldText) && (await saved(p)).length === before + 4 && old.length === 2 && old.some(x => x[1] === 'كبير' && x[5] === 33) && !(await vis(p, '#libOld .card')), [oldText, old]);
@@ -187,10 +189,15 @@ async function run(b, sec, log) {
   }
   await p.click('#libPage .icon-btn'); await depth(p, 0);
   await p.click('#matListBox .inv-card'); await depth(p, 1);
-  await p.setViewportSize({ width: 360, height: 400 }); await p.click('#btnAddMatItem'); await depth(p, 2); await p.waitForTimeout(320); await p.locator('#miName').pressSequentially('خامة');
+  // زي الموبايل بالظبط: الفورم مفتوح، دوسة على الاسم، الكيبورد يطلع فالشاشة تقصر، وبعدين الكتابة
+  await p.setViewportSize({ width: 360, height: 740 }); await p.click('#btnAddMatItem'); await depth(p, 2); await p.waitForTimeout(320); await p.tap('#miName'); await p.setViewportSize({ width: 360, height: 400 }); await p.waitForTimeout(150); await p.locator('#miName').pressSequentially('خامة');
   const k = await p.evaluate(() => { const s = matItemSheet.getBoundingClientRect(), n = miName.getBoundingClientRect(), r = [...document.querySelectorAll('#miSuggest button')].map(b => b.getBoundingClientRect()); return { name: n.top >= s.top - 1, seen: r.filter(x => x.top >= s.top && x.bottom <= Math.min(s.bottom, innerHeight) + 1).length }; });
   check('والكيبورد مفتوح (شاشة 400): الاسم ظاهر وتحته خامتين على الأقل', k.name && k.seen >= 2, k);
-  await fits('الاقتراحات'); check('مفيش حاجة طالعة أو مقصوصة في 320 و360 والليلي', !bad.length, bad);
+  await fits('الاقتراحات');
+  await p.tap('#miSuggest button >> nth=1'); await p.waitForTimeout(100);
+  const qv = await p.evaluate(() => { const s = matItemSheet.getBoundingClientRect(), r = miQty.getBoundingClientRect(); return [document.activeElement.id, r.top >= s.top - 1 && r.bottom <= Math.min(s.bottom, innerHeight) + 1, miSuggest.getClientRects().length]; });
+  check('وبعد الاختيار خانة الكمية ظاهرة والكيبورد لسه مفتوح', qv[0] === 'miQty' && qv[1] && !qv[2], qv);
+  check('مفيش حاجة طالعة أو مقصوصة في 320 و360 والليلي', !bad.length, bad);
   await p.click('#matItemSheet .close-x', { force: true }); await depth(p, 1);
   await p.setViewportSize({ width: 390, height: 844 });
 

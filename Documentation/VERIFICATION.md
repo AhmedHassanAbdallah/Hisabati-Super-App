@@ -804,8 +804,8 @@ own counting and quantity units.
   * If the new file failed to load, the whole section would have stopped; now invoices and lists keep working without it.
 * **Not touched:** package name, signing, Google sign-in, permissions, `backup.js` / `cloud.js` / `config.js`, section icons.
 * **Tests**
-  * New `tests/materials.e2e.js`: 49 checks in each of the 14 sections (686), all by tapping and typing — saving, several sizes, no duplicates whatever
+  * New `tests/materials.e2e.js`: 51 checks in each of the 14 sections (714), all by tapping and typing — saving, several sizes, no duplicates whatever
     the spelling (أ/ا، ة/ه، Arabic digits), suggestions, filled fields, picking with quantities, prices and totals, units, reopening, the section's
-    copy, the whole-app backup, 320/360 px, dark mode, and a 400 px high screen (keyboard open).
+    copy, the whole-app backup, 320/360 px, dark mode, and the screen shrinking to 400 px while typing (keyboard opening), with touch.
   * `tests/sections-same.e2e.js` now also compares the new screens and the margins with Electrical, and reports where a section stopped instead of ending the run.
   * Every other end-to-end test was run again, and the new tests also passed on an obfuscated copy like the one in the Android build.
