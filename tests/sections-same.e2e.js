@@ -136,6 +136,10 @@ const heads = async p => p.evaluate(() => {
     check('المعاينة: العنوان والعميل والمكانين والإجمالي والصافي', !lost.length, [lost, sheet]);
     const wide = await p.evaluate(() => { const s = document.querySelector('#printSheet'); return [...s.querySelectorAll('table')].filter(x => x.scrollWidth > s.clientWidth + 1).length; });
     check('جداول الفاتورة جوه عرض الورقة', wide === 0, wide);
+    const tidy = await p.evaluate(() => { const s = document.querySelector('#printSheet'), x = s.querySelector('.az-w-lbl'), r = document.createRange(); r.selectNodeContents(x);
+      const gap = Math.round(x.getBoundingClientRect().right - r.getBoundingClientRect().right);
+      const split = [...s.querySelectorAll('.az-totals *')].filter(e => !e.children.length).map(e => e.textContent).filter(v => /\([\d.,]+ [^)×=]{1,8}\)$/.test(v)); return { gap, split }; });
+    check('الورقة: كلمة «الضمان» فوق نصها، والرقم مع وحدته في نفس السطر', tidy.gap <= 1 && !tidy.split.length, tidy);
     const wa = await p.evaluate(() => buildWhatsAppText());
     check('واتساب: نفس الأرقام', ['م. سامي فؤاد', T.presets[0], t.fmtTotal, t.fmtNet].every(x => wa.includes(x)) && !/undefined|NaN|null/.test(wa), wa);
     await p.click('.preview-toolbar .tb-btn.close'); await p.waitForTimeout(150);

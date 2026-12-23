@@ -1382,13 +1382,14 @@ function wrapInvoice(inv, t) {
   if (!window.ArzaqiInvoice) return;
   const money = v => `${fmt(v)} ${CUR}`;
   const cust = (inv.customerId && getCustomer(inv.customerId)) || customers.find(c => c.name === inv.clientName && (!inv.clientPhone || !c.phone || c.phone === inv.clientPhone));
+  const glue = x => esc(x).replace(/ /g, '\u00a0');   // «22.52 م²» ما تتقسمش على سطرين في الورقة
   const lines = [];
   if (t.mode === 'items') lines.push([`إجمالي البنود والأعمال (${countWord(inv.items.length, ITEM_FORMS)})`, t.itemsTotal]);
   else {
     // سطور كتير (كل قطعة بسعرها): سطر واحد للإجمالي بدل ما الصندوق يتزحم — التفصيل كله في الجدول
     if (t.sums.filter(s => !s.board).length > 6) lines.push([`${esc(PL.all)} (${countWord(inv.rooms.length, PL.forms)})`, round2(t.roomsTotal - t.extras)]);
-    else t.sums.filter(s => !s.board).forEach(s => lines.push([s.lump ? esc(s.label) : `${esc(s.label)} (${esc(qtyUnit(s.q, s.unit))})`, s.cost]));
-    t.sums.filter(s => s.board).forEach(s => lines.push([`${esc(s.label)} (${esc(qtyUnit(s.q, s.unit))})`, s.cost]));
+    else t.sums.filter(s => !s.board).forEach(s => lines.push([s.lump ? esc(s.label) : `${esc(s.label)} (${glue(qtyUnit(s.q, s.unit))})`, s.cost]));
+    t.sums.filter(s => s.board).forEach(s => lines.push([`${esc(s.label)} (${glue(qtyUnit(s.q, s.unit))})`, s.cost]));
     if (t.extras > 0) lines.push([esc(EXTRAS), t.extras]);
   }
   if (t.materialsDue > 0) lines.push(['الخامات (على العميل)', t.materialsDue, '+']);

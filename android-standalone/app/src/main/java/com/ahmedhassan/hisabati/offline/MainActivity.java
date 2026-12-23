@@ -106,6 +106,7 @@ public class MainActivity extends Activity {
     private int chromeBg = BG_LIGHT;
     /** شاشة الافتتاح في كل فتحة (2.9.9): الصفحة بتسأل takeSplash() مرة واحدة لكل فتحة */
     private volatile boolean splashPending;
+    private static final String KEY_SPLASH = "arzoqi_splash";
     private long stoppedAt;
     /** رايحين لتطبيق تاني بطلب من المستخدم (ملف، طباعة، مشاركة، واتساب، جوجل): الرجوع ما يعتبرش فتحة جديدة */
     private boolean awayForTask;
@@ -205,7 +206,9 @@ public class MainActivity extends Activity {
                     OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
         }
 
-        if (savedInstanceState != null) webView.restoreState(savedInstanceState);
+        // النظام أعاد إنشاء الشاشة (خط الموبايل اتغيّر، الشريحة اشتغلت…): نفس الصفحة بترجع.
+        // ولو ده حصل والتطبيق لسه بيفتح (مفيش صفحة اتحملت لسه) بنفتح من الأول بدل شاشة فاضية
+        if (savedInstanceState != null && webView.restoreState(savedInstanceState) != null) splashPending = savedInstanceState.getBoolean(KEY_SPLASH);
         else if (!openFromIntent(getIntent())) { splashPending = true; webView.loadUrl(HOME_URL); }
         lastNight = nightOf(getResources().getConfiguration());
     }
@@ -351,6 +354,7 @@ public class MainActivity extends Activity {
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         webView.saveState(outState);
+        outState.putBoolean(KEY_SPLASH, splashPending);
     }
 
     @Override

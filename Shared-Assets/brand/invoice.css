@@ -59,7 +59,7 @@
 /* ---------- تحت: الضمان والملاحظات + صندوق الحساب ---------- */
 .az-inv .az-bottom { display: grid; grid-template-columns: 1fr 76mm; gap: 10px; align-items: start; margin-top: 4px; break-inside: avoid; page-break-inside: avoid; }
 .az-inv .az-side { display: grid; gap: 8px; min-width: 0; }
-.az-inv .az-warranty { display: flex; gap: 8px; align-items: flex-start; border: 1.5px dashed #67b4ad; border-radius: 10px; padding: 7px 10px; background: #f5fbfa !important; }
+.az-inv .az-warranty { display: flex; gap: 8px; align-items: flex-start; text-align: start; border: 1.5px dashed #67b4ad; border-radius: 10px; padding: 7px 10px; background: #f5fbfa !important; }
 .az-inv .az-warranty > svg { width: 20px; height: 20px; color: var(--az-b7); margin-top: 2px; }
 .az-inv .az-w-lbl { font-size: 11px; color: var(--az-b7) !important; font-weight: 900; }
 .az-inv .az-w-txt { font-size: 12px; line-height: 1.6; min-height: 1.6em; outline: none; white-space: pre-wrap; }

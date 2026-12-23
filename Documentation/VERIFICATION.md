@@ -763,6 +763,8 @@ with only names and calculation methods differing — without replacing the proj
   | Every trade had its own accent colour on the main screen | One brand colour, like Electrical. The icons are unchanged |
   | Counts read badly («3 نقطة», «3 جهاز», «منذ 3 يوم»); a price could be cut from its «ج.م» at the end of a line | One function writes a number with its unit («3 نقاط», «3 أجهزة», «36.5 نقطة»); quantity × price moves to the next line as one piece |
   | Small phones (320–360 px): labels in the green card, shortcut texts, the guide's «تخطي» and the Automotive title were cut; a long customer name hid the invoice type | Texts wrap; the name gets the whole line and the type moves under it. The Android title bar shows long names on two lines (layout only) |
+  | Printed invoice: «الضمان» was centred when empty; «22.52 م²» could split over two lines in the account box | The label sits above its text; the number stays with its unit |
+  | Android recreating the screen while the app is still opening (font size changed, SIM ready) could show no opening screen, or an empty page | The app opens the home page again with its opening screen. The phone test changes the font size 0.4, 0.8 and 1.3 s after opening |
   | White glow in dark mode on phones with an old WebView (no `color-mix()`) | Fixed shadow colours and solid fallbacks |
 
 * **Old work.** Customers, invoices/projects, payments, material lists and typed prices are copied into the unified section on first open, with

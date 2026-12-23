@@ -123,6 +123,23 @@ adb logcat -c || true; adb shell cmd uimode night yes
 theme_check dark "الموبايل رجع ليلي والتطبيق مفتوح"
 adb shell cmd uimode night no; sleep 2
 
+# النظام أعاد إنشاء الشاشة والتطبيق لسه بيفتح (3.1.0): لازم الرئيسية تظهر بشاشة الافتتاح، مش شاشة فاضية
+# (بنغيّر حجم خط الموبايل بعد الفتح بجزء من الثانية — وده اللي حصل لوحده في أول فتحة بعد تشغيل المحاكي)
+for s in "0.4 1.15" "0.8 1.0" "1.3 1.3"; do
+  read -r after size <<< "$s"
+  adb shell am force-stop "$PKG"; sleep 1; adb logcat -c || true
+  adb shell "am start -n $ACT >/dev/null; sleep $after; settings put system font_scale $size"
+  if wait_for "HISABATI_CHECK https://appassets.androidplatform.net/Main-App/index.html" && grep -q "HISABATI_SPLASH shown" logcat.txt; then
+    echo "✔ الخط اتغيّر بعد الفتح بـ $after ث: الرئيسية ظهرت بشاشة الافتتاح (إعادة إنشاء: $(grep -c 'WebView.destroy() called' logcat.txt))"
+  else echo "::error::الخط اتغيّر بعد الفتح بـ $after ث: الرئيسية أو شاشة الافتتاح ما ظهرتش"; grep -E "HISABATI_|cr_AwContents|AndroidRuntime" logcat.txt | tail -8; fail=1; fi
+done
+# والخط كبير (1.3): أطول اسم قسم لازم يبان كله في الشريط العلوي
+adb logcat -c || true
+adb shell am start -W -n "$ACT" -e path "Trade-Modules/Automotive/app.html" >/dev/null
+wait_for "HISABATI_CHECK https://appassets.androidplatform.net/Trade-Modules/Automotive/" || { echo "::error::القسم ما اتحملش والخط كبير"; fail=1; }
+sleep 3; adb exec-out screencap -p > shots/font-large.png || true
+adb shell settings put system font_scale 1.0; sleep 2
+
 # زرار الرجوع وإعادة الفتح
 adb shell input keyevent KEYCODE_BACK; sleep 2
 adb shell am start -W -n "$ACT" >/dev/null; sleep 5
