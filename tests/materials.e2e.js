@@ -1,6 +1,6 @@
 /*
  * «قايمة خاماتي» (Shared-Assets/brand/materials.js) في الأقسام الـ 14 — كله بالضغط والكتابة على الشاشة:
- *  [1] القايمة: إضافة خامة بكل خاناتها، كذا مقاس مرة واحدة، تعديل وحذف وبحث، ومن غير تكرار.
+ *  [1] القايمة: إضافة خامة بكل خاناتها، كذا مقاس وكذا ماركة مرة واحدة، تعديل وحذف وبحث، ومن غير تكرار.
  *  [2] الكشف: كتابة الاسم بتطلّع الخامات اللي بنفس الاسم، والاختيار بيملا كل الخانات — والسعر والمجموع وواتساب والورقة.
  *  [3] الاختيار من القايمة بكمياتها، ووحدات المهنة (عدّ / كمية) ووحدة تانية، وخامات الكشوفات القديمة.
  *  [4] الحفظ: بعد إعادة الفتح، وفي نسخة القسم، وفي النسخة الاحتياطية للتطبيق كله.
@@ -95,9 +95,33 @@ async function run(b, sec, log) {
   check('مقاسات مكتوبة بفواصل: كل مقاس بيتحفظ لوحده', /هيتحفظوا 3 خامات/.test(hint[0]) && hint[1] === 0 && one === 1 && JSON.stringify(comma) === JSON.stringify(['35', '٥٠', '70 مم', '1،5']), [hint, one, comma]);
   for (const _ of comma) { await p.click('#libBox .lib-row:has-text("خامة بفواصل") [data-act="del"]'); await p.click('#appConfirmYesBtn'); }
 
+  // كذا ماركة مرة واحدة: بالكتابة، و«+ ماركة تانية»، ومن الماركات اللي كتبها قبل كده، ومع كذا مقاس
+  const B = 'صنف بماركات', J = 'ماركة جيم', of = async n => (await saved(p)).filter(x => x[0] === n);
+  const brand = () => p.evaluate(() => { const seen = e => e.getClientRects().length > 0, all = [...document.querySelectorAll('#miBrandChips [data-b]')];
+    return { v: miBrand.value, on: all.filter(x => x.classList.contains('on')).map(x => x.dataset.b), all: all.map(x => x.dataset.b), add: seen(miBrandChips) && !!miBrandChips.querySelector('.u-add'), hint: seen(miBrandMulti) ? miBrandMulti.textContent : '', price: seen(miPriceField), focus: document.activeElement.id }; });
+  await p.click('#libPlus'); await p.fill('#miName', B);
+  const b0 = await brand();
+  check('خانة الماركة بتقول إنها بتاخد أكتر من ماركة، وتحتها الماركات اللي كتبها قبل كده', b0.add && b0.all.includes(A.brand) && !b0.on.length && !b0.hint && b0.price && /ماركة أو أكتر/.test(await p.getAttribute('#miBrand', 'placeholder')), b0);
+  await p.fill('#miBrand', J); const b1 = await brand(); await p.tap('#miBrandChips .u-add'); const b2 = await brand(); await p.tap(`#miBrandChips [data-b="${A.brand}"]`); const b3 = await brand();
+  check('«+ ماركة تانية» وضغطة على ماركة من ماركاته: الاتنين متعلّمين، والسعر بيستخبى', b1.price && !b1.hint && b2.v === J + '، ' && b2.focus === 'miBrand' && b2.on.join() === J && b3.v === `${J}، ${A.brand}` && b3.on.length === 2 && /هيتحفظوا خامتين — كل ماركة لوحدها/.test(b3.hint) && !b3.price, [b1, b2, b3]);
+  await p.tap(`#miBrandChips [data-b="${J}"]`); const b4 = await brand(); await p.fill('#miBrand', `${A.brand}، ماركه الف`); const b5 = await brand(); await p.fill('#miBrand', 'مارك'); await p.tap(`#miBrandChips [data-b="${A.brand}"]`); const b6 = await brand();
+  check('ضغطة تانية بتشيل الماركة، ونفس الماركة بكتابة مختلفة ماركة واحدة، وأول حروفها بتتكمّل', b4.v === A.brand && b4.price && !b5.hint && b5.price && b6.v === A.brand, [b4, b5, b6]);
+  await fill({ spec: '10، 16', brand: `${J}، ${A.brand}`, unit: cnt[1], note: 'نفس الملاحظة' });
+  const b7 = await brand(), b8 = await p.$eval('#miMulti', e => e.textContent); await p.click('#miAgain');
+  const b9 = [await p.inputValue('#miName'), await p.inputValue('#miBrand'), await p.inputValue('#miSpec'), await toast(p)], four = await of(B);
+  check('كذا مقاس × كذا ماركة: كل واحدة خامة لوحدها بنفس الوحدة والملاحظة', /هيتحفظوا 4 خامات — كل مقاس بكل ماركة/.test(b7.hint) && b8 === b7.hint && !b7.price && four.length === 4 && ['10', '16'].every(s => [J, A.brand].every(b => four.some(x => x[1] === s && x[2] === b))) && four.every(x => x[3] === cnt[1] && x[4] === 'نفس الملاحظة' && x[5] === 0) && /اتحفظ في قايمتك 4 خامات/.test(b9[3]), [b7, b8, four, b9]);
+  await p.fill('#miSpec', '16'); await p.click('#miAgain'); const dup = [await toast(p), (await of(B)).length];
+  check('والفورم بيفضل بالماركات لمقاس تاني، والموجود مبيتكررش', b9[0] === B && b9[1] === `${J}، ${A.brand}` && b9[2] === '' && /الخامات دي موجودة في قايمتك/.test(dup[0]) && dup[1] === 4, [b9, dup]);
+  await p.click('#matItemSheet .close-x'); await depth(p, 1);
+  await p.click(`#libBox .lib-row:has-text("${B} 10") >> nth=0`); await depth(p, 2);
+  const e0 = await brand(); await p.tap(`#miBrandChips [data-b="${J}"]`); const e1 = await brand(); await p.tap(`#miBrandChips [data-b="${J}"]`); const e2 = await brand(); await p.click('#matItemSheet .close-x'); await depth(p, 1);
+  check('تعديل خامة: ماركة واحدة، والضغط على ماركة تانية بيبدّلها', e0.v === A.brand && !e0.add && e0.on.join() === A.brand && e1.v === J && e1.on.join() === J && !e1.hint && e1.price && e2.v === '' && (await of(B)).length === 4, [e0, e1, e2]);
+  multi += 4;
+  if (sec === 'Electrical') check('الكهرباء: قطر 1 مم أول مقاسات السلك وبيتحفظ', (await p.evaluate(() => [sizeRule('سلك').values[0], sizeRule('كابل').values[0]].join())) === '1,1' && (await rows(p)).includes('سلك 1 مم'), await rows(p));
+
   // البحث: مقاس، ماركة، همزات وتاء مربوطة، أرقام عربي
   const seek = async q => { await p.fill('#libSearch', q); return rows(p); };
-  check('البحث بالاسم من غير همزات وبالمقاس بأرقام عربي وبالماركة', (await seek('خامه اولى ٥')).join() === [A.name + ' 2.5 سم', A.name + ' 5 سم'].join() && (await seek('ماركه الف 10')).join() === A.name + ' 10 سم' && (await seek('مش موجودة خالص')).length === 0 && /مفيش خامة بالاسم ده/.test(await p.$eval('#libBox', e => e.textContent)));
+  check('البحث بالاسم من غير همزات وبالمقاس بأرقام عربي وبالماركة', (await seek('خامه اولى ٥')).join() === [A.name + ' 2.5 سم', A.name + ' 5 سم'].join() && (await seek('ماركه الف 10')).join() === [A.name + ' 10 سم', B + ' 10'].join() && (await seek('مش موجودة خالص')).length === 0 && /مفيش خامة بالاسم ده/.test(await p.$eval('#libBox', e => e.textContent)));
   await p.fill('#libSearch', '');
   // تعديل وحذف
   await p.click('#libBox .lib-row:has-text("خامة أولى ممتازة 10 سم")'); await depth(p, 2);
@@ -124,6 +148,8 @@ async function run(b, sec, log) {
   check('كتابة الاسم بتطلّع كل الخامات اللي بنفس الاسم بمقاسها وماركتها ووحدتها', sg.length === 3 && sg.every(x => x.includes(A.name) && x.includes(A.brand) && x.includes(A.unit)) && sg[0].includes('2.5 سم') && sg[2].includes('130'), sg);
   await p.fill('#miName', 'خامة 5'); check('الاسم والمقاس مع بعض بيقربوا الاختيار', (await sug()).length === 2, await sug());
   await p.fill('#miName', 'اسم مش عندي'); check('اسم مش في القايمة: مفيش اقتراحات، ومفتاح الحفظ شغال', !(await sug()).length && (await vis(p, '#miKeep')) && (await p.isChecked('#miKeepBox')));
+  await p.fill('#miName', B + ' 16'); const two = await sug(); await p.tap(`#miSuggest button:has-text("${J}")`);
+  check('الخامة اللي ليها كذا ماركة: كل ماركة اقتراح لوحدها، والاختيار بيحط ماركته', two.length === 2 && two[0].includes(A.brand) && two[1].includes(J) && (await p.inputValue('#miBrand')) === J && !(await vis(p, '#miBrandChips')) && !(await vis(p, '#miBrandMulti')) && !/أكتر/.test(await p.getAttribute('#miBrand', 'placeholder')), two);
   await p.fill('#miName', 'أولى'); await p.tap('#miSuggest button:has-text("10 سم")');   // بالصباع زي الموبايل
   const filled = await p.evaluate(() => [miName.value, miSpec.value, miBrand.value, matItemUnit, miNote.value, document.activeElement.id, document.querySelector('#miUnits .on').dataset.u, miSuggest.getClientRects().length, miKnown.getClientRects().length > 0, miKeep.getClientRects().length]);
   check('الاختيار ملا كل الخانات والمؤشر راح للكمية', JSON.stringify(filled) === JSON.stringify([A.name, '10 سم', A.brand, A.unit, A.note, 'miQty', A.unit, 0, true, 0]), filled);
@@ -148,6 +174,8 @@ async function run(b, sec, log) {
   await p.click('#btnPickLib'); await depth(p, 2);
   const row = t => `#libBox .lib-row:has-text("${t}")`;
   check('الموجود في الكشف مكتوب جنبه كميته', /في الكشف: 4/.test(await p.$eval(row('10 سم'), e => e.textContent)) && !(await vis(p, '#libBar')) && !(await vis(p, '#libOld .card')));
+  await p.click('#libPlus'); await depth(p, 3); await fill({ name: 'صنف للاختيار', brand: `${A.brand}، ${J}` }); await p.click('#saveMatItemBtn'); await depth(p, 2);
+  check('وهو بيختار لكشف وضاف كذا ماركة: اتحفظوا، وهو بيختار منهم بنفسه', (await of('صنف للاختيار')).length === 2 && !(await p.$$('#libBox .lib-row.on')).length && !(await vis(p, '#libBar'))); multi += 2;
   await p.click(row(A.name + ' 5 سم')); await p.click(row('10 سم')); await p.click(row(A.name + ' 2.5 سم'));
   await p.fill(row(A.name + ' 5 سم') + ' input', '2.5'); await p.click(row('10 سم') + ' [data-step="1"]'); await p.click(row(A.name + ' 2.5 سم') + ' [data-step="-1"]');
   check('الكمية بالكتابة وبـ + و−، و− عند 1 بيشيل الاختيار', JSON.stringify(await p.$$eval('#libBox .lib-row.on input', e => e.map(x => x.value))) === JSON.stringify(['2.5', '2']) && /ضيف خامتين للكشف/.test(await p.$eval('#libDone', e => e.textContent)), await p.$$eval('#libBox .lib-row.on input', e => e.map(x => x.value)));
@@ -165,6 +193,15 @@ async function run(b, sec, log) {
   await p.fill('#miName', pre[0]); const u1 = await p.evaluate(() => matItemUnit); await p.fill('#miName', 'أي كلام'); const u2 = await p.evaluate(() => matItemUnit);
   check('اسم خامة من المهنة بيحط وحدته لوحده', u1 === pre[1] && u2 === 'عدد', [pre, u1, u2]);
   await p.click('#matItemSheet .close-x'); await depth(p, 1);
+  if (/^Plumbing/.test(sec)) {   // «ماسورة» و«شبك» في وحدات السباكة: مع وحدات العدّ، وفي الورقة وواتساب
+    await p.click('#btnAddMatItem'); await depth(p, 2);
+    for (const [n, u, q] of [['مواسير تغذية PPR', 'ماسورة', '4'], ['أفيز', 'شبك', '5']]) { await p.click(`#matChips [data-name="${n}"]`); await p.click(`#miUnits [data-u="${u}"]`); await p.fill('#miQty', q); await p.click('#miAgain'); }
+    await p.click('#matItemSheet .close-x'); await depth(p, 1);
+    const t = await p.evaluate(() => { openMatPreview(false); const r = [mlItems.textContent, document.getElementById('printSheet').textContent, buildMatListText(curMatList())]; r.push([1, 4, 12].map(n => qtyUnit(n, 'ماسورة')).join('|')); return r; });
+    await p.evaluate(() => closeOverlay()); await depth(p, 1);
+    check('السباكة: «ماسورة» و«شبك» في الكشف والورقة وواتساب، والجمع مظبوط', cnt.includes('ماسورة') && cnt.includes('شبك') && t.slice(0, 3).every(x => x.includes('4 مواسير') && x.includes('5 شبك')) && t[3] === '1 ماسورة|4 مواسير|12 ماسورة', [cnt, t]);
+    await p.evaluate(() => { curMatList().items.splice(-2); saveMatLists(); renderMatItems(); });
+  }
   // الورقة وواتساب
   const out = await p.evaluate(() => { openMatPreview(false); const t = document.getElementById('printSheet').textContent; const w = buildMatListText(curMatList()); return { t, w }; });
   check('الورقة وواتساب فيهم الاسم والمقاس والماركة والوحدة', [out.t, out.w].every(x => x.includes(A.name) && x.includes('10 سم') && x.includes(A.brand) && x.includes(A.unit)), out.w);
@@ -185,7 +222,7 @@ async function run(b, sec, log) {
   const fits = async tag => { const r = await p.evaluate(() => { const W = innerWidth, out = []; document.querySelectorAll('#libPage.open *, #matItemSheet.open *').forEach(e => { if (e.closest('#matChips') || e.closest('svg')) return; const c = e.getBoundingClientRect(); if (c.width && (c.left < -1 || c.right > W + 1)) out.push(e.className || e.id || e.tagName); if (e.children.length === 0 && e.textContent.trim() && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline' && !/INPUT/.test(e.tagName)) out.push('✂ ' + e.textContent.trim().slice(0, 30)); }); return out; }); if (r.length) bad.push([tag, r.slice(0, 4)]); };
   for (const [w, h, theme] of [[320, 640, 'light'], [360, 740, 'dark']]) {
     await p.setViewportSize({ width: w, height: h }); await p.evaluate(t => setTheme(t), theme);
-    await fits(w + ' القايمة'); await p.click('#libPlus'); await depth(p, 2); await p.waitForTimeout(320); await fits(w + ' الفورم'); await p.click('#matItemSheet .close-x'); await depth(p, 1);
+    await fits(w + ' القايمة'); await p.click('#libPlus'); await depth(p, 2); await p.fill('#miBrand', 'ماركة اسمها طويل جدًا جدًا علشان الشاشة الصغيرة والكلام الكتير، ماركة تانية، '); await p.waitForTimeout(320); await fits(w + ' الفورم'); await p.click('#matItemSheet .close-x'); await depth(p, 1);
   }
   await p.click('#libPage .icon-btn'); await depth(p, 0);
   await p.click('#matListBox .inv-card'); await depth(p, 1);

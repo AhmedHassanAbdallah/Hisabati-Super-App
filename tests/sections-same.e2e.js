@@ -174,7 +174,7 @@ const heads = async p => p.evaluate(() => {
     });
     check('كارت الفاتورة: علامة النوع ظاهرة مع الاسم الطويل والأرقام مع كلماتها', card.every(Boolean), card);
     // الرقم مع وحدته: «3 نقاط / 5 أجهزة» مش «3 نقطة / 5 جهاز» — وكل وحدة بتتعد في القسم ليها جمع
-    const units = await p.evaluate(() => { const plain = ['', 'متر', 'م', 'م²', 'م³', 'م.ط', 'كجم', 'كيلو', 'لتر', 'جوز', 'عدد', 'طن', 'مقطوعية'], T = AZ_TRADE;
+    const units = await p.evaluate(() => { const plain = ['', 'شبك', 'متر', 'م', 'م²', 'م³', 'م.ط', 'كجم', 'كيلو', 'لتر', 'جوز', 'عدد', 'طن', 'مقطوعية'], T = AZ_TRADE;
       const all = [...T.board.fields.map(f => f.unit), ...T.pricing.fields.map(f => f.unit || ''), ...T.itemUnits, ...T.matUnits, (T.measure || {}).unit || ''];
       return { words: [3, 11, 36.5].map(n => qtyUnit(n, 'نقطة')).join('|'), miss: [...new Set(all)].filter(u => !plain.includes(u) && qtyUnit(3, u) === '3 ' + u) }; });
     check('الرقم مع وحدته مكتوب صح (3 نقاط / 11 نقطة) وكل وحدات القسم ليها جمع', units.words === '3 نقاط|11 نقطة|36.5 نقطة' && !units.miss.length, units);

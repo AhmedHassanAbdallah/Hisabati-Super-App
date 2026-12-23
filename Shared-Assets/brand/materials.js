@@ -2,6 +2,7 @@
  * أرزقي | Arzoqi — «قايمة خاماتي» (ملف واحد لكل الأقسام، وكل قسم ليه قايمته).
  *
  * الصنايعي بيسجّل كل خامة بيستخدمها مرة واحدة: الاسم، المقاس / المواصفات، الماركة، الوحدة، الملاحظة وآخر سعر.
+ *  - وهو بيضيف للقايمة يقدر يختار كذا مقاس وكذا ماركة مع بعض، وكل واحدة بتتحفظ خامة لوحدها (بسعرها).
  *  - وهو بيكتب كشف خامات: أول ما يكتب الاسم بتطلع تحته كل الخامات اللي بنفس الاسم من قايمته، والاختيار بيملا كل الخانات.
  *  - ومن الكشف نفسه يفتح القايمة ويختار كذا خامة بكمياتها مرة واحدة.
  *  - ووحدات كل مهنة متقسمة «وحدات العدّ» و«وحدات الكمية»، وأي وحدة ناقصة تتكتب.
@@ -34,6 +35,7 @@
   let shown = 0;             // عدد الصفوف المعروضة في صفحة القايمة
   const PAGE = 80;
   const multi = new Set();   // كذا مقاس مرة واحدة (إضافة للقايمة)
+  let myBrands = [];         // الماركات اللي كتبها قبل كده (بتطلع تحت خانة الماركة)
   const picked = new Map();  // معرّف الخامة ← الكمية
 
   /* ---------------- القايمة ---------------- */
@@ -152,6 +154,7 @@
     const name = $('miName').closest('.field'), price = $('miPriceField');
     $('miQty').closest('.field').classList.add('lib-qty');
     name.insertAdjacentHTML('beforeend', '<div class="suggest hidden" id="miSuggest"></div>');
+    $('miBrand').insertAdjacentHTML('afterend', '<div class="unit-chips lib-only hidden" id="miBrandChips"></div><div class="hint lib-only hidden" id="miBrandMulti"></div>');
     $('miWireChips').insertAdjacentHTML('afterend', '<div class="hint lib-only hidden" id="miMulti"></div>');
     price.querySelector('label').classList.add('lib-hide');
     price.insertAdjacentHTML('afterbegin', `<label for="miPrice" class="lib-only">آخر سعر للوحدة (<span class="cur">${esc(CUR)}</span>) <span class="hint">(اختياري)</span></label>`);
@@ -343,17 +346,70 @@
   }
   // إضافة للقايمة بكذا مقاس: اللي اختارهم من المقاسات الجاهزة، أو كتبهم وبينهم فاصلة (10، 16، 25) — وكل مقاس خامة لوحده
   function sizes() {
-    if (!form || form.id) return [];
+    if (!adding()) return [];
     if (multi.size) return [...multi];
     const v = str($('miSpec').value), p = v.split(/\s*،\s*|,\s+/).filter(Boolean);
     return p.length > 1 && (p.length > 2 || /[،,]\s/.test(v)) && p.every(x => /^[\d٠-٩]/.test(x)) ? [...new Set(p)] : [];
   }
+  // وكذا ماركة بنفس الفكرة: اختارهم من ماركاته أو كتبهم وبينهم فاصلة (نفس الماركة بكتابة مختلفة = ماركة واحدة)
+  const comma = /\s*[،,]\s*/, adding = () => !!form && !form.id;
+  function brands() {
+    const out = [];
+    str($('miBrand').value).split(comma).forEach(b => { if (b && !out.some(x => norm(x) === norm(b))) out.push(b); });
+    return out;
+  }
+  // ماركات نفس الخامة الأول، وبعدها الأكتر استخدامًا
+  function learnBrands() {
+    const out = new Map(), n = norm($('miName').value);
+    lib().concat(...matLists.map(l => l.items)).forEach(m => {
+      const b = str(m.brand), k = norm(b);
+      if (!k || /[،,]/.test(b)) return;
+      const x = out.get(k) || { b, c: 0 };
+      x.c += 1 + (m.n || 0) + (n && norm(m.name) === n ? 1e6 : 0);
+      out.set(k, x);
+    });
+    myBrands = [...out.values()].sort((a, b) => b.c - a.c).slice(0, 8).map(x => x.b);
+  }
+  function brandChips() {
+    const v = $('miBrand').value, on = adding() ? brands() : [str(v)].filter(Boolean), isOn = b => on.some(x => norm(x) === norm(b));
+    // ماركة جديدة خلّص كتابتها (بعدها فاصلة) بتبقى زرار زي الباقي
+    const typed = adding() ? on.slice(0, /[،,]\s*$/.test(v) ? undefined : -1).filter(b => !myBrands.some(x => norm(x) === norm(b))) : [];
+    show('miBrandChips', adding() || myBrands.length > 0);
+    $('miBrandChips').innerHTML = myBrands.concat(typed).map(b => `<button type="button" class="chip${isOn(b) ? ' on' : ''}" data-b="${esc(b)}">${esc(b)}</button>`).join('')
+      + (adding() ? '<button type="button" class="chip u-add">+ ماركة تانية</button>' : '');
+  }
+  function pickBrand(b) {
+    const box = $('miBrand');
+    if (!adding()) box.value = norm(box.value) === norm(b) ? '' : b;   // تعديل خامة: ماركة واحدة
+    else {
+      const list = brands(), i = list.findIndex(x => norm(x) === norm(b)), last = list[list.length - 1];
+      if (i >= 0) list.splice(i, 1);
+      else {
+        // كتب أول حروف الماركة وبعدها داس عليها: مكان اللي اتكتب مش جنبه
+        if (last && !/[،,]\s*$/.test(box.value) && norm(b).startsWith(norm(last)) && !myBrands.some(x => norm(x) === norm(last))) list.pop();
+        list.push(b);
+      }
+      box.value = list.join('، ');
+    }
+    marks(); keep();
+  }
+  function nextBrand() {
+    const box = $('miBrand'), list = brands();
+    box.value = list.length ? list.join('، ') + '، ' : '';
+    marks();
+    box.focus(); box.setSelectionRange(box.value.length, box.value.length);
+    box.scrollLeft = -box.scrollWidth;   // آخر الكلام ظاهر لو الماركات أطول من الخانة
+  }
   function marks() {
-    const s = sizes(), n = s.length;
-    $('miMulti').textContent = n > 1 ? `هيتحفظوا ${countWord(n, FORMS)} — كل مقاس لوحده.` : 'تقدر تختار كذا مقاس مرة واحدة، وكل مقاس بيتحفظ لوحده.';
-    show('miMulti', n > 1 || (!!form && !form.id && !$('miWireChips').classList.contains('hidden')));
-    if (form) show('miPriceField', n < 2);
+    const s = sizes(), n = s.length, b = adding() ? brands().length : 0, all = Math.max(n, 1) * Math.max(b, 1);
+    const say = `هيتحفظوا ${countWord(all, FORMS)} — ${n > 1 && b > 1 ? 'كل مقاس بكل ماركة' : b > 1 ? 'كل ماركة لوحدها' : 'كل مقاس لوحده'}.`;
+    $('miMulti').textContent = n > 1 ? say : 'تقدر تختار كذا مقاس مرة واحدة، وكل مقاس بيتحفظ لوحده.';
+    show('miMulti', n > 1 || (adding() && !$('miWireChips').classList.contains('hidden')));
+    $('miBrandMulti').textContent = say;
+    show('miBrandMulti', b > 1);
+    if (form) show('miPriceField', all < 2);
     if (n) $('miWireChips').querySelectorAll('.chip').forEach(b => b.classList.toggle('on', s.includes(b.dataset.v)));
+    if (form) brandChips();
   }
   function keep() {
     const d = read(), known = !form && !!d.name && !!same(d);
@@ -368,7 +424,8 @@
     show('miAgain', !m);
     $('miAgain').querySelector('span').textContent = form ? 'حفظ وإضافة مقاس تاني' : 'حفظ وإضافة خامة تانية';
     $('miKeepBox').checked = settings.matLibAuto !== false;
-    chips(); marks(); keep();
+    $('miBrand').placeholder = adding() ? 'اختياري — ماركة أو أكتر' : 'اختياري';
+    chips(); if (form) learnBrands(); marks(); keep();
   }
   function edit(id) {
     const m = id ? byId(id) : null;
@@ -388,16 +445,18 @@
     if (!form) return false;
     const d = read(), id = form.id;
     if (!d.name) { showAppToast('⚠️ اكتب اسم الخامة أولاً'); return true; }
-    const all = sizes(), many = all.length > 1;
-    const done = (many ? all : [d.spec]).map(spec => put(Object.assign({}, d, { spec, price: many ? 0 : d.price }), id)), added = done.filter(x => x.added).length;
-    if (picking && !id) done.forEach(x => { if (!picked.has(x.m.id)) picked.set(x.m.id, 1); });
+    const s = sizes(), b = id ? [d.brand] : brands(), many = s.length > 1 || b.length > 1, done = [];
+    (s.length > 1 ? s : [d.spec]).forEach(spec => (b.length ? b : ['']).forEach(brand => done.push(put(Object.assign({}, d, { spec, brand, price: many ? 0 : d.price }), id))));
+    const added = done.filter(x => x.added);
+    // وهو بيختار لكشف: اللي ضافه بيتعلّم عليه — إلا كذا ماركة لنفس الخامة، بيختار منهم بنفسه
+    if (picking && !id && b.length < 2) done.forEach(x => { if (!picked.has(x.m.id)) picked.set(x.m.id, 1); });
     persist(); render(); badge();
     if (again) {
       multi.clear(); $('miSpec').value = ''; $('miPrice').value = '';
-      updateMatItemForm(); marks(); chips();
+      updateMatItemForm(); learnBrands(); marks(); chips();
       if ($('miWireChips').classList.contains('hidden')) $('miSpec').focus();
     } else closeOverlay();
-    showAppToast(id ? '✔️ تم تحديث الخامة' : added > 1 ? `✔️ اتحفظ في قايمتك ${countWord(added, FORMS)}` : added ? `✔️ اتحفظت في قايمتك: ${title(done[0].m)}` : 'الخامة دي موجودة في قايمتك');
+    showAppToast(id ? '✔️ تم تحديث الخامة' : added.length > 1 ? `✔️ اتحفظ في قايمتك ${countWord(added.length, FORMS)}` : added.length ? `✔️ اتحفظت في قايمتك: ${title(added[0].m)}` : done.length > 1 ? 'الخامات دي موجودة في قايمتك' : 'الخامة دي موجودة في قايمتك');
     return true;
   }
   function removing() {
@@ -457,12 +516,16 @@
       $('miName').value = b.dataset.name;
       setMatItemUnit(b.dataset.unit);
       updateMatItemForm();
+      if (form) learnBrands();
       onName(true);
     });
     $('miName').addEventListener('input', () => onName());
+    $('miName').addEventListener('change', () => { if (form) { learnBrands(); brandChips(); } });
     $('miSuggest').addEventListener('pointerdown', e => e.preventDefault()); // الكيبورد مبيقفلش قبل ما الاختيار يتسجل (زي اقتراحات العملاء)
     $('miSuggest').addEventListener('click', e => { const b = e.target.closest('[data-lib]'), m = b && byId(b.dataset.lib); if (m) use(m); });
     ['miSpec', 'miBrand', 'miNote'].forEach(id => $(id).addEventListener('input', () => { if (id === 'miSpec') multi.clear(); marks(); keep(); }));
+    $('miBrandChips').addEventListener('pointerdown', e => e.preventDefault());   // الكيبورد يفضل زي ما هو
+    $('miBrandChips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { if (b.dataset.b) pickBrand(b.dataset.b); else nextBrand(); } });
     // إضافة للقايمة: كذا مقاس مرة واحدة
     $('miWireChips').addEventListener('click', e => {
       const b = e.target.closest('.chip');

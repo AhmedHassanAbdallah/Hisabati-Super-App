@@ -814,3 +814,21 @@ own counting and quantity units.
   then the files were replaced by 3.1.0's on the same storage. In all 14 sections (193 checks): the trade and the name are still on the main screen,
   the section opens in the new look with the same invoices, totals, payments and balances, the old page still shows its own figures,
   no stored key is lost, other sections' data is unchanged, and there are no script errors.
+
+## 46. 3.1.0 → 3.1.1 — several brands at once in «قايمة خاماتي», two plumbing units, 1 mm wire
+
+Request: add «ماسورة» and «شبك» to the plumbing material units; in every section, allow more than one brand while adding to the materials list;
+add the 1 mm wire size in Electrical.
+
+* **Several brands** (`Shared-Assets/brand/materials.js` + `.css`, so the same in all 14 sections). While adding to the list, the brands the craftsman
+  already used appear under the brand field (the ones used with the same material first) and are switched on and off by tapping; «+ ماركة تانية» adds a new
+  one, and typing them with a comma between works too.
+  * Each brand is saved as its own material, and with several sizes every size is saved with every brand, so a materials list still offers them one by one.
+  * The form says how many will be saved, hides the price when there is more than one, skips what is already in the list, and treats the same brand
+    written differently (أ/ا، ة/ه) as one.
+  * Editing a saved material and writing a materials list keep a single brand. When the list was opened to pick for a customer, several brands of one
+    material are saved without being ticked, so the craftsman picks the one they want.
+* **Plumbing:** «ماسورة» (plural «مواسير») and «شبك» come right after «عدد» in the counting units. The ready pipe names still start with «عود».
+* **Electrical:** 1 mm is the first ready size for wires and cables.
+* **Not touched:** package name, signing, Google sign-in, permissions, `backup.js` / `cloud.js` / `config.js`, section icons.
+* **Tests:** `tests/materials.e2e.js` now has 60 checks per section (8 new), plus one for Plumbing and one for Electrical.
