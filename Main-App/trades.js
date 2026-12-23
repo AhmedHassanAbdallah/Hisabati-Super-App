@@ -11,6 +11,7 @@
  * features : أهم المميزات في القائمة
  * available: false = القسم لسه مش متاح
  */
+const BRAND = '#f97316';   // لون واحد لكل الأقسام (زي الكهرباء) — كل مهنة بتتميّز بأيقونتها
 window.HISABATI_TRADES = [
   {
     id: 'electrical', dir: 'Electrical', source: 'Ezaza',
@@ -24,7 +25,7 @@ window.HISABATI_TRADES = [
       'نوتة العملاء والدفعات والمتبقي',
       'طباعة وحفظ PDF بمقاس A4'
     ],
-    color: '#f97316', available: true
+    color: BRAND, available: true
   },
   {
     id: 'plumbing', dir: 'Plumbing', source: 'Hesabaty-plumbing', page: 'app.html',
@@ -39,7 +40,7 @@ window.HISABATI_TRADES = [
       'طباعة وحفظ PDF بمقاس A4',
       'القسم بشكله القديم بكل أدواته موجود في «المزيد»'
     ],
-    color: '#0ea5e9', available: true
+    color: BRAND, available: true
   },
   {
     id: 'hvac', dir: 'HVAC', source: 'Hesabaty-HAVC', page: 'app.html',
@@ -54,7 +55,7 @@ window.HISABATI_TRADES = [
       'طباعة وحفظ PDF بمقاس A4',
       'القسم بشكله القديم بكل أدواته موجود في «المزيد»'
     ],
-    color: '#06b6d4', available: true
+    color: BRAND, available: true
   },
   {
     id: 'painting', dir: 'Painting', source: 'Hesabaty-painting', page: 'app.html',
@@ -69,7 +70,7 @@ window.HISABATI_TRADES = [
       'طباعة وحفظ PDF بمقاس A4',
       'القسم بشكله القديم بكل أدواته موجود في «المزيد»'
     ],
-    color: '#a855f7', available: true
+    color: BRAND, available: true
   },
   {
     id: 'flooring', dir: 'Flooring', source: 'Hesabaty-Flooring', page: 'app.html',
@@ -84,7 +85,7 @@ window.HISABATI_TRADES = [
       'طباعة وحفظ PDF بمقاس A4',
       'القسم بشكله القديم بكل أدواته موجود في «المزيد»'
     ],
-    color: '#10b981', available: true
+    color: BRAND, available: true
   },
   {
     id: 'gypsum', dir: 'Gypsum', source: 'Hesabaty-Gebsum', page: 'app.html',
@@ -99,7 +100,7 @@ window.HISABATI_TRADES = [
       'طباعة وحفظ PDF بمقاس A4',
       'القسم بشكله القديم بكل أدواته موجود في «المزيد»'
     ],
-    color: '#eab308', available: true
+    color: BRAND, available: true
   },
   {
     id: 'plastering', dir: 'Plastering', source: 'Hesabaty-plaster', page: 'app.html',
@@ -114,7 +115,7 @@ window.HISABATI_TRADES = [
       'طباعة وحفظ PDF بمقاس A4',
       'القسم بشكله القديم بكل أدواته موجود في «المزيد»'
     ],
-    color: '#64748b', available: true
+    color: BRAND, available: true
   },
   {
     id: 'metalwork', dir: 'Metalwork', source: '', page: 'app.html',
@@ -122,14 +123,14 @@ window.HISABATI_TRADES = [
     desc: 'بوابات وأبواب وأسقف صاج ومنتجات حديد',
     about: 'احسب شغل الحدادة بالمتر أو بالكيلو أو بالقطعة، وطلّع فاتورة احترافية لعميلك في دقايق.',
     features: [
-      'فاتورة بالمقاسات: قطع الشغل والتركيب والنقل',
+      'فاتورة بالمقاس: قطع الشغل والتركيب والنقل',
       'فاتورة بنود لكل شغلانة بسعرها',
       'كشوف خامات للطباعة أو على حسابك',
       'نوتة العملاء والدفعات والمتبقي',
       'طباعة وحفظ PDF بمقاس A4',
       'القسم بشكله القديم بكل أدواته موجود في «المزيد»'
     ],
-    color: '#ef4444', available: true
+    color: BRAND, available: true
   },
   {
     id: 'carpentry', dir: 'Carpentry', source: '', page: 'app.html',
@@ -137,14 +138,14 @@ window.HISABATI_TRADES = [
     desc: 'غرف نوم ودواليب ومطابخ وأبواب وديكور',
     about: 'احسب شغل النجارة بالقطعة أو المتر الطولي أو المسطح أو اللوح أو اليومية، وطلّع فاتورة احترافية لعميلك في دقايق.',
     features: [
-      'فاتورة بالمقاسات: قطع الشغل والتركيب والنقل',
+      'فاتورة بالمقاس: قطع الشغل والتركيب والنقل',
       'فاتورة بنود لكل شغلانة بسعرها',
       'كشوف خامات للطباعة أو على حسابك',
       'نوتة العملاء والدفعات والمتبقي',
       'طباعة وحفظ PDF بمقاس A4',
       'القسم بشكله القديم بكل أدواته موجود في «المزيد»'
     ],
-    color: '#b45309', available: true
+    color: BRAND, available: true
   },
   {
     id: 'masonry', dir: 'Masonry', source: '', page: 'app.html',
@@ -159,7 +160,7 @@ window.HISABATI_TRADES = [
       'طباعة وحفظ PDF بمقاس A4',
       'القسم بشكله القديم بكل أدواته موجود في «المزيد»'
     ],
-    color: '#c2410c', available: true
+    color: BRAND, available: true
   },
   {
     id: 'lowcurrent', dir: 'LowCurrent', source: '', page: 'app.html',
@@ -174,7 +175,7 @@ window.HISABATI_TRADES = [
       'طباعة وحفظ PDF بمقاس A4',
       'القسم بشكله القديم بكل أدواته موجود في «المزيد»'
     ],
-    color: '#0ea5e9', available: true
+    color: BRAND, available: true
   },
   {
     id: 'aluminium', dir: 'Aluminium', source: '', page: 'app.html',
@@ -189,7 +190,7 @@ window.HISABATI_TRADES = [
       'طباعة وحفظ PDF بمقاس A4',
       'القسم بشكله القديم بكل أدواته موجود في «المزيد»'
     ],
-    color: '#64748b', available: true
+    color: BRAND, available: true
   },
   {
     id: 'marble', dir: 'Marble', source: '', page: 'app.html',
@@ -197,14 +198,14 @@ window.HISABATI_TRADES = [
     desc: 'مطابخ وسلالم وواجهات وتقسيم الألواح',
     about: 'احسب الرخام والجرانيت بالمتر المسطح أو الطولي أو بالقطعة بالحواف والفتحات، وطلّع فاتورة احترافية لعميلك في دقايق.',
     features: [
-      'فاتورة بالمقاسات: القطع والسلالم والوزر',
+      'فاتورة بالمقاس: القطع والسلالم والوزر',
       'فاتورة بنود لكل شغلانة بسعرها',
       'كشوف خامات للطباعة أو على حسابك',
       'نوتة العملاء والدفعات والمتبقي',
       'طباعة وحفظ PDF بمقاس A4',
       'القسم بشكله القديم بكل أدواته موجود في «المزيد»'
     ],
-    color: '#a8a29e', available: true
+    color: BRAND, available: true
   },
   {
     id: 'automotive', dir: 'Automotive', source: '', page: 'app.html',
@@ -219,6 +220,6 @@ window.HISABATI_TRADES = [
       'طباعة وحفظ PDF بمقاس A4',
       'القسم بشكله القديم بكل أدواته موجود في «المزيد»'
     ],
-    color: '#f97316', available: true
+    color: BRAND, available: true
   }
 ];

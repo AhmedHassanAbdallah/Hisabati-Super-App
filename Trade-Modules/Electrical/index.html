@@ -269,6 +269,10 @@
     .inv-info { flex: 1; min-width: 0; }
     .inv-info .n { font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .inv-info .m { font-size: .76rem; color: var(--muted); }
+    .inv-info .n.nb { display: flex; align-items: center; }
+    .inv-info .n.nb b { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: inherit; }
+    .inv-info .n.nb .mode-badge { flex-shrink: 0; }
+    .nw { display: inline-block; max-width: 100%; }
     .inv-amount { text-align: left; font-weight: 900; color: var(--primary); white-space: nowrap; font-size: .92rem; }
     .inv-amount small { display: block; font-size: .68rem; color: var(--muted); font-weight: 700; }
     #appConfirmText { white-space: pre-line; }
@@ -2033,7 +2037,7 @@
   function updateRoomLivePreview() {
     const inv = getCurrentInvoice();
     const c = calculateRoom(readRoomForm(''), inv);
-    document.getElementById('roomLivePts').textContent = `إجمالي الغرفة · ${fmt(c.totalPoints)} نقطة`;
+    document.getElementById('roomLivePts').textContent = `إجمالي الغرفة · ${qtyUnit(c.totalPoints, 'نقطة')}`;
     document.getElementById('roomLiveTotal').textContent = `${fmt(c.totalCost)} ${CUR}`;
     document.getElementById('profileHint').textContent = `بسعر المتر: ${fmt(inv.profileMeterPrice || 0)} ${CUR}`;
     const noPlasterPrice = num('roomLedPlaster') > 0 && !(inv.plasterProfilePrice > 0);
@@ -2163,7 +2167,7 @@
     const rows = (inv.items || []).map(it => { const c = (Number(it.qty) || 0) * (Number(it.price) || 0); total += c; return c; });
     return { rows, total, count: rows.length };
   }
-  function itemQtyText(it) { return it.unit === 'مقطوعية' && Number(it.qty) === 1 ? 'مقطوعية' : `${fmt(it.qty)} ${it.unit || ''}`.trim(); }
+  function itemQtyText(it) { return it.unit === 'مقطوعية' && Number(it.qty) === 1 ? 'مقطوعية' : qtyUnit(it.qty, it.unit); }
 
   /* =========================================================
      العمليات الحسابية
@@ -2340,12 +2344,12 @@
     const p = t.panel;
 
     document.getElementById('headerSub').textContent = `${inv.clientName || 'بدون اسم'} · ${inv.date || ''}`;
-    document.getElementById('mainPanelBadge').textContent = `${fmt(p.totalPanelPts)} نقطة · ${fmt(p.totalPanelCost)} ${CUR}`;
+    document.getElementById('mainPanelBadge').textContent = `${qtyUnit(p.totalPanelPts, 'نقطة')} · ${fmt(p.totalPanelCost)} ${CUR}`;
     document.getElementById('mainPanelLiveSummary').innerHTML =
       `• خطوط الأتوماتيك: <strong>${fmt(p.linesCount)} (${fmt(p.linesPts)} ن)</strong> = ${fmt(p.linesCost)} ${CUR}<br>` +
       `• الصواعد الرئيسية: <strong>${fmt(p.risersCount)} (${fmt(p.risersPts)} ن)</strong> = ${fmt(p.risersCost)} ${CUR}`;
-    document.getElementById('linePtsHint').textContent = `الخط = ${fmt(p.linePtsEach)} نقطة`;
-    document.getElementById('riserPtsHint').textContent = `الصاعد = ${fmt(p.riserPtsEach)} نقطة`;
+    document.getElementById('linePtsHint').textContent = `الخط = ${qtyUnit(p.linePtsEach, 'نقطة')}`;
+    document.getElementById('riserPtsHint').textContent = `الصاعد = ${qtyUnit(p.riserPtsEach, 'نقطة')}`;
 
     const itemsMode = t.mode === 'items';
     const badgeCount = itemsMode ? inv.items.length : inv.rooms.length;
@@ -2386,7 +2390,7 @@
             <div class="room-top"><span class="room-num">${idx + 1}</span><span class="room-name">${esc(r.name)}</span><span class="room-total">${fmt(c.totalCost)} ${CUR}</span></div>
             ${chips.length ? `<div class="room-chips">${chips.join('')}</div>` : ''}
             <div class="room-foot">
-              <span>نقاط الغرفة: <b>${fmt(c.totalPoints)} نقطة</b></span>
+              <span>نقاط الغرفة: <b>${qtyUnit(c.totalPoints, 'نقطة')}</b></span>
               <div class="room-actions">
                 <button type="button" class="btn btn-soft btn-icon" onclick="editRoom(${idx})" aria-label="تعديل">${icon('edit')}</button>
                 <button type="button" class="btn btn-danger btn-icon" onclick="deleteRoom(${idx})" aria-label="حذف">${icon('trash')}</button>
@@ -2399,7 +2403,7 @@
     document.getElementById('heroL1').textContent = itemsMode ? 'عدد البنود' : 'إجمالي النقاط';
     document.getElementById('heroL2').textContent = itemsMode ? 'إجمالي البنود' : 'حساب النقاط';
     document.getElementById('heroL3').textContent = itemsMode ? 'المدفوع' : 'بروفايل وإضافي';
-    document.getElementById('topTotalPoints').textContent = itemsMode ? countWord(inv.items.length, ITEM_FORMS) : `${fmt(t.allPointsCount)} نقطة`;
+    document.getElementById('topTotalPoints').textContent = itemsMode ? countWord(inv.items.length, ITEM_FORMS) : qtyUnit(t.allPointsCount, 'نقطة');
     document.getElementById('topPointsCost').textContent = `${fmt(itemsMode ? t.itemsTotal : t.pointsCostTotal)} ${CUR}`;
     document.getElementById('topExtrasCost').textContent = `${fmt(itemsMode ? (inv.paidAmount || 0) : t.profileAndExtrasTotal)} ${CUR}`;
     document.getElementById('topNetRequired').textContent = fmt(t.netRemaining);
@@ -2409,12 +2413,12 @@
     let html = '<div class="sum-list">';
     if (itemsMode) {
       if (!inv.items.length) html += row('لا توجد بنود بعد', `0 ${CUR}`);
-      inv.items.forEach((it, i) => { html += row(`${esc(it.name)} (${esc(itemQtyText(it))} × ${fmt(it.price)} ${CUR})`, `${fmt(t.itemRows[i])} ${CUR}`); });
+      inv.items.forEach((it, i) => { html += row(`${esc(it.name)} ${qtyPrice(`${esc(itemQtyText(it))} × ${fmt(it.price)} ${CUR}`)}`, `${fmt(t.itemRows[i])} ${CUR}`); });
     } else if (inv.systemType === 'old') {
-      html += row(`نقاط البرايز والخطوط والصواعد (${fmt(t.totalBasePtsAll)} ن × ${fmt(t.avgRate)} ${CUR})`, `${fmt(t.totalBaseCostAll)} ${CUR}`);
-      html += row(`نقاط الإسبوتات وشريط الليد (${fmt(t.sumFinishPts)} ن × ${fmt(inv.newPointPrice || 0)} ${CUR})`, `${fmt(t.sumFinishCost)} ${CUR}`);
+      html += row(`نقاط البرايز والخطوط والصواعد ${qtyPrice(`${fmt(t.totalBasePtsAll)} ن × ${fmt(t.avgRate)} ${CUR}`)}`, `${fmt(t.totalBaseCostAll)} ${CUR}`);
+      html += row(`نقاط الإسبوتات وشريط الليد ${qtyPrice(`${fmt(t.sumFinishPts)} ن × ${fmt(inv.newPointPrice || 0)} ${CUR}`)}`, `${fmt(t.sumFinishCost)} ${CUR}`);
     } else {
-      html += row(`إجمالي حساب النقاط (${fmt(t.allPointsCount)} ن × ${fmt(inv.newPointPrice || 0)} ${CUR})`, `${fmt(t.pointsCostTotal)} ${CUR}`);
+      html += row(`إجمالي حساب النقاط ${qtyPrice(`${fmt(t.allPointsCount)} ن × ${fmt(inv.newPointPrice || 0)} ${CUR}`)}`, `${fmt(t.pointsCostTotal)} ${CUR}`);
     }
     if (!itemsMode && t.sumProfileCost > 0) html += row(`إجمالي الليد بروفايل (${fmt(t.sumProfileMeters)} م)`, `${fmt(t.sumProfileCost)} ${CUR}`);
     if (!itemsMode && t.sumPlasterCost > 0) html += row(`إجمالي ليد بروفايل على المحارة (${fmt(t.sumPlasterMeters)} م)`, `${fmt(t.sumPlasterCost)} ${CUR}`);
@@ -2433,6 +2437,15 @@
   }
 
   // العدد مع اسمه: غرفة واحدة / غرفتين / 5 غرف / 12 غرفة
+  // الرقم مع وحدته: 3 نقاط / 12 نقطة / 36.5 نقطة (اللي مالوش جمع هنا بيتكتب زي ما هو: 5 متر)
+  const UNIT_MANY = { 'نقطة': 'نقاط', 'خط': 'خطوط', 'صاعد': 'صواعد', 'قطعة': 'قطع', 'لفة': 'لفات', 'علبة': 'علب', 'كرتونة': 'كراتين' };
+  function qtyUnit(n, unit) {
+    n = Number(n) || 0;
+    const r = n % 100, many = Number.isInteger(n) && r >= 3 && r <= 10;
+    return `${fmt(n)} ${(many && UNIT_MANY[unit]) || unit || ''}`.trim();
+  }
+  // الكمية × السعر في كشف الحساب: لو السطر ضاق القوس كله بينزل سطر لوحده بدل ما الرقم يتفصل عن «ج.م»
+  const qtyPrice = text => `<span class="nw">(${text})</span>`;
   const ITEM_FORMS = ['بند واحد', 'بندين', 'بنود', 'بند'], KIND_FORMS = ['صنف واحد', 'صنفين', 'أصناف', 'صنف', 'مفيش أصناف'];
   const MOVE_FORMS = ['حركة واحدة', 'حركتين', 'حركات', 'حركة', 'مفيش حركات'], INVOICE_FORMS = ['فاتورة واحدة', 'فاتورتين', 'فواتير', 'فاتورة'];
   function countWord(n, forms) {
@@ -2445,8 +2458,10 @@
   }
   function invoiceMeta(inv, t) {
     return t.mode === 'items' ? countWord(inv.items.length, ITEM_FORMS)
-                              : `${countWord(inv.rooms.length, ['غرفة واحدة', 'غرفتين', 'غرف', 'غرفة'])} · ${fmt(t.allPointsCount)} نقطة`;
+                              : `${countWord(inv.rooms.length, ['غرفة واحدة', 'غرفتين', 'غرف', 'غرفة'])} · ${qtyUnit(t.allPointsCount, 'نقطة')}`;
   }
+  // كل معلومة في الكارت بتفضل على سطر واحد («3 قطع» ما بتتقسمش على سطرين)
+  const metaLine = parts => parts.filter(Boolean).map(x => `<span class="nw">${x}</span>`).join(' · ');
   function invoiceCardHTML(inv) {
     const t = computeInvoice(inv);
     const initial = esc((inv.clientName || '؟').replace(/^(أ\.|م\/|د\.)\s*/, '').trim().charAt(0) || '؟');
@@ -2458,8 +2473,8 @@
         <div class="inv-card" data-id="${esc(inv.id)}">
           <div class="inv-avatar"${t.mode === 'items' ? ' style="background:linear-gradient(135deg,var(--orange-400),var(--orange-600))"' : ''}>${initial}</div>
           <div class="inv-info">
-            <div class="n">${esc(inv.clientName)}${badge}</div>
-            <div class="m">${esc(inv.date || '')}${inv.clientPhone ? ' · <span dir="ltr">' + esc(inv.clientPhone) + '</span>' : ''} · ${invoiceMeta(inv, t)}</div>
+            <div class="n nb"><b>${esc(inv.clientName)}</b>${badge}</div>
+            <div class="m">${metaLine([esc(inv.date || ''), inv.clientPhone && '<span dir="ltr">' + esc(inv.clientPhone) + '</span>'].concat(invoiceMeta(inv, t).split(' · ')))}</div>
           </div>
           ${amt}
           <button type="button" class="card-del" data-del="${esc(inv.id)}" aria-label="حذف الفاتورة" title="حذف الفاتورة">${icon('trash')}</button>
@@ -2666,7 +2681,7 @@
       if (inv.systemType === 'old') {
         lines.push([`نقاط التأسيس واللوحة والصواعد (${fmt(t.totalBasePtsAll)} ن)`, t.totalBaseCostAll]);
         lines.push([`نقاط الإسبوتات وشريط الليد (${fmt(t.sumFinishPts)} ن)`, t.sumFinishCost]);
-      } else lines.push([`مصنعية النقاط (${fmt(t.allPointsCount)} نقطة)`, t.pointsCostTotal]);
+      } else lines.push([`مصنعية النقاط (${qtyUnit(t.allPointsCount, 'نقطة')})`, t.pointsCostTotal]);
       if (t.sumProfileCost > 0) lines.push([`الليد بروفايل (${fmt(t.sumProfileMeters)} م)`, t.sumProfileCost]);
       if (t.sumPlasterCost > 0) lines.push([`بروفايل المحارة (${fmt(t.sumPlasterMeters)} م)`, t.sumPlasterCost]);
       if (t.sumExtrasCost > 0) lines.push(['البنود الإضافية', t.sumExtrasCost]);
@@ -2835,7 +2850,7 @@
           <td ${ce}>${fmt(t.totSockets)}<span class="pts">(${fmt(t.totSockets)} ن)</span></td>
           <td ${ce}>${fmt(t.totSpots)}<span class="pts">(${fmt(t.totSpotsPts)} ن)</span></td>
           <td ${ce}>${fmt(t.totStrip)} م<span class="pts">(${fmt(t.totStripPts)} ن)</span></td>
-          <td ${ce}>${fmt(t.sumRoomsTotalPts)} نقطة</td>
+          <td ${ce}>${qtyUnit(t.sumRoomsTotalPts, 'نقطة')}</td>
           <td ${ce}>${money(t.profileAndExtrasTotal)}</td>
           <td class="money" ${ce}>${money(t.sumRoomsTotalCost)}</td>
         </tr></tfoot>
@@ -2852,15 +2867,15 @@
         </tr></thead>
         <tbody>
           <tr>
-            <td class="room-col" ${ce}>خطوط اللوحة الأتوماتيك (الخط = ${fmt(p.linePtsEach)} نقطة)</td>
-            <td ${ce}>${p.linesCount ? `${fmt(p.linesCount)} خط` : '-'}</td>
+            <td class="room-col" ${ce}>خطوط اللوحة الأتوماتيك (الخط = ${qtyUnit(p.linePtsEach, 'نقطة')})</td>
+            <td ${ce}>${p.linesCount ? qtyUnit(p.linesCount, 'خط') : '-'}</td>
             <td ${ce}>${fmt(p.linesPts)} ن</td>
             <td ${ce}>${money(p.rateUsed)}</td>
             <td class="money" ${ce}>${money(p.linesCost)}</td>
           </tr>
           <tr>
-            <td class="room-col" ${ce}>الصواعد الرئيسية للشقة (الصاعد = ${fmt(p.riserPtsEach)} نقطة)</td>
-            <td ${ce}>${p.risersCount ? `${fmt(p.risersCount)} صاعد` : '-'}</td>
+            <td class="room-col" ${ce}>الصواعد الرئيسية للشقة (الصاعد = ${qtyUnit(p.riserPtsEach, 'نقطة')})</td>
+            <td ${ce}>${p.risersCount ? qtyUnit(p.risersCount, 'صاعد') : '-'}</td>
             <td ${ce}>${fmt(p.risersPts)} ن</td>
             <td ${ce}>${money(p.rateUsed)}</td>
             <td class="money" ${ce}>${money(p.risersCost)}</td>
@@ -2881,7 +2896,7 @@
           <h4>طريقة حساب النقاط</h4>
           <ul>
             <li>البريزة أو المفتاح = 1 نقطة.</li>
-            <li>خط الأتوماتيك = ${fmt(p.linePtsEach)} نقطة · الصاعد الرئيسي = ${fmt(p.riserPtsEach)} نقطة.</li>
+            <li>خط الأتوماتيك = ${qtyUnit(p.linePtsEach, 'نقطة')} · الصاعد الرئيسي = ${qtyUnit(p.riserPtsEach, 'نقطة')}.</li>
             <li>الإسبوت = ½ نقطة · متر شريط الليد = ½ نقطة.</li>
             ${isOld ? `<li>النظام القديم: (${fmt(t.totalBasePtsAll)} ن) تأسيس ولوحة وصواعد بمتوسط السعر (${money(avgRate)})، و(${fmt(t.sumFinishPts)} ن) إسبوتات وشريط ليد بالسعر الحالي (${money(inv.newPointPrice)}).</li>` : ''}
           </ul>
@@ -3066,7 +3081,7 @@
         else if (st.invs.length && round2(st.remaining) === 0) amt = `<div class="cust-amt ok">خالص ✓<small>لا يوجد متبقي</small></div>`;
         else if (st.remaining < 0) amt = `<div class="cust-amt ok">${fmt(-st.remaining)}<small>${CUR} ${st.invs.length ? 'زيادة له' : 'وصلك مقدماً'}</small></div>`;
         else amt = `<div class="cust-amt">0<small>لا توجد حركة</small></div>`;
-        const meta = [c.phone ? `<span dir="ltr">${esc(c.phone)}</span>` : '', countWord(c.entries.length, MOVE_FORMS), st.invs.length ? countWord(st.invs.length, INVOICE_FORMS) : 'بدون فاتورة'].filter(Boolean).join(' · ');
+        const meta = metaLine([c.phone && `<span dir="ltr">${esc(c.phone)}</span>`, countWord(c.entries.length, MOVE_FORMS), st.invs.length ? countWord(st.invs.length, INVOICE_FORMS) : 'بدون فاتورة']);
         return `
           <div class="cust-card" data-id="${esc(c.id)}">
             <div class="inv-avatar">${customerInitial(c.name)}</div>
@@ -3089,8 +3104,8 @@
     const days = last ? Math.floor((Date.now() - last) / 86400000) : null;
     if (!customers.length) { el.textContent = ''; return; }
     if (days === null) { el.textContent = '⚠️ لم تأخذ نسخة احتياطية للنوتة بعد — يفضّل تنزيل نسخة للحفاظ على مستحقاتك.'; el.className = 'backup-line warn'; }
-    else if (days >= 7) { el.textContent = `⚠️ آخر نسخة احتياطية منذ ${days} يوم — يفضّل تنزيل نسخة جديدة.`; el.className = 'backup-line warn'; }
-    else { el.textContent = days === 0 ? 'آخر نسخة احتياطية: اليوم ✓' : `آخر نسخة احتياطية منذ ${days} يوم ✓`; el.className = 'backup-line'; }
+    else if (days >= 7) { el.textContent = `⚠️ آخر نسخة احتياطية منذ ${countWord(days, ['يوم واحد', 'يومين', 'أيام', 'يوم'])} — يفضّل تنزيل نسخة جديدة.`; el.className = 'backup-line warn'; }
+    else { el.textContent = days === 0 ? 'آخر نسخة احتياطية: اليوم ✓' : `آخر نسخة احتياطية منذ ${countWord(days, ['يوم واحد', 'يومين', 'أيام', 'يوم'])} ✓`; el.className = 'backup-line'; }
   }
 
   /* ---------- إضافة / تعديل عميل ---------- */
@@ -3532,7 +3547,7 @@
     if (!it.spec) return '';
     return isWireName(it.name) && /^\d+(\.\d+)?$/.test(it.spec.trim()) ? `${it.spec.trim()} مم` : it.spec;
   }
-  function matQtyText(it) { return `${fmt(it.qty)} ${it.unit || ''}`.trim(); }
+  function matQtyText(it) { return qtyUnit(it.qty, it.unit); }
   function matItemLabel(it) { return [it.name, matSpecText(it), it.brand].filter(Boolean).join(' ') + ` (${matQtyText(it)})`; }
   function matListStats(l) {
     let total = 0, unpriced = 0;
@@ -3564,7 +3579,7 @@
       return `
         <div class="inv-card" data-id="${esc(l.id)}">
           <div class="inv-avatar" style="background:linear-gradient(135deg,var(--orange-400),var(--orange-600))">${icon('box')}</div>
-          <div class="inv-info"><div class="n">${esc(matListName(l))}</div><div class="m">${esc(fmtDate(l.date))} · ${countWord(st.count, KIND_FORMS)} · ${buyer}</div></div>
+          <div class="inv-info"><div class="n">${esc(matListName(l))}</div><div class="m">${metaLine([esc(fmtDate(l.date)), countWord(st.count, KIND_FORMS), buyer])}</div></div>
           ${amt}
           <button type="button" class="card-del" data-del="${esc(l.id)}" aria-label="حذف الكشف" title="حذف الكشف">${icon('trash')}</button>
         </div>`;
@@ -4109,7 +4124,7 @@
       if (p.linesCount) text += `- خطوط اللوحة: ${fmt(p.linesCount)} (${fmt(p.linesPts)} ن) = ${fmt(p.linesCost)} ${CUR}\n`;
       if (p.risersCount) text += `- الصواعد: ${fmt(p.risersCount)} (${fmt(p.risersPts)} ن) = ${fmt(p.risersCost)} ${CUR}\n`;
     }
-    text += `--------------------------------\n*إجمالي عدد النقاط الكلي:* ${fmt(t.allPointsCount)} نقطة\n*إجمالي الحساب الكلي:* ${fmt(t.grandTotal)} ${CUR}\n`;
+    text += `--------------------------------\n*إجمالي عدد النقاط الكلي:* ${qtyUnit(t.allPointsCount, 'نقطة')}\n*إجمالي الحساب الكلي:* ${fmt(t.grandTotal)} ${CUR}\n`;
     if (inv.discountAmount > 0) text += `*الخصم:* ${fmt(inv.discountAmount)} ${CUR}\n`;
     if (inv.paidAmount > 0) text += `*المدفوع:* ${fmt(inv.paidAmount)} ${CUR}\n`;
     if (t.materialsDue > 0) text += `*خامات مستحقة على العميل:* ${fmt(t.materialsDue)} ${CUR}\n`;

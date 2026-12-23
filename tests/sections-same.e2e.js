@@ -33,7 +33,7 @@ const snapshot = theme => {
   const tokens = {}; const root = getComputedStyle(document.documentElement);
   ['--primary', '--primary-ink', '--accent', '--bg', '--surface', '--text', '--muted', '--line', '--success', '--danger', '--radius', '--orange-400', '--orange-600'].forEach(k => { tokens[k] = root.getPropertyValue(k).trim(); });
   return {
-    style, tokens,
+    style, tokens, tiles: all('.q-tile').map(e => Math.round(e.getBoundingClientRect().height)).join('/'),
     nav: all('.bottom-nav button').map(e => e.id + ':' + e.textContent.trim() + ':' + (e.querySelector('svg') || {}).innerHTML),
     views: all('main > .view, main .view').map(e => e.id),
     create: all('#createSheet .create-opt').map(e => e.id), createText: ['cItems', 'cMat', 'cPay', 'cCust'].map(id => txt(document.querySelector(`#${id} b`)) || document.querySelector(`#${id} b`).textContent),
@@ -46,11 +46,32 @@ const snapshot = theme => {
   };
 };
 
+// موبايل 360: البلاطات بنفس الارتفاع (مفيش عنوان بينزل سطر تاني)
+const narrow = async p => { await p.setViewportSize({ width: 360, height: 780 }); const h = await p.$$eval('.q-tile', e => e.map(x => Math.round(x.getBoundingClientRect().height)).join('/')); await p.setViewportSize({ width: 390, height: 844 }); return h; };
+// رأس الفاتورة وبند الاتفاق في كل حالات بيانات الصنايعي: مفيش بيانات / عنوان متغيّر / اسم القسم / «بيانات الصنايعي» / الاتنين
+const heads = async p => p.evaluate(() => {
+  const keep = JSON.stringify(appData), prof = localStorage.getItem('arzaqi_profile_v1'), out = {}, D = DEFAULT_TITLE;
+  const inv = quickNewInvoice('items') || getCurrentInvoice(); getCurrentInvoice().clientName = 'عميل'; getCurrentInvoice().items = [{ name: 'بند', qty: 1, unit: 'عدد', price: 10 }];
+  const P = { name: 'م. الصفحة الرئيسية', trade: 'صنايعي', phone: '01000000001' };
+  [['فاضي', '', D, null], ['عنوان', '', 'شركة النور', null], ['اسم', 'ورشة القسم', D, null], ['بيانات', '', D, P], ['بيانات+عنوان', '', 'شركة النور', P], ['بيانات+اسم', 'ورشة القسم', D, P]].forEach(([k, name, title, pr]) => {
+    appData.techName = name; appData.invoiceTitle = title; pr ? localStorage.setItem('arzaqi_profile_v1', JSON.stringify(pr)) : localStorage.removeItem('arzaqi_profile_v1');
+    openSinglePagePreview(false);
+    const s = document.getElementById('printSheet');
+    out[k] = [[...s.querySelectorAll('.az-biz-name, .az-trade, .az-phone')].map(e => e.innerText.trim().split(D).join('«العنوان»')), (s.querySelector('[data-az-agree]').textContent.match(/القائم بالأعمال\/ (.*?) الموقّع/) || [])[1]];
+  });
+  prof === null ? localStorage.removeItem('arzaqi_profile_v1') : localStorage.setItem('arzaqi_profile_v1', prof);
+  return out;
+});
+
 (async () => {
   const b = await chromium.launch();
   const list = UNIFIED.filter(d => !ONLY.length || ONLY.includes(d));
   const E = await open(b, 'Electrical');
   const ref = { light: await E.evaluate(snapshot, 'light'), dark: await E.evaluate(snapshot, 'dark') };
+  ref.narrow = await narrow(E); ref.heads = await heads(E);
+  const H = ref.heads, blank = x => !!x && /^[.…_\s]+$/.test(x);
+  newCheck(console.log)('الكهرباء: من غير اسم → العنوان في الرأس ومكان الاسم فاضي في بند الاتفاق، والاسم المكتوب ليه الأولوية', H['فاضي'][0].join() === '«العنوان»' && blank(H['فاضي'][1])
+    && H['عنوان'].flat().join() === 'شركة النور,شركة النور' && H['اسم'].flat().join() === 'ورشة القسم,«العنوان»,ورشة القسم' && H['بيانات'].flat().join() === 'م. الصفحة الرئيسية,صنايعي,01000000001,م. الصفحة الرئيسية' && H['بيانات+اسم'][1] === 'ورشة القسم', H);
   await E.context().close();
 
   await pool(list, async (dir, log) => {
@@ -64,6 +85,7 @@ const snapshot = theme => {
       const diff = Object.keys(r.style).filter(k => r.style[k] !== s.style[k]).map(k => `${k}: ${r.style[k]} ≠ ${s.style[k]}`);
       check(`${th === 'light' ? 'فاتح' : 'ليلي'}: نفس الخط والألوان والمقاسات في ${Object.keys(r.style).filter(k => r.style[k]).length} عنصر`, !diff.length && JSON.stringify(r.tokens) === JSON.stringify(s.tokens), diff.length ? diff : [r.tokens, s.tokens]);
       if (th === 'dark') continue;
+      check('«ابدأ بسرعة»: نفس مقاس البلاطات على عرض 390 و360', s.tiles === r.tiles && (await narrow(p)) === ref.narrow, [s.tiles, r.tiles, ref.narrow]);
       ['nav', 'views', 'create', 'createText', 'home', 'docs', 'ledger', 'actions', 'steps', 'stepText'].forEach(k => check(`نفس ${({ nav: 'الشريط اللي تحت', views: 'الصفحات', create: 'زرار (+)', createText: 'مسميات زرار (+)', home: 'الرئيسية', docs: 'صفحة الفواتير', ledger: 'صفحة العملاء', actions: 'قايمة المشاركة', steps: 'خطوات الفاتورة', stepText: 'أسماء الخطوات' })[k]}`, JSON.stringify(r[k]) === JSON.stringify(s[k]), [r[k], s[k]]));
       const extra = s.more.filter(x => !r.more.includes(x)), gone = r.more.filter(x => !s.more.includes(x));
       check('«المزيد»: نفس العناوين + «أدوات القسم التانية» + «إصدار التطبيق»', extra.length === 2 && /^أدوات .* التانية$/.test(extra[0]) && extra[1] === 'إصدار التطبيق' && gone.join() === 'تحديثات التطبيق', { extra, gone });
@@ -137,6 +159,19 @@ const snapshot = theme => {
     const before = await snap(); await p.reload(); await p.waitForFunction(() => typeof computeInvoice === 'function' && document.querySelector('#homeRecent .inv-card'));
     check('بعد إعادة الفتح: نفس الفواتير والنوتة والكشوف', before === await snap());
     check('الرئيسية: المتبقي والعملاء والشهر', await p.evaluate(() => document.getElementById('homeDue').textContent === fmt(ledgerTotals().due) && document.getElementById('homeCust').textContent === '1' && document.getElementById('homeMonth').textContent === '2'));
+    // كارت الفاتورة: الاسم الطويل بيتقص لوحده وعلامة النوع بتفضل ظاهرة، و«3 قطع» ما بتتقسمش على سطرين (320 و360 و390)
+    const card = await p.evaluate(async () => {
+      const inv = appData.invoices.find(i => !isItemsMode(i)), keep = inv.clientName, out = []; inv.clientName = 'المهندس عبد الرحمن محمود السيد إبراهيم الشناوي'; renderHome();
+      for (const w of [320, 360, 390]) { document.body.style.width = w + 'px'; const c = document.querySelector(`#homeRecent .inv-card[data-id="${inv.id}"]`), b = c.querySelector('.mode-badge').getBoundingClientRect(), i = c.querySelector('.inv-info').getBoundingClientRect();
+        out.push(b.width > 10 && b.left >= i.left - 1 && b.right <= i.right + 1 && [...c.querySelectorAll('.m .nw')].every(e => e.offsetHeight > 0 && e.offsetHeight < 1.8 * parseFloat(getComputedStyle(e).lineHeight || 20) && e.getBoundingClientRect().left >= i.left - 1)); }
+      document.body.style.width = ''; inv.clientName = keep; renderHome(); return out;
+    });
+    check('كارت الفاتورة: علامة النوع ظاهرة مع الاسم الطويل والأرقام مع كلماتها', card.every(Boolean), card);
+    // الرقم مع وحدته: «3 نقاط / 5 أجهزة» مش «3 نقطة / 5 جهاز» — وكل وحدة بتتعد في القسم ليها جمع
+    const units = await p.evaluate(() => { const plain = ['', 'متر', 'م', 'م²', 'م³', 'م.ط', 'كجم', 'كيلو', 'لتر', 'جوز', 'عدد', 'طن', 'مقطوعية'], T = AZ_TRADE;
+      const all = [...T.board.fields.map(f => f.unit), ...T.pricing.fields.map(f => f.unit || ''), ...T.itemUnits, ...T.matUnits, (T.measure || {}).unit || ''];
+      return { words: [3, 11, 36.5].map(n => qtyUnit(n, 'نقطة')).join('|'), miss: [...new Set(all)].filter(u => !plain.includes(u) && qtyUnit(3, u) === '3 ' + u) }; });
+    check('الرقم مع وحدته مكتوب صح (3 نقاط / 11 نقطة) وكل وحدات القسم ليها جمع', units.words === '3 نقاط|11 نقطة|36.5 نقطة' && !units.miss.length, units);
     // حذف
     await p.click('#homeRecent .inv-card .card-del'); await p.click('#appConfirmYesBtn'); await p.waitForTimeout(150);
     check('حذف فاتورة من الكارت', await p.evaluate(() => appData.invoices.length) === 1);
@@ -144,6 +179,8 @@ const snapshot = theme => {
     const over = [];
     for (const v of ['home', 'docs', 'ledger', 'more']) { await p.click('#navBtn-' + v); if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) over.push(v); }
     check('مفيش حاجة طالعة برا عرض الشاشة', !over.length, over);
+    const h = await heads(p);
+    check('رأس الفاتورة واسم الصنايعي في بند الاتفاق زي الكهرباء في 6 حالات (من غير بيانات، عنوان، اسم، «بيانات الصنايعي»…)', JSON.stringify(h) === JSON.stringify(ref.heads), [h, ref.heads]);
     check('مفيش أخطاء JavaScript', !p.errs.length, p.errs);
     await p.context().close();
   });

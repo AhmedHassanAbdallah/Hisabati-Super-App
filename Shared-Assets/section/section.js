@@ -215,6 +215,18 @@ function countWord(n, forms) {
   const r = n % 100;
   return `${fmt(n)} ${n === 0 || (r >= 3 && r <= 10) ? forms[2] : forms[3]}`;
 }
+// الرقم مع وحدته: 3 نقاط / 12 نقطة / 36.5 نقطة / 5 أجهزة (اللي مالوش جمع هنا بيتكتب زي ما هو: 5 متر، 20 م²)
+const UNIT_MANY = { 'نقطة': 'نقاط', 'خط': 'خطوط', 'صاعد': 'صواعد', 'جهاز': 'أجهزة', 'حامل': 'حوامل', 'قطعة': 'قطع', 'فتحة': 'فتحات', 'باب': 'أبواب', 'شباك': 'شبابيك', 'درجة': 'درجات',
+  'يوم': 'أيام', 'يومية': 'يوميات', 'ساعة': 'ساعات', 'نقلة': 'نقلات', 'مشوار': 'مشاوير', 'زيارة': 'زيارات', 'لوح': 'ألواح', 'كاميرا': 'كاميرات', 'طبق': 'أطباق', 'عتب': 'أعتاب',
+  'كابينة': 'كبائن', 'فحص': 'فحوصات', 'غرفة': 'غرف', 'طقم': 'أطقم', 'ألف طوبة': 'آلاف طوبة',
+  'لفة': 'لفات', 'علبة': 'علب', 'كرتونة': 'كراتين', 'شيكارة': 'شكاير', 'كيس': 'أكياس', 'عود': 'عيدان', 'بلوكة': 'بلوكات', 'بستلة': 'بستلات', 'جالون': 'جوالين', 'جركن': 'جراكن', 'أنبوبة': 'أنابيب', 'أسطوانة': 'أسطوانات' };
+function qtyUnit(n, unit) {
+  n = Number(n) || 0;
+  const r = n % 100, many = Number.isInteger(n) && r >= 3 && r <= 10;
+  return `${fmt(n)} ${(many && UNIT_MANY[unit]) || unit || ''}`.trim();
+}
+// الكمية × السعر في كشف الحساب: لو السطر ضاق القوس كله بينزل سطر لوحده بدل ما الرقم يتفصل عن «ج.م»
+const qtyPrice = text => `<span class="nw">(${text})</span>`;
 const ITEM_FORMS = ['بند واحد', 'بندين', 'بنود', 'بند'];
 const KIND_FORMS = ['صنف واحد', 'صنفين', 'أصناف', 'صنف', 'مفيش أصناف'], MOVE_FORMS = ['حركة واحدة', 'حركتين', 'حركات', 'حركة', 'مفيش حركات'], INVOICE_FORMS = ['فاتورة واحدة', 'فاتورتين', 'فواتير', 'فاتورة'];
 function azProfile() { try { return JSON.parse(localStorage.getItem('arzaqi_profile_v1') || '{}') || {}; } catch (e) { return {}; } }
@@ -865,7 +877,7 @@ function calculateItems(inv) {
   const rows = (inv.items || []).map(it => { const c = round2((Number(it.qty) || 0) * (Number(it.price) || 0)); total = round2(total + c); return c; });
   return { rows, total, count: rows.length };
 }
-function itemQtyText(it) { return it.unit === 'مقطوعية' && Number(it.qty) === 1 ? 'مقطوعية' : `${fmt(it.qty)} ${it.unit || ''}`.trim(); }
+function itemQtyText(it) { return it.unit === 'مقطوعية' && Number(it.qty) === 1 ? 'مقطوعية' : qtyUnit(it.qty, it.unit); }
 
 /* =========================================================
    العمليات الحسابية
@@ -901,7 +913,7 @@ function helpers(inv) {
     baseRate: old ? avg : now, finishRate: now, avgRate: avg, isOld: old,
     line: (k, label, unit, qty, o = {}) => ({ k, label, unit, qty: r2(qty), price: o.price > 0 ? Number(o.price) : P(k), col: o.col || '', m: o.m !== false, own: o.price > 0, lump: !!o.lump }),
     pts: (label, qty, each, o = {}) => ({ k: 'point', label, unit: o.unit || '', qty: r2(qty), pts: r2(qty * each), stage: o.finish ? 'finish' : 'base', price: o.finish ? now : (old ? avg : now), col: o.col || '', m: true }),
-    dims,
+    dims, pieces: n => countWord(n, ['قطعة واحدة', 'قطعتين', 'قطع', 'قطعة']),
     // مساحة الأرضية أو السقف: طول × عرض، أو مساحة جاهزة
     floor: v => r2(v.shape === 'area' ? v.area : (v.len || 0) * (v.wid || 0)),
     // غرفة كاملة / حائط / مساحة جاهزة: صافي الحوائط بعد خصم الأبواب والشبابيك، ومساحة السقف
@@ -914,7 +926,7 @@ function helpers(inv) {
   };
 }
 const lineCost = l => round2((l.pts != null ? l.pts : l.qty) * l.price);
-const lineQty = l => (l.lump ? '' : `${fmt(l.qty)}${l.unit ? ' ' + l.unit : ''}`);
+const lineQty = l => (l.lump ? '' : qtyUnit(l.qty, l.unit));
 
 function calculateRoom(r, inv, H) {
   H = H || helpers(inv);
@@ -1001,7 +1013,7 @@ function computeInvoice(inv) {
   t.netRemaining = t.grandTotal - (inv.discountAmount || 0) - (inv.paidAmount || 0) + t.materialsDue;
   return t;
 }
-function measureText(m) { return T.measure && m > 0 ? `${fmt(m)} ${T.measure.unit}` : ''; }
+function measureText(m) { return T.measure && m > 0 ? qtyUnit(m, T.measure.unit) : ''; }
 
 /* ---------------- العرض ---------------- */
 function renderModeUI() {
@@ -1072,12 +1084,12 @@ function renderRoomsAndSummary() {
 
   document.getElementById('headerSub').textContent = `${inv.clientName || 'بدون اسم'} · ${inv.date || ''}`;
   if (BD) {
-    document.getElementById('mainPanelBadge').textContent = [T.points ? `${fmt(t.board.points)} نقطة` : '', `${fmt(t.board.total)} ${CUR}`].filter(Boolean).join(' · ');
+    document.getElementById('mainPanelBadge').textContent = [T.points ? qtyUnit(t.board.points, 'نقطة') : '', `${fmt(t.board.total)} ${CUR}`].filter(Boolean).join(' · ');
     document.getElementById('mainPanelLiveSummary').innerHTML = t.board.rows.map(x => `• ${esc(boardName(x.f))}: <strong>${fmt(x.count)}${x.pts != null ? ` (${fmt(x.pts)} ن)` : ''}</strong> = ${fmt(x.cost)} ${CUR}`).join('<br>');
     BD.fields.forEach((f, i) => {
       const h = document.getElementById('bd_' + f.k + '_hint'), x = t.board.rows[i];
       const miss = !f.pts && x.count > 0 && !(x.price > 0);
-      h.textContent = f.pts ? `${f.one} = ${fmt(x.each)} نقطة` : (miss ? '⚠️ اكتب السعر في الخانة اللي تحت' : `${f.one} = ${fmt(x.price)} ${CUR}`);
+      h.textContent = f.pts ? `${f.one} = ${qtyUnit(x.each, 'نقطة')}` : (miss ? '⚠️ اكتب السعر في الخانة اللي تحت' : `${f.one} = ${fmt(x.price)} ${CUR}`);
       h.classList.toggle('warn', miss);
     });
   }
@@ -1131,10 +1143,10 @@ function renderRoomsAndSummary() {
   let html = '<div class="sum-list">';
   if (itemsMode) {
     if (!inv.items.length) html += row('لا توجد بنود بعد', `0 ${CUR}`);
-    inv.items.forEach((it, i) => { html += row(`${esc(it.name)} (${esc(itemQtyText(it))} × ${fmt(it.price)} ${CUR})`, `${fmt(t.itemRows[i])} ${CUR}`); });
+    inv.items.forEach((it, i) => { html += row(`${esc(it.name)} ${qtyPrice(`${esc(itemQtyText(it))} × ${fmt(it.price)} ${CUR}`)}`, `${fmt(t.itemRows[i])} ${CUR}`); });
   } else {
     if (!t.sums.length && !t.extras) html += row('لسه مفيش شغل في الفاتورة', `0 ${CUR}`);
-    t.sums.forEach(s => { html += row(s.lump ? esc(s.label) : `${esc(s.label)} (${fmt(s.q)} ${esc(s.unit)} × ${fmt(s.price)} ${CUR})`, `${fmt(s.cost)} ${CUR}`); });
+    t.sums.forEach(s => { html += row(s.lump ? esc(s.label) : `${esc(s.label)} ${qtyPrice(`${esc(qtyUnit(s.q, s.unit))} × ${fmt(s.price)} ${CUR}`)}`, `${fmt(s.cost)} ${CUR}`); });
     if (t.extras > 0) html += row(`إجمالي ${esc(EXTRAS)}`, `${fmt(t.extras)} ${CUR}`);
   }
   html += row('إجمالي قيمة الأعمال', `${fmt(t.grandTotal)} ${CUR}`, 'bold');
@@ -1154,6 +1166,8 @@ function invoiceMeta(inv, t) {
   if (t.mode === 'items') return countWord(inv.items.length, ITEM_FORMS);
   return [countWord(inv.rooms.length, PL.forms), measureText(t.measure)].filter(Boolean).join(' · ');
 }
+// كل معلومة في الكارت بتفضل على سطر واحد («3 قطع» ما بتتقسمش على سطرين)
+const metaLine = parts => parts.filter(Boolean).map(x => `<span class="nw">${x}</span>`).join(' · ');
 function invoiceCardHTML(inv) {
   const t = computeInvoice(inv);
   const initial = esc((inv.clientName || '؟').replace(/^(أ\.|م\/|د\.)\s*/, '').trim().charAt(0) || '؟');
@@ -1165,8 +1179,8 @@ function invoiceCardHTML(inv) {
       <div class="inv-card" data-id="${esc(inv.id)}">
         <div class="inv-avatar"${t.mode === 'items' ? ' style="background:linear-gradient(135deg,var(--orange-400),var(--orange-600))"' : ''}>${initial}</div>
         <div class="inv-info">
-          <div class="n">${esc(inv.clientName)}${badge}</div>
-          <div class="m">${esc(inv.date || '')}${inv.clientPhone ? ' · <span dir="ltr">' + esc(inv.clientPhone) + '</span>' : ''} · ${invoiceMeta(inv, t)}</div>
+          <div class="n nb"><b>${esc(inv.clientName)}</b>${badge}</div>
+          <div class="m">${metaLine([esc(inv.date || ''), inv.clientPhone && '<span dir="ltr">' + esc(inv.clientPhone) + '</span>'].concat(invoiceMeta(inv, t).split(' · ')))}</div>
         </div>
         ${amt}
         <button type="button" class="card-del" data-del="${esc(inv.id)}" aria-label="حذف الفاتورة" title="حذف الفاتورة">${icon('trash')}</button>
@@ -1357,8 +1371,10 @@ function printFooterHTML() {
     </footer>`;
 }
 // بيانات الصنايعي على المستند: اللي مكتوب في «المزيد» هنا، واللي فاضي بيتاخد من «بياناتي»
+// زي الكهرباء: من غير اسم صنايعي في القسم، عنوان الفاتورة بياخد مكانه — والعنوان الجاهز ما بيغطيش على اسم «بيانات الصنايعي»
 function businessInfo() {
-  return { name: appData.techName, trade: appData.invoiceTitle, phone: appData.techPhone, logo: docLogo() };
+  const me = appData.techName, title = appData.invoiceTitle || DEFAULT_TITLE;
+  return { name: me || title, trade: me ? title : '', titleOnly: !me && title === DEFAULT_TITLE, phone: appData.techPhone, logo: docLogo() };
 }
 
 // أرزقي: الفاتورة الموحدة — نفس أرقام القسم بنفس شكل فاتورة الكهرباء
@@ -1371,8 +1387,8 @@ function wrapInvoice(inv, t) {
   else {
     // سطور كتير (كل قطعة بسعرها): سطر واحد للإجمالي بدل ما الصندوق يتزحم — التفصيل كله في الجدول
     if (t.sums.filter(s => !s.board).length > 6) lines.push([`${esc(PL.all)} (${countWord(inv.rooms.length, PL.forms)})`, round2(t.roomsTotal - t.extras)]);
-    else t.sums.filter(s => !s.board).forEach(s => lines.push([s.lump ? esc(s.label) : `${esc(s.label)} (${fmt(s.q)} ${esc(s.unit)})`, s.cost]));
-    t.sums.filter(s => s.board).forEach(s => lines.push([`${esc(s.label)} (${fmt(s.q)} ${esc(s.unit)})`, s.cost]));
+    else t.sums.filter(s => !s.board).forEach(s => lines.push([s.lump ? esc(s.label) : `${esc(s.label)} (${esc(qtyUnit(s.q, s.unit))})`, s.cost]));
+    t.sums.filter(s => s.board).forEach(s => lines.push([`${esc(s.label)} (${esc(qtyUnit(s.q, s.unit))})`, s.cost]));
     if (t.extras > 0) lines.push([esc(EXTRAS), t.extras]);
   }
   if (t.materialsDue > 0) lines.push(['الخامات (على العميل)', t.materialsDue, '+']);
@@ -1488,7 +1504,7 @@ function buildSinglePageHTML() {
       <tfoot><tr>
         <td colspan="2" style="text-align:right;" ${CE}>${esc(PL.all)}</td>
         ${cols.map(k => `<td class="q" ${CE}>${colSum(k[0], k[2])}</td>`).join('')}
-        ${showMeasure ? `<td ${CE}>${fmt(roomsMeasure)} ${esc(T.measure.unit)}</td>` : ''}
+        ${showMeasure ? `<td ${CE}>${esc(qtyUnit(roomsMeasure, T.measure.unit))}</td>` : ''}
         ${details ? `<td ${CE}>${detailsTotal ? money(detailsTotal) : '-'}</td>` : ''}
         <td class="money" ${CE}>${money(t.roomsTotal)}</td>
       </tr></tfoot>
@@ -1500,8 +1516,8 @@ function buildSinglePageHTML() {
       <thead><tr><th ${CE}>البند</th><th ${CE}>العدد</th>${pts ? `<th ${CE}>النقاط</th>` : ''}<th ${CE}>${pts ? 'سعر النقطة' : 'سعر الوحدة'}</th><th ${CE}>الإجمالي</th></tr></thead>
       <tbody>${t.board.used.map(x => `
         <tr>
-          <td class="room-col" ${CE}>${esc(boardName(x.f))}${x.pts != null ? ` (${esc(x.f.one)} = ${fmt(x.each)} نقطة)` : ''}</td>
-          <td ${CE}>${fmt(x.count)} ${esc(x.f.unit)}</td>
+          <td class="room-col" ${CE}>${esc(boardName(x.f))}${x.pts != null ? ` (${esc(x.f.one)} = ${qtyUnit(x.each, 'نقطة')})` : ''}</td>
+          <td ${CE}>${esc(qtyUnit(x.count, x.f.unit))}</td>
           ${pts ? `<td ${CE}>${x.pts != null ? fmt(x.pts) + ' ن' : '-'}</td>` : ''}
           <td ${CE}>${money(x.price)}</td>
           <td class="money" ${CE}>${money(x.cost)}</td>
@@ -1509,7 +1525,7 @@ function buildSinglePageHTML() {
       <tfoot><tr><td colspan="${pts ? 4 : 3}" style="text-align:right;" ${CE}>إجمالي ${esc(BD.title)}</td><td class="money" ${CE}>${money(t.board.total)}</td></tr></tfoot>
     </table>`;
   }
-  html += notesBox('طريقة الحساب', T.notes(inv, t, H, { fmt, money, esc }));
+  html += notesBox('طريقة الحساب', T.notes(inv, t, H, { fmt, money, esc, qty: qtyUnit }));
   document.getElementById('printSheet').innerHTML = html;
   wrapInvoice(inv, t);
 }
@@ -1665,7 +1681,7 @@ function renderLedger() {
       else if (st.invs.length && round2(st.remaining) === 0) amt = `<div class="cust-amt ok">خالص ✓<small>لا يوجد متبقي</small></div>`;
       else if (st.remaining < 0) amt = `<div class="cust-amt ok">${fmt(-st.remaining)}<small>${CUR} ${st.invs.length ? 'زيادة له' : 'وصلك مقدماً'}</small></div>`;
       else amt = `<div class="cust-amt">0<small>لا توجد حركة</small></div>`;
-      const meta = [c.phone ? `<span dir="ltr">${esc(c.phone)}</span>` : '', countWord(c.entries.length, MOVE_FORMS), st.invs.length ? countWord(st.invs.length, INVOICE_FORMS) : 'بدون فاتورة'].filter(Boolean).join(' · ');
+      const meta = metaLine([c.phone && `<span dir="ltr">${esc(c.phone)}</span>`, countWord(c.entries.length, MOVE_FORMS), st.invs.length ? countWord(st.invs.length, INVOICE_FORMS) : 'بدون فاتورة']);
       return `
         <div class="cust-card" data-id="${esc(c.id)}">
           <div class="inv-avatar">${customerInitial(c.name)}</div>
@@ -1688,8 +1704,8 @@ function renderBackupLine() {
   const days = last ? Math.floor((Date.now() - last) / 86400000) : null;
   if (!customers.length) { el.textContent = ''; return; }
   if (days === null) { el.textContent = '⚠️ لم تأخذ نسخة احتياطية للنوتة بعد — يفضّل تنزيل نسخة للحفاظ على مستحقاتك.'; el.className = 'backup-line warn'; }
-  else if (days >= 7) { el.textContent = `⚠️ آخر نسخة احتياطية منذ ${days} يوم — يفضّل تنزيل نسخة جديدة.`; el.className = 'backup-line warn'; }
-  else { el.textContent = days === 0 ? 'آخر نسخة احتياطية: اليوم ✓' : `آخر نسخة احتياطية منذ ${days} يوم ✓`; el.className = 'backup-line'; }
+  else if (days >= 7) { el.textContent = `⚠️ آخر نسخة احتياطية منذ ${countWord(days, ['يوم واحد', 'يومين', 'أيام', 'يوم'])} — يفضّل تنزيل نسخة جديدة.`; el.className = 'backup-line warn'; }
+  else { el.textContent = days === 0 ? 'آخر نسخة احتياطية: اليوم ✓' : `آخر نسخة احتياطية منذ ${countWord(days, ['يوم واحد', 'يومين', 'أيام', 'يوم'])} ✓`; el.className = 'backup-line'; }
 }
 
 /* ---------- إضافة / تعديل عميل ---------- */
@@ -2132,7 +2148,7 @@ function matSpecText(it) {
   const rule = sizeRule(it.name);
   return rule && rule.suffix && /^\d+(\.\d+)?$/.test(it.spec.trim()) ? `${it.spec.trim()} ${rule.suffix}` : it.spec;
 }
-function matQtyText(it) { return `${fmt(it.qty)} ${it.unit || ''}`.trim(); }
+function matQtyText(it) { return qtyUnit(it.qty, it.unit); }
 function matItemLabel(it) { return [it.name, matSpecText(it), it.brand].filter(Boolean).join(' ') + ` (${matQtyText(it)})`; }
 function matListStats(l) {
   let total = 0, unpriced = 0;
@@ -2164,7 +2180,7 @@ function renderMatLists() {
     return `
       <div class="inv-card" data-id="${esc(l.id)}">
         <div class="inv-avatar" style="background:linear-gradient(135deg,var(--orange-400),var(--orange-600))">${icon('box')}</div>
-        <div class="inv-info"><div class="n">${esc(matListName(l))}</div><div class="m">${esc(fmtDate(l.date))} · ${countWord(st.count, KIND_FORMS)} · ${buyer}</div></div>
+        <div class="inv-info"><div class="n">${esc(matListName(l))}</div><div class="m">${metaLine([esc(fmtDate(l.date)), countWord(st.count, KIND_FORMS), buyer])}</div></div>
         ${amt}
         <button type="button" class="card-del" data-del="${esc(l.id)}" aria-label="حذف الكشف" title="حذف الكشف">${icon('trash')}</button>
       </div>`;

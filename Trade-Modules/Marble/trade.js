@@ -10,8 +10,8 @@ window.AZ_TRADE = {
     stairs: '<path d="M3 20h4.5v-4H12v-4h4.5V8H21V4"/>'
   },
   mode: {
-    name: 'نظام القطع والمقاسات', seg: 'بالمقاسات', badge: 'مقاسات', icon: 'slab',
-    tile: 'فاتورة بالمقاسات', tileSub: 'قطع الرخام + سلالم ووزر',
+    name: 'نظام القطع والمقاسات', seg: 'بالمقاسات', badge: 'مقاس', icon: 'slab',
+    tile: 'فاتورة بالمقاس', tileSub: 'قطع + سلالم ووزر',
     optSub: 'كل قطعة بمقاسها: متر مسطح أو طولي + الحواف وفتحات الحوض والبوتاجاز + درج السلالم والوزر (الحساب المعتاد)',
     hint: 'حساب كل قطعة بالمتر المسطح أو الطولي + الحواف والفتحات + درج السلالم والوزر (النظام المعتاد).'
   },
@@ -38,7 +38,7 @@ window.AZ_TRADE = {
     const n = v.count || 0, one = v.kind === 'sqm' ? H.r2((v.len || 0) * (v.wid || 0)) : v.kind === 'lm' ? v.len || 0 : 1;
     const dims = v.kind === 'sqm' ? H.dims([v.len, v.wid]) : v.kind === 'lm' ? H.dims([v.len]) : '';
     return {
-      dims: dims && n > 1 ? `${dims} · ${n} قطع` : dims,
+      dims: dims && n > 1 ? `${dims} · ${H.pieces(n)}` : dims,
       lines: [
         H.line(v.kind, { sqm: 'رخام وجرانيت بالمتر المسطح', lm: 'رخام وجرانيت بالمتر الطولي', piece: 'رخام وجرانيت بالقطعة' }[v.kind], { sqm: 'م²', lm: 'م.ط', piece: 'قطعة' }[v.kind], one * n, { col: 'q', price: v.own, m: v.kind === 'sqm' }),
         H.line('edge', 'معالجة حواف', 'م', v.edge, { col: 'edge', m: false }),

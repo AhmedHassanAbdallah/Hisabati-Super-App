@@ -123,7 +123,7 @@ body[data-view="app"] .home { display: none; }
   position: relative; overflow: hidden; animation: rise .5s both;
 }
 .resume::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 5px; background: var(--c); }
-.resume img { width: 48px; height: 48px; border-radius: 14px; flex: none; box-shadow: 0 6px 14px color-mix(in srgb, var(--c) 35%, transparent); }
+.resume img { width: 48px; height: 48px; border-radius: 14px; flex: none; box-shadow: 0 6px 14px rgba(249,115,22,.35); }
 .resume-text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.45; }
 .resume-text small { font-size: 12px; color: var(--muted); font-weight: 700; }
 .resume-text strong { font-size: 16px; font-weight: 800; }
@@ -152,7 +152,7 @@ body[data-view="app"] .home { display: none; }
 .trade:not([disabled]):active { transform: scale(.98); }
 .trade-icon {
   width: 56px; height: 56px; border-radius: 17px; overflow: hidden; flex: none; background: var(--navy-900);
-  box-shadow: 0 8px 18px color-mix(in srgb, var(--c) 38%, transparent); margin-bottom: 4px;
+  box-shadow: 0 8px 18px rgba(249,115,22,.38); margin-bottom: 4px;
 }
 .trade-icon img { width: 100%; height: 100%; display: block; }
 .trade-name { font-size: 16px; font-weight: 900; line-height: 1.4; overflow-wrap: anywhere; }
@@ -289,7 +289,7 @@ body[data-view="app"] .home { display: none; }
 .dt { --c: #5c7a77; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow-sm); }
 .dt summary, .dt-sum { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 11px 12px; }
 .dt summary::-webkit-details-marker { display: none; }
-.dt-icon { width: 40px; height: 40px; border-radius: 11px; overflow: hidden; flex: none; background: var(--navy-900); box-shadow: 0 0 0 2px color-mix(in srgb, var(--c) 25%, transparent); display: grid; place-items: center; color: #fff; font-weight: 900; }
+.dt-icon { width: 40px; height: 40px; border-radius: 11px; overflow: hidden; flex: none; background: var(--navy-900); box-shadow: 0 0 0 2px rgba(92,122,119,.25); display: grid; place-items: center; color: #fff; font-weight: 900; }
 .dt-icon img { width: 100%; height: 100%; display: block; }
 .dt-text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.45; }
 .dt-text strong { font-size: 14.5px; font-weight: 800; }
@@ -373,7 +373,7 @@ body[data-view="app"] .home { display: none; }
 .bar-btn svg { width: 18px; height: 18px; }
 .bar-title { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
 .bar-title img { border-radius: 7px; flex: none; }
-.bar-title strong { font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar-title strong { font-size: 15px; font-weight: 800; line-height: 1.25; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .frame-host { position: relative; flex: 1; min-height: 0; background: var(--bg); padding-bottom: var(--safe-b); }
 .frame-host iframe { position: absolute; inset: 0 0 var(--safe-b) 0; width: 100%; height: calc(100% - var(--safe-b)); border: 0; display: block; background: var(--bg); }
 .frame-state { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; background: var(--bg); color: var(--muted); font-weight: 700; line-height: 1.7; }
@@ -412,7 +412,7 @@ body[data-view="app"] .home { display: none; }
   font: inherit; font-weight: 700; font-size: 15px; color: var(--text); background: var(--surface); border: 1.5px solid var(--border);
   border-radius: 13px; padding: 11px 12px; width: 100%; resize: vertical;
 }
-.pf-field input:focus, .pf-field textarea:focus { outline: none; border-color: var(--navy-700); box-shadow: 0 0 0 3px color-mix(in srgb, var(--navy-700) 18%, transparent); }
+.pf-field input:focus, .pf-field textarea:focus { outline: none; border-color: var(--navy-700); box-shadow: 0 0 0 3px rgba(15,118,110,.18); }
 .pf-logo { display: flex; align-items: center; gap: 12px; }
 .pf-logo-prev { width: 84px; height: 84px; border-radius: 18px; flex: none; border: 1.5px dashed var(--border); background: #fff center / contain no-repeat;
   display: grid; place-items: center; color: #81a09d; font-size: 12px; font-weight: 800; text-align: center; }
@@ -496,7 +496,7 @@ body[data-view="app"] .home { display: none; }
 .my-trade:not(.empty)::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 5px; background: var(--c, var(--orange-500)); }
 .my-trade:empty { display: none; }
 .mt-row { display: flex; align-items: center; gap: 12px; }
-.mt-img { width: 52px; height: 52px; border-radius: 15px; flex: none; box-shadow: 0 6px 14px color-mix(in srgb, var(--c, #f17700) 35%, transparent); }
+.mt-img { width: 52px; height: 52px; border-radius: 15px; flex: none; box-shadow: 0 6px 14px rgba(249,115,22,.35); }
 .mt-icon { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; flex: none; background: color-mix(in srgb, var(--orange-500) 14%, transparent); color: var(--orange-500); }
 .mt-icon svg { width: 24px; height: 24px; }
 .my-trade .set-row-t strong { font-size: 17px; }
@@ -561,12 +561,12 @@ body[data-view="app"] .home { display: none; }
 .mt-intro small { font-size: 13.5px; font-weight: 700; color: var(--muted); }
 .pick-btn { width: 100%; min-height: 58px; display: flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 18px;
   background: linear-gradient(135deg, var(--orange-400), var(--orange-600)); color: #fff; font-size: 18px; font-weight: 900;
-  box-shadow: 0 12px 26px color-mix(in srgb, var(--orange-500) 38%, transparent); }
+  box-shadow: 0 12px 26px rgba(249,115,22,.38); }
 .pick-btn svg { width: 22px; height: 22px; }
 .pick-chev { transition: transform .2s ease; }
 .my-trade.open .pick-chev { transform: rotate(180deg); }
 .mt-main { width: 100%; display: flex; align-items: center; gap: 14px; padding: 0; border: 0; background: none; text-align: start; }
-.mt-main .mt-img { width: 60px; height: 60px; border-radius: 18px; box-shadow: 0 10px 22px color-mix(in srgb, var(--c, #0d9488) 35%, transparent); }
+.mt-main .mt-img { width: 60px; height: 60px; border-radius: 18px; box-shadow: 0 10px 22px rgba(249,115,22,.35); }
 .mt-main .set-row-t small { font-size: 12px; font-weight: 800; color: var(--muted); }
 .mt-main .set-row-t strong { font-size: 21px; font-weight: 900; line-height: 1.3; }
 .mt-desc { font-size: 12.5px; font-weight: 600; color: var(--muted); line-height: 1.6; }
@@ -602,12 +602,12 @@ body[data-view="app"] .home { display: none; }
 .sc-ic svg { width: 21px; height: 21px; }
 .sc-t { display: flex; flex-direction: column; min-width: 0; line-height: 1.4; }
 .sc-t strong { font-size: 14.5px; font-weight: 900; }
-.sc-t small { font-size: 11.5px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-t small { font-size: 11.5px; font-weight: 700; color: var(--muted); line-height: 1.45; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 
 /* كارت النسخ الاحتياطي (أخف) */
 .home .cloud-card { margin-top: 22px; border-radius: 22px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); background: var(--surface); }
 .home .home-foot { margin-top: 26px; }
-.btn.primary { background: linear-gradient(135deg, var(--orange-400), var(--orange-600)); color: #fff; box-shadow: 0 8px 18px color-mix(in srgb, var(--orange-500) 30%, transparent); }
+.btn.primary { background: linear-gradient(135deg, var(--orange-400), var(--orange-600)); color: #fff; box-shadow: 0 8px 18px rgba(249,115,22,.30); }
 .btn.navy { background: var(--navy-700); }
 .my-trade::before { display: none !important; }
 .my-trade.set { background: linear-gradient(160deg, color-mix(in srgb, var(--c, #0d9488) 9%, var(--surface)), var(--surface) 65%); }
@@ -615,3 +615,13 @@ body[data-view="app"] .home { display: none; }
 .runner { background: var(--bg); }
 .runner-bar { color: var(--text); background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); }
 .bar-btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); border-radius: 12px; }
+
+/* موبايلات بمتصفح نظام قديم (قبل نسخة 111) مش بتفهم color-mix: ألوان ثابتة بدل ما الخلفية تبقى شفافة */
+@supports not (color: color-mix(in srgb, red 50%, blue)) {
+  .home, .topbar, .runner-bar { background: var(--bg); }
+  .my-trade.pick, .my-trade.set { background: var(--surface); }
+  .drop-item.on, .tp.on { background: var(--surface-2); }
+  .sc:nth-child(1) .sc-ic, .mt-icon, .dv-dua-ic { background: rgba(249,115,22,.14); }
+  .reset-ic { background: rgba(220,38,38,.14); }
+  .set-card.danger { background: var(--surface); }
+}

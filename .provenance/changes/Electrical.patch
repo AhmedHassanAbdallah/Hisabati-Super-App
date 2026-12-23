@@ -75,7 +75,18 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      تصميم وتطوير: أحمد حسن عبدالله
      © 2026 أحمد حسن عبدالله. جميع الحقوق محفوظة.
      يُمنع نسخ أو تعديل أو إعادة نشر هذا التطبيق أو أي جزء منه دون إذن كتابي من المالك.
-@@ -672,17 +669,20 @@
+@@ -272,6 +269,10 @@
+     .inv-info { flex: 1; min-width: 0; }
+     .inv-info .n { font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+     .inv-info .m { font-size: .76rem; color: var(--muted); }
++    .inv-info .n.nb { display: flex; align-items: center; }
++    .inv-info .n.nb b { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: inherit; }
++    .inv-info .n.nb .mode-badge { flex-shrink: 0; }
++    .nw { display: inline-block; max-width: 100%; }
+     .inv-amount { text-align: left; font-weight: 900; color: var(--primary); white-space: nowrap; font-size: .92rem; }
+     .inv-amount small { display: block; font-size: .68rem; color: var(--muted); font-weight: 700; }
+     #appConfirmText { white-space: pre-line; }
+@@ -672,17 +673,20 @@
        * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
      }
    </style>
@@ -98,7 +109,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      </div>
      <button type="button" class="icon-btn" id="themeBtn" onclick="toggleTheme()" aria-label="تبديل الوضع الليلي والفاتح"><i data-icon="moon"></i></button>
    </header>
-@@ -919,9 +919,10 @@
+@@ -919,9 +923,10 @@
          <div class="card-title"><div class="t-ic"><i data-icon="briefcase"></i></div><h2>بياناتك على الفاتورة</h2></div>
          <div class="field"><label for="invoiceTitle">عنوان الفاتورة</label><input type="text" id="invoiceTitle" placeholder="كشف حساب ومستخلص أعمال كهرباء" oninput="saveInvoiceMeta()"></div>
          <div class="row-2 stack-sm">
@@ -110,7 +121,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
          <div class="logo-box">
            <img id="logoThumbImg" class="hidden" src="" alt="اللوجو">
            <div class="ph" id="logoPlaceholder"><i data-icon="image"></i></div>
-@@ -933,7 +934,7 @@
+@@ -933,7 +938,7 @@
            <button type="button" class="btn btn-danger btn-icon hidden" id="removeLogoBtn" onclick="removeLogo()" aria-label="حذف اللوجو"><i data-icon="trash"></i></button>
            <input type="file" id="logoInputFile" accept="image/*" class="hidden" onchange="uploadLogoFile(event)">
          </div>
@@ -119,7 +130,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
        </div>
  
        <h3 class="more-h">الإعدادات</h3>
-@@ -954,7 +955,7 @@
+@@ -954,7 +959,7 @@
  
        <h3 class="more-h">التطبيق وبياناتك</h3>
        <div class="card">
@@ -128,7 +139,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
          <div class="ver-box">
            <span class="dot" id="verDot"></span>
            <div style="flex:1">
-@@ -970,12 +971,6 @@
+@@ -970,12 +975,6 @@
          </div>
        </div>
  
@@ -141,7 +152,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
        <div class="card">
          <div class="card-title"><div class="t-ic"><i data-icon="save"></i></div><h2>النسخ الاحتياطي</h2></div>
          <p class="hint" style="margin:-6px 0 12px">النسخة الكاملة تحفظ كل الفواتير ونوتة العملاء وكشوفات الخامات في ملف واحد، وتسترجعها في أي وقت أو على هاتف آخر.</p>
-@@ -988,7 +983,7 @@
+@@ -988,7 +987,7 @@
  
        <!-- عن المطور -->
        <div class="dev-card">
@@ -150,7 +161,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
          <div class="dev-name">أحمد حسن عبدالله</div>
          <div class="dev-role">مطوّر ومصمّم التطبيق</div>
          <div class="dev-links">
-@@ -999,7 +994,7 @@
+@@ -999,7 +998,7 @@
        </div>
  
        <div class="copyright">
@@ -159,7 +170,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
          © <span id="copyYear">2026</span> <b>أحمد حسن عبدالله</b>. جميع الحقوق محفوظة.<br>
          التصميم والفكرة والكود البرمجي ملكية فكرية خاصة بالمطور، ويُمنع نسخها أو تعديلها أو إعادة نشرها دون إذن كتابي.<br>
          <a href="./privacy.html" style="color:var(--primary)">سياسة الخصوصية</a>
-@@ -1246,7 +1241,8 @@
+@@ -1246,7 +1245,8 @@
    <div class="sheet-head"><h3>الفاتورة والمشاركة</h3><button type="button" class="close-x" onclick="closeOverlay()" aria-label="إغلاق"><i data-icon="x"></i></button></div>
    <div class="menu-list">
      <button type="button" class="action-item" onclick="runAction(() => openSinglePagePreview(false))"><span class="a-ic orange"><i data-icon="eye"></i></span><span>معاينة وتعديل الفاتورة<small>عدّل أي كلمة أو رقم قبل الطباعة</small></span></button>
@@ -169,7 +180,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      <button type="button" class="action-item" onclick="runAction(sendInvoiceWhatsApp)"><span class="a-ic green"><i data-icon="send"></i></span><span>إرسال الفاتورة عبر واتساب</span></button>
      <button type="button" class="action-item" onclick="runAction(copyInvoiceForWhatsApp)"><span class="a-ic"><i data-icon="copy"></i></span><span>نسخ الفاتورة كنص</span></button>
      <button type="button" class="action-item" onclick="runAction(manualSaveToast)"><span class="a-ic green"><i data-icon="check"></i></span><span>حفظ الفاتورة الحالية</span></button>
-@@ -1260,7 +1256,8 @@
+@@ -1260,7 +1260,8 @@
    <div class="preview-toolbar">
      <div class="toolbar-row">
        <button type="button" class="tb-btn close" onclick="closeOverlay()" aria-label="إغلاق"><i data-icon="x"></i></button>
@@ -179,7 +190,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
        <span class="grow"></span>
        <button type="button" class="tb-btn" onclick="adjustPrintSize(1)" aria-label="تكبير الخط">A+</button>
        <button type="button" class="tb-btn" onclick="adjustPrintSize(-1)" aria-label="تصغير الخط">A−</button>
-@@ -1331,18 +1328,18 @@
+@@ -1331,18 +1332,18 @@
  
  <script>
    /* =========================================================
@@ -201,7 +212,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
    if (IN_APP) {
      // روابط واتساب وفيسبوك تفتح في تطبيقاتها، والطباعة عن طريق أندرويد (حفظ PDF أو طابعة)
      window.open = function (u) { try { window.HesabatyApp.openExternal(String(u)); } catch (e) {} return null; };
-@@ -1355,9 +1352,10 @@
+@@ -1355,9 +1356,10 @@
    const BACKUP_KEY = KEY_PREFIX + 'hesabaty_last_backup';
    const MATLISTS_KEY = KEY_PREFIX + 'hesabaty_matlists_v1';
    const DEFAULT_TITLE = 'كشف حساب ومستخلص أعمال كهرباء';
@@ -214,7 +225,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
    const EDITOR_VIEWS = ['pricing', 'rooms', 'summary'];
    // نظام البنود المنفصلة
    const WORK_PRESETS = ['تقفيل لوحة', 'تركيب لوحة', 'سحب خط', 'تأسيس نقطة', 'تركيب نجفة', 'تركيب إسبوتات', 'تركيب سخان', 'تركيب شفاط', 'تغيير بريزة / مفتاح', 'صيانة وكشف أعطال'];
-@@ -1442,7 +1440,7 @@
+@@ -1442,7 +1444,7 @@
      showAppToast(`✔️ العملة: ${c.name} (${c.sym}) — اتطبقت على كل الأسعار`);
    }
  
@@ -223,7 +234,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
    let customers = [];
    let settings = { linePoints: 2, riserPoints: 2, plasterProfilePrice: 0 };
    let currentCustomerId = null;
-@@ -1659,7 +1657,7 @@
+@@ -1659,7 +1661,7 @@
      const order = EDITOR_VIEWS.indexOf(key);
      EDITOR_VIEWS.forEach((v, i) => { const b = document.getElementById('stepBtn-' + v); b.classList.toggle('on', i === order); b.classList.toggle('done', order > i); });
      document.getElementById('headerTitle').textContent = (key === 'rooms' && isItemsMode(getCurrentInvoice())) ? 'بنود الفاتورة' : VIEW_TITLES[key];
@@ -232,7 +243,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      document.getElementById('addRoomFab').classList.toggle('hidden', key !== 'rooms');
      if (isEd) renderEditorBar();
      if (key === 'home') renderHome();
-@@ -1689,6 +1687,7 @@
+@@ -1689,6 +1691,7 @@
          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
          appData.logoData = canvas.toDataURL('image/png');
          appData.showLogo = true;
@@ -240,7 +251,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
          saveToStorage();
          renderLogoUI();
          showAppToast('✔️ تم حفظ اللوجو');
-@@ -1698,6 +1697,14 @@
+@@ -1698,6 +1701,14 @@
      reader.readAsDataURL(file);
      event.target.value = '';
    }
@@ -255,7 +266,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
    function removeLogo() {
      appData.logoData = '';
      appData.showLogo = false;
-@@ -1706,12 +1713,12 @@
+@@ -1706,12 +1717,12 @@
    }
    function renderLogoUI() {
      const img = document.getElementById('logoThumbImg');
@@ -270,7 +281,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      if (has) img.src = appData.logoData;
    }
  
-@@ -1737,14 +1744,14 @@
+@@ -1737,14 +1748,14 @@
    function loadFromParsed(parsed) {
      appData = {
        invoiceTitle: parsed.invoiceTitle || DEFAULT_TITLE,
@@ -287,7 +298,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      normalizeInvoicesMigration();
    }
  
-@@ -1810,7 +1817,10 @@
+@@ -1810,7 +1821,10 @@
      });
      document.getElementById('clientName').addEventListener('focus', e => { if (DEFAULT_CLIENT_RE.test(e.target.value.trim())) e.target.select(); });
      document.getElementById('printSheet').addEventListener('input', () => requestAnimationFrame(fitPreview));
@@ -299,7 +310,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      document.getElementById('verCurrent').textContent = IN_APP ? appVersion() : APP_VERSION;
      document.getElementById('copyYear').textContent = Math.max(2026, new Date().getFullYear());
  
-@@ -1828,24 +1838,35 @@
+@@ -1828,24 +1842,35 @@
      catch (e) { showAppToast('⚠️ تعذر الحفظ: مساحة التخزين ممتلئة'); }
    }
  
@@ -339,7 +350,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
        mainLines: 0,
        mainRisers: 0,
        linePoints: ptsPer(settings.linePoints),
-@@ -1855,7 +1876,8 @@
+@@ -1855,7 +1880,8 @@
        materialsDue: 0,
        rooms: []
      };
@@ -349,7 +360,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      appData.currentId = newInv.id;
      editingRoomIndex = null;
      saveToStorage();
-@@ -1942,7 +1964,6 @@
+@@ -1942,7 +1968,6 @@
      appData.invoiceTitle = document.getElementById('invoiceTitle').value || DEFAULT_TITLE;
      appData.techName = document.getElementById('techName').value;
      appData.techPhone = document.getElementById('techPhone').value;
@@ -357,7 +368,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      inv.clientName = document.getElementById('clientName').value.trim() || 'بدون اسم';
      inv.date = document.getElementById('invoiceDate').value;
      inv.clientPhone = document.getElementById('clientPhone').value.trim();
-@@ -1985,13 +2006,14 @@
+@@ -1985,13 +2010,14 @@
      document.getElementById('extraItemsContainer').appendChild(div);
    }
  
@@ -376,20 +387,89 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      });
      return items;
    }
-@@ -2377,7 +2399,7 @@
+@@ -2011,7 +2037,7 @@
+   function updateRoomLivePreview() {
+     const inv = getCurrentInvoice();
+     const c = calculateRoom(readRoomForm(''), inv);
+-    document.getElementById('roomLivePts').textContent = `إجمالي الغرفة · ${fmt(c.totalPoints)} نقطة`;
++    document.getElementById('roomLivePts').textContent = `إجمالي الغرفة · ${qtyUnit(c.totalPoints, 'نقطة')}`;
+     document.getElementById('roomLiveTotal').textContent = `${fmt(c.totalCost)} ${CUR}`;
+     document.getElementById('profileHint').textContent = `بسعر المتر: ${fmt(inv.profileMeterPrice || 0)} ${CUR}`;
+     const noPlasterPrice = num('roomLedPlaster') > 0 && !(inv.plasterProfilePrice > 0);
+@@ -2141,7 +2167,7 @@
+     const rows = (inv.items || []).map(it => { const c = (Number(it.qty) || 0) * (Number(it.price) || 0); total += c; return c; });
+     return { rows, total, count: rows.length };
+   }
+-  function itemQtyText(it) { return it.unit === 'مقطوعية' && Number(it.qty) === 1 ? 'مقطوعية' : `${fmt(it.qty)} ${it.unit || ''}`.trim(); }
++  function itemQtyText(it) { return it.unit === 'مقطوعية' && Number(it.qty) === 1 ? 'مقطوعية' : qtyUnit(it.qty, it.unit); }
+ 
+   /* =========================================================
+      العمليات الحسابية
+@@ -2318,12 +2344,12 @@
+     const p = t.panel;
+ 
+     document.getElementById('headerSub').textContent = `${inv.clientName || 'بدون اسم'} · ${inv.date || ''}`;
+-    document.getElementById('mainPanelBadge').textContent = `${fmt(p.totalPanelPts)} نقطة · ${fmt(p.totalPanelCost)} ${CUR}`;
++    document.getElementById('mainPanelBadge').textContent = `${qtyUnit(p.totalPanelPts, 'نقطة')} · ${fmt(p.totalPanelCost)} ${CUR}`;
+     document.getElementById('mainPanelLiveSummary').innerHTML =
+       `• خطوط الأتوماتيك: <strong>${fmt(p.linesCount)} (${fmt(p.linesPts)} ن)</strong> = ${fmt(p.linesCost)} ${CUR}<br>` +
+       `• الصواعد الرئيسية: <strong>${fmt(p.risersCount)} (${fmt(p.risersPts)} ن)</strong> = ${fmt(p.risersCost)} ${CUR}`;
+-    document.getElementById('linePtsHint').textContent = `الخط = ${fmt(p.linePtsEach)} نقطة`;
+-    document.getElementById('riserPtsHint').textContent = `الصاعد = ${fmt(p.riserPtsEach)} نقطة`;
++    document.getElementById('linePtsHint').textContent = `الخط = ${qtyUnit(p.linePtsEach, 'نقطة')}`;
++    document.getElementById('riserPtsHint').textContent = `الصاعد = ${qtyUnit(p.riserPtsEach, 'نقطة')}`;
+ 
+     const itemsMode = t.mode === 'items';
+     const badgeCount = itemsMode ? inv.items.length : inv.rooms.length;
+@@ -2364,7 +2390,7 @@
+             <div class="room-top"><span class="room-num">${idx + 1}</span><span class="room-name">${esc(r.name)}</span><span class="room-total">${fmt(c.totalCost)} ${CUR}</span></div>
+             ${chips.length ? `<div class="room-chips">${chips.join('')}</div>` : ''}
+             <div class="room-foot">
+-              <span>نقاط الغرفة: <b>${fmt(c.totalPoints)} نقطة</b></span>
++              <span>نقاط الغرفة: <b>${qtyUnit(c.totalPoints, 'نقطة')}</b></span>
+               <div class="room-actions">
+                 <button type="button" class="btn btn-soft btn-icon" onclick="editRoom(${idx})" aria-label="تعديل">${icon('edit')}</button>
+                 <button type="button" class="btn btn-danger btn-icon" onclick="deleteRoom(${idx})" aria-label="حذف">${icon('trash')}</button>
+@@ -2377,7 +2403,7 @@
      document.getElementById('heroL1').textContent = itemsMode ? 'عدد البنود' : 'إجمالي النقاط';
      document.getElementById('heroL2').textContent = itemsMode ? 'إجمالي البنود' : 'حساب النقاط';
      document.getElementById('heroL3').textContent = itemsMode ? 'المدفوع' : 'بروفايل وإضافي';
 -    document.getElementById('topTotalPoints').textContent = itemsMode ? `${inv.items.length} بند` : `${fmt(t.allPointsCount)} نقطة`;
-+    document.getElementById('topTotalPoints').textContent = itemsMode ? countWord(inv.items.length, ITEM_FORMS) : `${fmt(t.allPointsCount)} نقطة`;
++    document.getElementById('topTotalPoints').textContent = itemsMode ? countWord(inv.items.length, ITEM_FORMS) : qtyUnit(t.allPointsCount, 'نقطة');
      document.getElementById('topPointsCost').textContent = `${fmt(itemsMode ? t.itemsTotal : t.pointsCostTotal)} ${CUR}`;
      document.getElementById('topExtrasCost').textContent = `${fmt(itemsMode ? (inv.paidAmount || 0) : t.profileAndExtrasTotal)} ${CUR}`;
      document.getElementById('topNetRequired').textContent = fmt(t.netRemaining);
-@@ -2410,8 +2432,20 @@
+@@ -2387,12 +2413,12 @@
+     let html = '<div class="sum-list">';
+     if (itemsMode) {
+       if (!inv.items.length) html += row('لا توجد بنود بعد', `0 ${CUR}`);
+-      inv.items.forEach((it, i) => { html += row(`${esc(it.name)} (${esc(itemQtyText(it))} × ${fmt(it.price)} ${CUR})`, `${fmt(t.itemRows[i])} ${CUR}`); });
++      inv.items.forEach((it, i) => { html += row(`${esc(it.name)} ${qtyPrice(`${esc(itemQtyText(it))} × ${fmt(it.price)} ${CUR}`)}`, `${fmt(t.itemRows[i])} ${CUR}`); });
+     } else if (inv.systemType === 'old') {
+-      html += row(`نقاط البرايز والخطوط والصواعد (${fmt(t.totalBasePtsAll)} ن × ${fmt(t.avgRate)} ${CUR})`, `${fmt(t.totalBaseCostAll)} ${CUR}`);
+-      html += row(`نقاط الإسبوتات وشريط الليد (${fmt(t.sumFinishPts)} ن × ${fmt(inv.newPointPrice || 0)} ${CUR})`, `${fmt(t.sumFinishCost)} ${CUR}`);
++      html += row(`نقاط البرايز والخطوط والصواعد ${qtyPrice(`${fmt(t.totalBasePtsAll)} ن × ${fmt(t.avgRate)} ${CUR}`)}`, `${fmt(t.totalBaseCostAll)} ${CUR}`);
++      html += row(`نقاط الإسبوتات وشريط الليد ${qtyPrice(`${fmt(t.sumFinishPts)} ن × ${fmt(inv.newPointPrice || 0)} ${CUR}`)}`, `${fmt(t.sumFinishCost)} ${CUR}`);
+     } else {
+-      html += row(`إجمالي حساب النقاط (${fmt(t.allPointsCount)} ن × ${fmt(inv.newPointPrice || 0)} ${CUR})`, `${fmt(t.pointsCostTotal)} ${CUR}`);
++      html += row(`إجمالي حساب النقاط ${qtyPrice(`${fmt(t.allPointsCount)} ن × ${fmt(inv.newPointPrice || 0)} ${CUR}`)}`, `${fmt(t.pointsCostTotal)} ${CUR}`);
+     }
+     if (!itemsMode && t.sumProfileCost > 0) html += row(`إجمالي الليد بروفايل (${fmt(t.sumProfileMeters)} م)`, `${fmt(t.sumProfileCost)} ${CUR}`);
+     if (!itemsMode && t.sumPlasterCost > 0) html += row(`إجمالي ليد بروفايل على المحارة (${fmt(t.sumPlasterMeters)} م)`, `${fmt(t.sumPlasterCost)} ${CUR}`);
+@@ -2410,9 +2436,32 @@
      if (currentView === 'home') renderHome();
    }
  
 +  // العدد مع اسمه: غرفة واحدة / غرفتين / 5 غرف / 12 غرفة
++  // الرقم مع وحدته: 3 نقاط / 12 نقطة / 36.5 نقطة (اللي مالوش جمع هنا بيتكتب زي ما هو: 5 متر)
++  const UNIT_MANY = { 'نقطة': 'نقاط', 'خط': 'خطوط', 'صاعد': 'صواعد', 'قطعة': 'قطع', 'لفة': 'لفات', 'علبة': 'علب', 'كرتونة': 'كراتين' };
++  function qtyUnit(n, unit) {
++    n = Number(n) || 0;
++    const r = n % 100, many = Number.isInteger(n) && r >= 3 && r <= 10;
++    return `${fmt(n)} ${(many && UNIT_MANY[unit]) || unit || ''}`.trim();
++  }
++  // الكمية × السعر في كشف الحساب: لو السطر ضاق القوس كله بينزل سطر لوحده بدل ما الرقم يتفصل عن «ج.م»
++  const qtyPrice = text => `<span class="nw">(${text})</span>`;
 +  const ITEM_FORMS = ['بند واحد', 'بندين', 'بنود', 'بند'], KIND_FORMS = ['صنف واحد', 'صنفين', 'أصناف', 'صنف', 'مفيش أصناف'];
 +  const MOVE_FORMS = ['حركة واحدة', 'حركتين', 'حركات', 'حركة', 'مفيش حركات'], INVOICE_FORMS = ['فاتورة واحدة', 'فاتورتين', 'فواتير', 'فاتورة'];
 +  function countWord(n, forms) {
@@ -402,12 +482,27 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
 +  }
    function invoiceMeta(inv, t) {
 -    return t.mode === 'items' ? `${inv.items.length} بند` : `${inv.rooms.length} غرف · ${fmt(t.allPointsCount)} نقطة`;
+-  }
 +    return t.mode === 'items' ? countWord(inv.items.length, ITEM_FORMS)
-+                              : `${countWord(inv.rooms.length, ['غرفة واحدة', 'غرفتين', 'غرف', 'غرفة'])} · ${fmt(t.allPointsCount)} نقطة`;
-   }
++                              : `${countWord(inv.rooms.length, ['غرفة واحدة', 'غرفتين', 'غرف', 'غرفة'])} · ${qtyUnit(t.allPointsCount, 'نقطة')}`;
++  }
++  // كل معلومة في الكارت بتفضل على سطر واحد («3 قطع» ما بتتقسمش على سطرين)
++  const metaLine = parts => parts.filter(Boolean).map(x => `<span class="nw">${x}</span>`).join(' · ');
    function invoiceCardHTML(inv) {
      const t = computeInvoice(inv);
-@@ -2440,9 +2474,9 @@
+     const initial = esc((inv.clientName || '؟').replace(/^(أ\.|م\/|د\.)\s*/, '').trim().charAt(0) || '؟');
+@@ -2424,8 +2473,8 @@
+         <div class="inv-card" data-id="${esc(inv.id)}">
+           <div class="inv-avatar"${t.mode === 'items' ? ' style="background:linear-gradient(135deg,var(--orange-400),var(--orange-600))"' : ''}>${initial}</div>
+           <div class="inv-info">
+-            <div class="n">${esc(inv.clientName)}${badge}</div>
+-            <div class="m">${esc(inv.date || '')}${inv.clientPhone ? ' · <span dir="ltr">' + esc(inv.clientPhone) + '</span>' : ''} · ${invoiceMeta(inv, t)}</div>
++            <div class="n nb"><b>${esc(inv.clientName)}</b>${badge}</div>
++            <div class="m">${metaLine([esc(inv.date || ''), inv.clientPhone && '<span dir="ltr">' + esc(inv.clientPhone) + '</span>'].concat(invoiceMeta(inv, t).split(' · ')))}</div>
+           </div>
+           ${amt}
+           <button type="button" class="card-del" data-del="${esc(inv.id)}" aria-label="حذف الفاتورة" title="حذف الفاتورة">${icon('trash')}</button>
+@@ -2440,9 +2489,9 @@
      const q = (document.getElementById('invoiceSearch').value || '').trim();
      const box = document.getElementById('invoiceList');
      document.querySelectorAll('#invFilter .chip').forEach(b => b.classList.toggle('on', b.dataset.f === invFilter));
@@ -419,7 +514,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
        if (q && !((inv.clientName || '').includes(q) || (inv.clientPhone || '').includes(q) || (inv.clientAddress || '').includes(q))) return false;
        if (invFilter === 'points') return !isItemsMode(inv);
        if (invFilter === 'items') return isItemsMode(inv);
-@@ -2479,15 +2513,15 @@
+@@ -2479,15 +2528,15 @@
    function renderHome() {
      const tot = ledgerTotals();
      const now = new Date();
@@ -438,7 +533,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      if (!recent.length) { box.innerHTML = `<div class="home-empty">لسه مفيش فواتير. ابدأ بزرار <b>(+)</b> اللي تحت.</div>`; return; }
      box.innerHTML = recent.map(invoiceCardHTML).join('');
      bindInvoiceCards(box);
-@@ -2550,14 +2584,14 @@
+@@ -2550,14 +2599,14 @@
      applyPrintVariables();
      fitPreview();
    }
@@ -459,7 +554,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
    }
    function toggleEditHighlights() {
      const on = document.getElementById('printSheet').classList.toggle('show-edit-borders');
-@@ -2600,7 +2634,7 @@
+@@ -2600,7 +2649,7 @@
            <div class="inv-logo" id="previewLogoContainer" style="display:${showLogo ? 'grid' : 'none'};"><img src="${appData.logoData || ''}" alt="Logo"></div>
            <div style="min-width:0">
              <h1 ${CE}>${esc(title)}</h1>
@@ -468,7 +563,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
              ${appData.techPhone ? `<p ${CE}>هاتف: <b dir="ltr">${esc(appData.techPhone)}</b></p>` : ''}
            </div>
          </div>
-@@ -2615,12 +2649,40 @@
+@@ -2615,12 +2664,40 @@
    function printFooterHTML() {
      return `
        <footer class="inv-foot">
@@ -491,7 +586,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
 +      if (inv.systemType === 'old') {
 +        lines.push([`نقاط التأسيس واللوحة والصواعد (${fmt(t.totalBasePtsAll)} ن)`, t.totalBaseCostAll]);
 +        lines.push([`نقاط الإسبوتات وشريط الليد (${fmt(t.sumFinishPts)} ن)`, t.sumFinishCost]);
-+      } else lines.push([`مصنعية النقاط (${fmt(t.allPointsCount)} نقطة)`, t.pointsCostTotal]);
++      } else lines.push([`مصنعية النقاط (${qtyUnit(t.allPointsCount, 'نقطة')})`, t.pointsCostTotal]);
 +      if (t.sumProfileCost > 0) lines.push([`الليد بروفايل (${fmt(t.sumProfileMeters)} م)`, t.sumProfileCost]);
 +      if (t.sumPlasterCost > 0) lines.push([`بروفايل المحارة (${fmt(t.sumPlasterMeters)} م)`, t.sumPlasterCost]);
 +      if (t.sumExtrasCost > 0) lines.push(['البنود الإضافية', t.sumExtrasCost]);
@@ -511,7 +606,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
    function buildItemsInvoiceHTML(inv) {
      autoFitTypographyForRoomCount(Math.round(inv.items.length * 0.8));
      const t = computeInvoice(inv);
-@@ -2648,7 +2710,7 @@
+@@ -2648,7 +2725,7 @@
          </tr></thead>
          <tbody>${rows || '<tr><td colspan="5">لا توجد بنود مضافة</td></tr>'}</tbody>
          <tfoot><tr>
@@ -520,7 +615,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
            <td class="money" ${CE}>${money(t.itemsTotal)}</td>
          </tr></tfoot>
        </table>
-@@ -2669,7 +2731,7 @@
+@@ -2669,7 +2746,7 @@
          </div>
          <div class="inv-totals">
            <table class="p-totals-table">
@@ -529,7 +624,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
              <tr class="sub"><td ${CE}>إجمالي قيمة الأعمال المستحقة</td><td ${CE}>${money(t.grandTotal)}</td></tr>
              ${inv.discountAmount > 0 ? `<tr class="minus"><td ${CE}>الخصم</td><td ${CE}>- ${money(inv.discountAmount)}</td></tr>` : ''}
              ${inv.paidAmount > 0 ? `<tr class="paid"><td ${CE}>المدفوع تحت الحساب</td><td ${CE}>- ${money(inv.paidAmount)}</td></tr>` : ''}
-@@ -2679,6 +2741,7 @@
+@@ -2679,6 +2756,7 @@
          </div>
        </div>
        ${printFooterHTML()}`;
@@ -537,7 +632,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
    }
  
    function buildSinglePageHTML() {
-@@ -2739,7 +2802,7 @@
+@@ -2739,7 +2817,7 @@
            <div class="inv-logo" id="previewLogoContainer" style="display:${showLogo ? 'grid' : 'none'};"><img src="${appData.logoData || ''}" alt="Logo"></div>
            <div style="min-width:0">
              <h1 ${ce}>${esc(appData.invoiceTitle || DEFAULT_TITLE)}</h1>
@@ -546,7 +641,45 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
              ${appData.techPhone ? `<p ${ce}>هاتف: <b dir="ltr">${esc(appData.techPhone)}</b></p>` : ''}
            </div>
          </div>
-@@ -2849,12 +2912,14 @@
+@@ -2772,7 +2850,7 @@
+           <td ${ce}>${fmt(t.totSockets)}<span class="pts">(${fmt(t.totSockets)} ن)</span></td>
+           <td ${ce}>${fmt(t.totSpots)}<span class="pts">(${fmt(t.totSpotsPts)} ن)</span></td>
+           <td ${ce}>${fmt(t.totStrip)} م<span class="pts">(${fmt(t.totStripPts)} ن)</span></td>
+-          <td ${ce}>${fmt(t.sumRoomsTotalPts)} نقطة</td>
++          <td ${ce}>${qtyUnit(t.sumRoomsTotalPts, 'نقطة')}</td>
+           <td ${ce}>${money(t.profileAndExtrasTotal)}</td>
+           <td class="money" ${ce}>${money(t.sumRoomsTotalCost)}</td>
+         </tr></tfoot>
+@@ -2789,15 +2867,15 @@
+         </tr></thead>
+         <tbody>
+           <tr>
+-            <td class="room-col" ${ce}>خطوط اللوحة الأتوماتيك (الخط = ${fmt(p.linePtsEach)} نقطة)</td>
+-            <td ${ce}>${p.linesCount ? `${fmt(p.linesCount)} خط` : '-'}</td>
++            <td class="room-col" ${ce}>خطوط اللوحة الأتوماتيك (الخط = ${qtyUnit(p.linePtsEach, 'نقطة')})</td>
++            <td ${ce}>${p.linesCount ? qtyUnit(p.linesCount, 'خط') : '-'}</td>
+             <td ${ce}>${fmt(p.linesPts)} ن</td>
+             <td ${ce}>${money(p.rateUsed)}</td>
+             <td class="money" ${ce}>${money(p.linesCost)}</td>
+           </tr>
+           <tr>
+-            <td class="room-col" ${ce}>الصواعد الرئيسية للشقة (الصاعد = ${fmt(p.riserPtsEach)} نقطة)</td>
+-            <td ${ce}>${p.risersCount ? `${fmt(p.risersCount)} صاعد` : '-'}</td>
++            <td class="room-col" ${ce}>الصواعد الرئيسية للشقة (الصاعد = ${qtyUnit(p.riserPtsEach, 'نقطة')})</td>
++            <td ${ce}>${p.risersCount ? qtyUnit(p.risersCount, 'صاعد') : '-'}</td>
+             <td ${ce}>${fmt(p.risersPts)} ن</td>
+             <td ${ce}>${money(p.rateUsed)}</td>
+             <td class="money" ${ce}>${money(p.risersCost)}</td>
+@@ -2818,7 +2896,7 @@
+           <h4>طريقة حساب النقاط</h4>
+           <ul>
+             <li>البريزة أو المفتاح = 1 نقطة.</li>
+-            <li>خط الأتوماتيك = ${fmt(p.linePtsEach)} نقطة · الصاعد الرئيسي = ${fmt(p.riserPtsEach)} نقطة.</li>
++            <li>خط الأتوماتيك = ${qtyUnit(p.linePtsEach, 'نقطة')} · الصاعد الرئيسي = ${qtyUnit(p.riserPtsEach, 'نقطة')}.</li>
+             <li>الإسبوت = ½ نقطة · متر شريط الليد = ½ نقطة.</li>
+             ${isOld ? `<li>النظام القديم: (${fmt(t.totalBasePtsAll)} ن) تأسيس ولوحة وصواعد بمتوسط السعر (${money(avgRate)})، و(${fmt(t.sumFinishPts)} ن) إسبوتات وشريط ليد بالسعر الحالي (${money(inv.newPointPrice)}).</li>` : ''}
+           </ul>
+@@ -2849,12 +2927,14 @@
        </div>
  
        <footer class="inv-foot">
@@ -563,12 +696,12 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      buildSinglePageHTML();
      printJobName = 'فاتورة ' + (getCurrentInvoice().clientName || '');
      openOverlay('preview');
-@@ -3001,17 +3066,19 @@
+@@ -3001,17 +3081,19 @@
          else if (st.invs.length && round2(st.remaining) === 0) amt = `<div class="cust-amt ok">خالص ✓<small>لا يوجد متبقي</small></div>`;
          else if (st.remaining < 0) amt = `<div class="cust-amt ok">${fmt(-st.remaining)}<small>${CUR} ${st.invs.length ? 'زيادة له' : 'وصلك مقدماً'}</small></div>`;
          else amt = `<div class="cust-amt">0<small>لا توجد حركة</small></div>`;
 -        const meta = [c.phone ? `<span dir="ltr">${esc(c.phone)}</span>` : '', `${c.entries.length} حركة`, st.invs.length ? `${st.invs.length} فاتورة` : 'بدون فاتورة'].filter(Boolean).join(' · ');
-+        const meta = [c.phone ? `<span dir="ltr">${esc(c.phone)}</span>` : '', countWord(c.entries.length, MOVE_FORMS), st.invs.length ? countWord(st.invs.length, INVOICE_FORMS) : 'بدون فاتورة'].filter(Boolean).join(' · ');
++        const meta = metaLine([c.phone && `<span dir="ltr">${esc(c.phone)}</span>`, countWord(c.entries.length, MOVE_FORMS), st.invs.length ? countWord(st.invs.length, INVOICE_FORMS) : 'بدون فاتورة']);
          return `
            <div class="cust-card" data-id="${esc(c.id)}">
              <div class="inv-avatar">${customerInitial(c.name)}</div>
@@ -584,7 +717,18 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      }
      renderBackupLine();
    }
-@@ -3058,7 +3125,7 @@
+@@ -3022,8 +3104,8 @@
+     const days = last ? Math.floor((Date.now() - last) / 86400000) : null;
+     if (!customers.length) { el.textContent = ''; return; }
+     if (days === null) { el.textContent = '⚠️ لم تأخذ نسخة احتياطية للنوتة بعد — يفضّل تنزيل نسخة للحفاظ على مستحقاتك.'; el.className = 'backup-line warn'; }
+-    else if (days >= 7) { el.textContent = `⚠️ آخر نسخة احتياطية منذ ${days} يوم — يفضّل تنزيل نسخة جديدة.`; el.className = 'backup-line warn'; }
+-    else { el.textContent = days === 0 ? 'آخر نسخة احتياطية: اليوم ✓' : `آخر نسخة احتياطية منذ ${days} يوم ✓`; el.className = 'backup-line'; }
++    else if (days >= 7) { el.textContent = `⚠️ آخر نسخة احتياطية منذ ${countWord(days, ['يوم واحد', 'يومين', 'أيام', 'يوم'])} — يفضّل تنزيل نسخة جديدة.`; el.className = 'backup-line warn'; }
++    else { el.textContent = days === 0 ? 'آخر نسخة احتياطية: اليوم ✓' : `آخر نسخة احتياطية منذ ${countWord(days, ['يوم واحد', 'يومين', 'أيام', 'يوم'])} ✓`; el.className = 'backup-line'; }
+   }
+ 
+   /* ---------- إضافة / تعديل عميل ---------- */
+@@ -3058,7 +3140,7 @@
    function deleteCustomer(id) {
      const c = getCustomer(id);
      if (!c) return;
@@ -593,7 +737,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
        customers = customers.filter(x => x.id !== id);
        closeAllThen(() => { afterLedgerChange(); showAppToast('تم حذف العميل من النوتة'); });
      });
-@@ -3113,6 +3180,8 @@
+@@ -3113,6 +3195,8 @@
        </section>`;
  
      if (c.note) html += `<div class="note" style="margin-bottom:14px"><strong>ملاحظات:</strong> ${esc(c.note)}</div>`;
@@ -602,7 +746,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
  
      // صفحتان منفصلتان: حساب الشغل / حساب الخامات
      html += `
-@@ -3156,7 +3225,7 @@
+@@ -3156,7 +3240,7 @@
      html += '</div>';
  
      // الفواتير المرتبطة
@@ -611,7 +755,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      html += `<div class="card"><div class="card-title"><div class="t-ic">${icon('link')}</div><h2>فواتير العميل</h2><span class="tag">${st.invs.length}</span></div>`;
      if (!st.invs.length) html += `<p class="hint" style="margin:-4px 0 12px">لا توجد فاتورة مرتبطة بهذا العميل بعد. عند الربط يظهر صافي المدفوع في الفاتورة تلقائياً.</p>`;
      st.invs.slice().reverse().forEach(inv => {
-@@ -3367,7 +3436,7 @@
+@@ -3367,7 +3451,7 @@
      const money = v => `${fmt(v)} ${CUR}`;
      const line = '--------------------------------\n';
      let text = `*📒 كشف حساب العميل: ${c.name}*\n`;
@@ -620,7 +764,16 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      text += `*تاريخ الكشف:* ${fmtDate(todayISO())}\n` + line;
      const byDate = (a, b) => (a.date || '').localeCompare(b.date || '') || (a.createdAt - b.createdAt);
      const pays = c.entries.filter(e => e.kind === 'payment').sort(byDate);
-@@ -3491,11 +3560,11 @@
+@@ -3463,7 +3547,7 @@
+     if (!it.spec) return '';
+     return isWireName(it.name) && /^\d+(\.\d+)?$/.test(it.spec.trim()) ? `${it.spec.trim()} مم` : it.spec;
+   }
+-  function matQtyText(it) { return `${fmt(it.qty)} ${it.unit || ''}`.trim(); }
++  function matQtyText(it) { return qtyUnit(it.qty, it.unit); }
+   function matItemLabel(it) { return [it.name, matSpecText(it), it.brand].filter(Boolean).join(' ') + ` (${matQtyText(it)})`; }
+   function matListStats(l) {
+     let total = 0, unpriced = 0;
+@@ -3491,11 +3575,11 @@
      box.innerHTML = items.map(l => {
        const st = matListStats(l);
        const buyer = l.buyer ? BUYER_LABEL[l.buyer] : 'لم يحدد مين هيشتري';
@@ -630,11 +783,11 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
          <div class="inv-card" data-id="${esc(l.id)}">
            <div class="inv-avatar" style="background:linear-gradient(135deg,var(--orange-400),var(--orange-600))">${icon('box')}</div>
 -          <div class="inv-info"><div class="n">${esc(matListName(l))}</div><div class="m">${esc(fmtDate(l.date))} · ${st.count} صنف · ${buyer}</div></div>
-+          <div class="inv-info"><div class="n">${esc(matListName(l))}</div><div class="m">${esc(fmtDate(l.date))} · ${countWord(st.count, KIND_FORMS)} · ${buyer}</div></div>
++          <div class="inv-info"><div class="n">${esc(matListName(l))}</div><div class="m">${metaLine([esc(fmtDate(l.date)), countWord(st.count, KIND_FORMS), buyer])}</div></div>
            ${amt}
            <button type="button" class="card-del" data-del="${esc(l.id)}" aria-label="حذف الكشف" title="حذف الكشف">${icon('trash')}</button>
          </div>`;
-@@ -3614,7 +3683,7 @@
+@@ -3614,7 +3698,7 @@
      const l = curMatList();
      if (!l) return;
      const me = l.buyer === 'me';
@@ -643,7 +796,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      const box = document.getElementById('mlItems');
      if (!l.items.length) {
        box.innerHTML = `<p class="hint" style="text-align:center;margin:4px 0 0">لم تضف أي خامة بعد. اضغط «إضافة خامة» واكتب الخامة والعدد والماركة.</p>`;
-@@ -3644,11 +3713,11 @@
+@@ -3644,11 +3728,11 @@
      const st = matListStats(l);
      const c = l.customerId ? getCustomer(l.customerId) : null;
      let html = `<div class="card"><div class="card-title"><div class="t-ic orange">${icon('calc')}</div><h2>ثمن الخامات</h2></div>
@@ -658,7 +811,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      } else {
        html += `<div class="warn-box">علشان الخامات تتسجل في النوتة تلقائياً لازم تربط الكشف بعميل.<button type="button" class="btn btn-accent btn-sm" style="width:100%;margin-top:8px" onclick="openPickCustomer('matlist')">${icon('book')} ربط الكشف بعميل من النوتة</button></div>`;
      }
-@@ -3742,7 +3811,7 @@
+@@ -3742,7 +3826,7 @@
      const q = (document.getElementById('pickSearch').value || '').trim();
      const list = customers.filter(c => !q || c.name.includes(q) || c.phone.includes(q));
      const newName = q || (l ? l.clientName.trim() : '');
@@ -667,7 +820,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      if (newName && !customers.some(c => c.name.trim() === newName)) html += `<button type="button" data-new="${esc(newName)}"><span class="s-av add">${icon('plus')}</span><span>إضافة «${esc(newName)}» كعميل جديد في النوتة<small>وربط الكشف بيه</small></span></button>`;
      if (!html) html = `<p class="hint" style="padding:14px;text-align:center">النوتة فاضية. اكتب اسم العميل في البحث لإضافته.</p>`;
      const box = document.getElementById('pickList');
-@@ -3926,7 +3995,7 @@
+@@ -3926,7 +4010,7 @@
          <div class="inv-side">${notes}${sign}</div>
          <div class="inv-totals">
            <table class="p-totals-table">
@@ -676,7 +829,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
              <tr class="sub"><td ${CE}>إجمالي ثمن الخامات</td><td ${CE}>${money(st.total)}</td></tr>
            </table>
            <div class="inv-net"><span ${CE}>إجمالي الخامات</span><strong ${CE}>${money(st.total)}</strong></div>
-@@ -3956,7 +4025,12 @@
+@@ -3956,7 +4040,12 @@
      const l = curMatList();
      if (!l) return;
      if (!l.items.length) { showAppToast('⚠️ ضيف الخامات الأول قبل الطباعة'); return; }
@@ -690,7 +843,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      printJobName = 'كشف خامات ' + matListName(l);
      openOverlay('preview');
      const modal = document.getElementById('printPreviewModal');
-@@ -3970,7 +4044,7 @@
+@@ -3970,7 +4059,7 @@
      const st = matListStats(l);
      const line = '--------------------------------\n';
      let text = `*📋 كشف الخامات المطلوبة*\n`;
@@ -699,7 +852,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      text += `*العميل:* ${matListName(l)} | *التاريخ:* ${fmtDate(l.date)}\n`;
      if (l.clientAddress) text += `*العنوان:* ${l.clientAddress}\n`;
      if (l.title) text += `*ملاحظة:* ${l.title}\n`;
-@@ -4006,7 +4080,7 @@
+@@ -4006,7 +4095,7 @@
      const t = computeInvoice(inv);
      const p = t.panel;
      let text = `*⚡ ${appData.invoiceTitle || 'كشف حساب أعمال كهرباء'}*\n`;
@@ -708,7 +861,16 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      text += `*العميل:* ${inv.clientName} | *التاريخ:* ${inv.date || '-'}\n`;
      if (inv.clientPhone) text += `*هاتف العميل:* ${inv.clientPhone}\n`;
      if (inv.clientAddress) text += `*العنوان:* ${inv.clientAddress}\n`;
-@@ -4060,8 +4134,11 @@
+@@ -4035,7 +4124,7 @@
+       if (p.linesCount) text += `- خطوط اللوحة: ${fmt(p.linesCount)} (${fmt(p.linesPts)} ن) = ${fmt(p.linesCost)} ${CUR}\n`;
+       if (p.risersCount) text += `- الصواعد: ${fmt(p.risersCount)} (${fmt(p.risersPts)} ن) = ${fmt(p.risersCost)} ${CUR}\n`;
+     }
+-    text += `--------------------------------\n*إجمالي عدد النقاط الكلي:* ${fmt(t.allPointsCount)} نقطة\n*إجمالي الحساب الكلي:* ${fmt(t.grandTotal)} ${CUR}\n`;
++    text += `--------------------------------\n*إجمالي عدد النقاط الكلي:* ${qtyUnit(t.allPointsCount, 'نقطة')}\n*إجمالي الحساب الكلي:* ${fmt(t.grandTotal)} ${CUR}\n`;
+     if (inv.discountAmount > 0) text += `*الخصم:* ${fmt(inv.discountAmount)} ${CUR}\n`;
+     if (inv.paidAmount > 0) text += `*المدفوع:* ${fmt(inv.paidAmount)} ${CUR}\n`;
+     if (t.materialsDue > 0) text += `*خامات مستحقة على العميل:* ${fmt(t.materialsDue)} ${CUR}\n`;
+@@ -4060,8 +4149,11 @@
      else copyFallback();
    }
  
@@ -721,7 +883,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
    }
  
    /* ---------------- النسخ الاحتياطي ---------------- */
-@@ -4087,7 +4164,7 @@
+@@ -4087,7 +4179,7 @@
    function exportBackupJSON() {
      syncLinkedInvoices();
      downloadJSON(Object.assign({}, appData, { app: 'hesabaty', backupVersion: 3, exportedAt: new Date().toISOString(), customers, settings, matLists }),
@@ -730,7 +892,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      showAppToast('✔️ تم تنزيل النسخة الكاملة (الفواتير + النوتة + كشوفات الخامات)');
    }
    // نسخة النوتة فقط
-@@ -4195,11 +4272,13 @@
+@@ -4195,11 +4287,13 @@
        applyBtn.classList.toggle('hidden', !appUpdate);
        dot.classList.toggle('warn', !!appUpdate);
        rollBtn.classList.add('hidden');
@@ -745,7 +907,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
        return;
      }
      if (IS_BETA) {
-@@ -4390,7 +4469,7 @@
+@@ -4390,7 +4484,7 @@
      if (state === 'start') txt.textContent = 'بيبدأ التحميل...';
      else if (state === 'progress') txt.textContent = `جاري التحميل ${Math.round(pct)}%`;
      else if (state === 'install') { txt.textContent = 'تم التحميل ✓ — اضغط «تثبيت» في الشاشة اللي ظهرت'; btn.disabled = false; btn.innerHTML = `${icon('download')} تثبيت التحديث`; }
@@ -754,7 +916,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      else if (state === 'failed') { txt.textContent = 'التحميل وقف — تأكد من الإنترنت وجرب تاني'; btn.disabled = false; }
    };
    // يستدعيها التطبيق كل ما ترجع له
-@@ -4398,7 +4477,6 @@
+@@ -4398,7 +4492,6 @@
  
    function initServiceWorker() {
      if (IN_APP) { console.info('HESABATY_READY ' + APP_VERSION + ' app=' + appVersion()); setTimeout(() => checkAppUpdate(false), 1500); renderUpdateUI(); return; }
@@ -762,7 +924,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
      if (IS_BETA || !('serviceWorker' in navigator)) { renderUpdateUI(); return; }
      navigator.serviceWorker.addEventListener('message', e => {
        if (e.data && e.data.type === 'VERSION_AVAILABLE') evaluateUpdate(false);
-@@ -4419,5 +4497,6 @@
+@@ -4419,5 +4512,6 @@
    initApp();
    initServiceWorker();
  </script>

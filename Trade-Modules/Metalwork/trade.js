@@ -10,8 +10,8 @@ window.AZ_TRADE = {
     truck: '<path d="M2 6h12v10.5H2zM14 10h4l3.5 3.2v3.3H14z"/><circle cx="6.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/>'
   },
   mode: {
-    name: 'نظام القطع والمقاسات', seg: 'بالمقاسات', badge: 'مقاسات', icon: 'gate',
-    tile: 'فاتورة بالمقاسات', tileSub: 'قطع الشغل + تركيب ونقل',
+    name: 'نظام القطع والمقاسات', seg: 'بالمقاسات', badge: 'مقاس', icon: 'gate',
+    tile: 'فاتورة بالمقاس', tileSub: 'قطع + تركيب ونقل',
     optSub: 'كل قطعة بمقاسها: بالمتر المسطح أو الطولي أو بالوزن أو بالقطعة + التركيب والنقل (الحساب المعتاد)',
     hint: 'حساب كل قطعة بمقاسها أو وزنها حسب نوع الشغل + التركيب والنقل (النظام المعتاد).'
   },
@@ -39,7 +39,7 @@ window.AZ_TRADE = {
     const names = { door: 'أبواب وشبابيك', laser: 'شغل ليزر', roof: 'مظلات وهناجر', rail: 'درابزين', hand: 'شغل بالوزن', piece: 'شغل بالقطعة' };
     const one = sq ? H.r2((v.len || 0) * (v.wid || 0)) : v.kind === 'rail' ? v.run : v.kind === 'hand' ? v.weight : 1;
     const dims = sq ? H.dims([v.len, v.wid]) : v.kind === 'rail' ? H.dims([v.run]) : v.kind === 'hand' && v.weight ? `${v.weight} كجم` : '';
-    return { dims: dims && n > 1 ? `${dims} · ${n} قطع` : dims, lines: [H.line(v.kind, names[v.kind], sq ? 'م²' : v.kind === 'rail' ? 'م.ط' : v.kind === 'hand' ? 'كجم' : 'قطعة', (one || 0) * n, { col: 'q', price: v.own })] };
+    return { dims: dims && n > 1 ? `${dims} · ${H.pieces(n)}` : dims, lines: [H.line(v.kind, names[v.kind], sq ? 'م²' : v.kind === 'rail' ? 'م.ط' : v.kind === 'hand' ? 'كجم' : 'قطعة', (one || 0) * n, { col: 'q', price: v.own })] };
   },
   board: {
     title: 'التركيب والنقل', icon: 'truck',

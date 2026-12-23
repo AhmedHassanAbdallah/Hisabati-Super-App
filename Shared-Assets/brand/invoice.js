@@ -59,9 +59,11 @@
   function own(v) { v = String(v == null ? '' : v).trim(); return v && SECTION_DEFAULTS.indexOf(v) < 0 ? v : ''; }
   function bizInfo(p, b) {
     p = p || {}; b = b || {};
-    var secName = own(b.name), useSec = !!secName || !p.name;
+    // titleOnly: مفيش اسم صنايعي خالص، فعنوان الفاتورة بياخد مكانه في الرأس (بس مش بيتكتب كاسم في بند الاتفاق)
+    var secName = b.titleOnly ? '' : own(b.name);
     return {
       name: secName || p.name || b.name || '',
+      titleOnly: !secName && !p.name && !!b.name,
       trade: secName ? (b.trade || p.trade || '') : (p.name ? (p.trade || '') : (p.trade || b.trade || '')),
       phone: own(b.phone) || p.phone || '',
       logo: b.logo === false ? '' : b.logo || p.logo || '',   // false = صاحب الشغل خبّا اللوجو
@@ -90,7 +92,7 @@
       + '<div class="az-biz">'
       + (logo ? '<div class="az-biz-logo"><img src="' + esc(logo) + '" alt=""></div>' : '')
       + '<div class="az-biz-text">'
-      + '<div class="az-biz-name" ' + CE + '>' + esc(name || 'اسم الصنايعي') + '</div>'
+      + '<div class="az-biz-name" ' + (bz.titleOnly ? 'data-az-title="' + esc(name) + '" ' : '') + CE + '>' + esc(name || 'اسم الصنايعي') + '</div>'
       + (trade ? '<p class="az-trade" ' + CE + '>' + esc(trade) + '</p>' : '')
       + (phone ? '<p class="az-phone">' + ICON.phone + '<b dir="ltr" ' + CE + '>' + esc(phone) + '</b></p>' : '')
       + (bz.address ? '<p class="az-trade" ' + CE + '>' + esc(bz.address) + '</p>' : '')
@@ -156,7 +158,7 @@
     if (key && (m.agreement === true || (m.agreement !== false && !notInvoice && (m.billable || /فاتورة|مستخلص/.test(dl))))) {
       var cu = currencyOf(m);
       var ap = {
-        biz: name || '', client: c.name || '', defDate: m.date || '',
+        biz: bz.titleOnly ? '' : name || '', client: c.name || '', defDate: m.date || '',
         total: money(total), paid: money(Math.max(0, paid)), rem: money(Math.max(0, remaining)),
         totalW: tafqeet(total, cu), paidW: tafqeet(Math.max(0, paid), cu), remW: tafqeet(Math.max(0, remaining), cu),
         // open: مستند من غير حساب مدفوعات (زي فاتورة مصنعية لجزء من المشروع) — النص ما بيقولش اتدفع كام
@@ -348,7 +350,7 @@
   function liveNames(p) {
     var bn = p.inv.querySelector('.az-biz-name'), cn2 = p.inv.querySelector('.az-client .az-c b');
     var b = bn ? bn.innerText.trim() : '', c = cn2 ? cn2.innerText.trim() : '';
-    if (b === 'اسم الصنايعي') b = '';
+    if (b === 'اسم الصنايعي' || (bn && b === bn.getAttribute('data-az-title'))) b = '';
     if (/^[-—–]*$/.test(c)) c = '';
     if (b !== p.ap.biz || c !== p.ap.client) {
       p.ap.biz = b; p.ap.client = c;

@@ -759,6 +759,11 @@ with only names and calculation methods differing — without replacing the proj
   | GitHub APK links still visible in the browser version of five sections | Removed |
   | Electrical: an empty invoice created on its own and counted; developer's name shown to a new user; logo switch had no effect; WhatsApp ignored the customer's number; an extra item without a quantity was lost; wrong plurals («3 صنف») | Fixed, and the same behaviour in every section |
   | Electrical's «البحث عن تحديثات» did nothing inside the Google Play app | Inside the app it now shows the version and says updates come from Google Play, like the other sections |
+  | An invoice without a craftsman name put the invoice title in the agreement as if it were the person's name | The agreement uses its general wording; the header is identical in all sections |
+  | Every trade had its own accent colour on the main screen | One brand colour, like Electrical. The icons are unchanged |
+  | Counts read badly («3 نقطة», «3 جهاز», «منذ 3 يوم»); a price could be cut from its «ج.م» at the end of a line | One function writes a number with its unit («3 نقاط», «3 أجهزة», «36.5 نقطة»); quantity × price moves to the next line as one piece |
+  | A long customer name hid the invoice type on the card; shortcut texts and the Automotive title were cut on small phones | The name is shortened by itself; the texts wrap |
+  | White glow in dark mode on phones with an old WebView (no `color-mix()`) | Fixed shadow colours and solid fallbacks |
 
 * **Old work.** Customers, invoices/projects, payments, material lists and typed prices are copied into the unified section on first open, with
   totals computed by the old section's own code. Old keys are read only. The old page stays available from «المزيد».
@@ -766,6 +771,8 @@ with only names and calculation methods differing — without replacing the proj
 * **Tests**
   * New `tests/sections-same.e2e.js`: every section against Electrical — same bars, pages, (+) sheet, headings and computed styles in light and dark,
     then a full click-through (prices → two places → edit/cancel → board → account → preview → WhatsApp → ledger, payment, materials → reopen → delete).
+    It also compares the invoice header and the agreement name with Electrical in six states, the quick-start tiles at 390 and 360 px, the invoice
+    card with a long name at 320/360/390 px, and the plural of every unit a section uses.
   * New `tests/sections-calc.e2e.js`: hand-computed invoices for all 13 trades.
   * New `tests/sections-import.e2e.js` (data in `tests/fixtures/old-sections.json`, all fictional): totals and balances before and after the move,
     damaged records, full storage, and backup files between the old and the new look.

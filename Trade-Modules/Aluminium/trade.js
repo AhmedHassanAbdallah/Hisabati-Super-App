@@ -37,7 +37,7 @@ window.AZ_TRADE = {
     const names = { slide: 'جرار', hinge: 'مفصلي / قلاب', fixed: 'ثابت', door: 'أبواب', facade: 'واجهات وسيكوريت', upvc: 'UPVC' };
     const one = H.r2((v.wid || 0) * (v.hgt || 0)), n = v.count || 0, bill = one ? Math.max(one, H.price('minArea')) : 0;
     return {
-      dims: one ? `${H.dims([v.wid, v.hgt])}${n > 1 ? ` · ${n} قطع` : ''}` : '',
+      dims: one ? `${H.dims([v.wid, v.hgt])}${n > 1 ? ` · ${H.pieces(n)}` : ''}` : '',
       lines: [H.line(v.kind, names[v.kind], 'م²', bill * n, { col: 'q', price: v.own }), v.mesh === 'yes' && H.line('mesh', 'سلك ناموسية', 'م²', one * n, { col: 'mesh', m: false })]
     };
   },

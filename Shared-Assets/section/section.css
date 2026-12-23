@@ -245,6 +245,10 @@ input[type=number] { -moz-appearance: textfield; }
 .inv-info { flex: 1; min-width: 0; }
 .inv-info .n { font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .inv-info .m { font-size: .76rem; color: var(--muted); }
+.inv-info .n.nb { display: flex; align-items: center; }
+.inv-info .n.nb b { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: inherit; }
+.inv-info .n.nb .mode-badge { flex-shrink: 0; }
+.nw { display: inline-block; max-width: 100%; }
 .inv-amount { text-align: left; font-weight: 900; color: var(--primary); white-space: nowrap; font-size: .92rem; }
 .inv-amount small { display: block; font-size: .68rem; color: var(--muted); font-weight: 700; }
 #appConfirmText { white-space: pre-line; }

@@ -88,24 +88,30 @@ body { background: var(--bg); }
 #tabTitle::after, #appHeader .brand-ic + .titles h1::after { background: var(--primary-soft); color: var(--primary); }
 .hero {
   background: radial-gradient(120% 140% at 100% 0%, #14b8a6 0%, #0f766e 42%, #134e4a 100%) !important;
-  border-radius: 24px; box-shadow: 0 14px 30px color-mix(in srgb, #0f766e 28%, transparent);
+  border-radius: 24px; box-shadow: 0 14px 30px rgba(15,118,110,.28);
 }
 .hero::after { background: radial-gradient(circle, rgba(251,146,60,.38), transparent 70%); }
 .hero-label, .hero-stat span { color: rgba(255,255,255,.78) !important; }
 .hero-stat { background: rgba(255,255,255,.13) !important; border-color: rgba(255,255,255,.16) !important; border-radius: 14px; }
 .card { border-radius: var(--radius); box-shadow: var(--shadow-sm); }
 .btn { border-radius: 14px; }
-.btn-primary { background: linear-gradient(135deg, #0d9488, #0f766e) !important; box-shadow: 0 8px 18px color-mix(in srgb, #0f766e 26%, transparent) !important; }
-.fab { box-shadow: 0 12px 26px color-mix(in srgb, var(--orange-500) 40%, transparent) !important; }
+.btn-primary { background: linear-gradient(135deg, #0d9488, #0f766e) !important; box-shadow: 0 8px 18px rgba(15,118,110,.26) !important; }
+.fab { box-shadow: 0 12px 26px rgba(249,115,22,.40) !important; }
 .bottom-nav {
   background: color-mix(in srgb, var(--surface) 90%, transparent) !important;
   backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
   border-top: 1px solid var(--border) !important; box-shadow: 0 -6px 24px rgba(15,40,38,.06) !important;
 }
 .nav-item.active .pill { background: var(--primary-soft) !important; color: var(--primary) !important; }
-input:focus, select:focus, textarea:focus { border-color: var(--navy-600) !important; box-shadow: 0 0 0 3px color-mix(in srgb, #0d9488 16%, transparent) !important; outline: none; }
+input:focus, select:focus, textarea:focus { border-color: var(--navy-600) !important; box-shadow: 0 0 0 3px rgba(13,148,136,.16) !important; outline: none; }
 
 /* أرزقي: زرار حذف العميل المباشر في قايمة العملاء (زي زرار حذف الفاتورة في الكهرباء) */
 .az-cust-del { width: 36px; height: 36px; flex-shrink: 0; border: 0; border-radius: 11px; background: var(--danger-soft, rgba(220,38,38,.12)); color: var(--danger, #dc2626); display: grid; place-items: center; cursor: pointer; padding: 0; margin: 0; }
 .az-cust-del svg { width: 18px; height: 18px; }
 .az-cust-del:active { transform: scale(.92); }
+
+/* موبايلات بمتصفح نظام قديم (قبل نسخة 111) مش بتفهم color-mix: ألوان ثابتة بدل ما الشريط يبقى شفاف */
+@supports not (color: color-mix(in srgb, red 50%, blue)) {
+  .app-header { background: var(--bg) !important; }
+  .bottom-nav { background: var(--surface) !important; }
+}
