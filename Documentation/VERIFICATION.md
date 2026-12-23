@@ -743,11 +743,11 @@ section that renders the unified invoice. Each section's calculation code stays 
   * The popup lives in `Shared-Assets/brand/invoice.js` and `invoice.css`, so it is the same in all 14 sections. Its events stop at the document capture phase so section listeners (close-on-outside-tap, autosave) never see them.
 * **Tests:** `tests/agreement.e2e.js` checks the popup text, that the clause stays off while the popup is open, the three cancel paths with nothing saved, that the popup is never printed, accept → on, and that turning off asks nothing. The 14-section loop now goes through the popup and checks that the invoice preview stays open.
 
-## 44. 3.0.12 → 3.1.0 — every section looks and works like Electrical (trial branch first)
+## 44. 3.0.12 → 3.1.0 — every section looks and works like Electrical
 
 Request: tour the app, fix what is missing, give all sections one identity like Electrical, and keep the inside of each section on the same idea
-with only names and calculation methods differing — without replacing the project until it has been tried. The work lives on
-`preview/unified-sections`; `main` is untouched.
+with only names and calculation methods differing — without replacing the project until it has been tried. It was built and tried on
+`preview/unified-sections`, and moved to `main` on 2026-12-23 after the owner approved it.
 
 * **What the tour found and what was fixed**
 
@@ -783,7 +783,7 @@ with only names and calculation methods differing — without replacing the proj
 * **Trial build:** `.github/workflows/android-preview.yml` builds «أرزقي تجريبي» (`com.ahmedhassan.arzaqi.preview`) next to the real app — see `ANDROID-STANDALONE.md`.
 * `tools/verify-integrity.sh`: the plastering original is now compared with the exact commit that was copied (`ac46676`); its local clone was empty when the first snapshot was taken.
 
-## 45. 3.1.0 — saved materials list («قايمة خاماتي») and units per trade (same trial branch)
+## 45. 3.1.0 — saved materials list («قايمة خاماتي») and units per trade (tried and moved to `main` with §44)
 
 Request: in every section, keep a list of all the materials the craftsman uses, with their description and size; while writing a materials
 list, typing a name should offer the saved materials with that name, and choosing one should fill every field; and each trade should have its
@@ -809,3 +809,8 @@ own counting and quantity units.
     copy, the whole-app backup, 320/360 px, dark mode, and the screen shrinking to 400 px while typing (keyboard opening), with touch.
   * `tests/sections-same.e2e.js` now also compares the new screens and the margins with Electrical, and reports where a section stopped instead of ending the run.
   * Every other end-to-end test was run again, and the new tests also passed on an obfuscated copy like the one in the Android build.
+* **Updating a phone that already has 3.0.12** (checked before moving to `main`): the web files were taken from the published `arzoqi-v3.0.12` APK
+  and served under the app's own address with the Android bridge imitated; the craftsman's details, a trade and fictional work were entered in it,
+  then the files were replaced by 3.1.0's on the same storage. In all 14 sections (193 checks): the trade and the name are still on the main screen,
+  the section opens in the new look with the same invoices, totals, payments and balances, the old page still shows its own figures,
+  no stored key is lost, other sections' data is unchanged, and there are no script errors.
