@@ -117,6 +117,9 @@ async function run(b, sec, log) {
   const e0 = await brand(); await p.tap(`#miBrandChips [data-b="${J}"]`); const e1 = await brand(); await p.tap(`#miBrandChips [data-b="${J}"]`); const e2 = await brand(); await p.click('#matItemSheet .close-x'); await depth(p, 1);
   check('تعديل خامة: ماركة واحدة، والضغط على ماركة تانية بيبدّلها', e0.v === A.brand && !e0.add && e0.on.join() === A.brand && e1.v === J && e1.on.join() === J && !e1.hint && e1.price && e2.v === '' && (await of(B)).length === 4, [e0, e1, e2]);
   multi += 4;
+  await p.click('#libPlus'); await p.click(`#matChips [data-name="${B}"]`); const un = [await p.evaluate(() => matItemUnit)];
+  await p.fill('#miSpec', '25'); await p.click(`#miUnits [data-u="${qty[0]}"]`); await p.click('#miAgain'); await p.click(`#matChips [data-name="${B}"]`); un.push(await p.evaluate(() => matItemUnit)); await p.click('#matItemSheet .close-x'); await depth(p, 1);
+  check('الاسم المسجّل بيبدأ بآخر وحدة اختارها ليه', un.join() === [cnt[1], qty[0]].join() && (await of(B)).length === 5, un); multi += 1;
   if (sec === 'Electrical') check('الكهرباء: قطر 1 مم أول مقاسات السلك وبيتحفظ', (await p.evaluate(() => [sizeRule('سلك').values[0], sizeRule('كابل').values[0]].join())) === '1,1' && (await rows(p)).includes('سلك 1 مم'), await rows(p));
 
   // البحث: مقاس، ماركة، همزات وتاء مربوطة، أرقام عربي
@@ -195,7 +198,11 @@ async function run(b, sec, log) {
   await p.click('#matItemSheet .close-x'); await depth(p, 1);
   if (/^Plumbing/.test(sec)) {   // «ماسورة» و«شبك» في وحدات السباكة: مع وحدات العدّ، وفي الورقة وواتساب
     await p.click('#btnAddMatItem'); await depth(p, 2);
-    for (const [n, u, q] of [['مواسير تغذية PPR', 'ماسورة', '4'], ['أفيز', 'شبك', '5']]) { await p.click(`#matChips [data-name="${n}"]`); await p.click(`#miUnits [data-u="${u}"]`); await p.fill('#miQty', q); await p.click('#miAgain'); }
+    const unit = () => p.evaluate(() => [matItemUnit, document.querySelector('#miUnits .on').dataset.u].join('/')), first = [];
+    for (const n of ['مواسير تغذية PPR', 'مواسير صرف PVC']) { await p.click(`#matChips [data-name="${n}"]`); first.push(await unit()); }
+    for (const n of ['مواسير تغذية PPR', 'مواسير صرف PVC 4', 'مواسير']) { await p.click('#matItemSheet .close-x'); await depth(p, 1); await p.click('#btnAddMatItem'); await depth(p, 2); await p.fill('#miName', n); first.push(await unit()); }
+    check('السباكة: المواسير الجاهزة بتبدأ بـ«ماسورة» بالضغط وبالكتابة', first.length === 5 && first.every(x => x === 'ماسورة/ماسورة'), first);
+    for (const [n, u, q] of [['مواسير تغذية PPR', '', '4'], ['أفيز', 'شبك', '5']]) { await p.click(`#matChips [data-name="${n}"]`); if (u) await p.click(`#miUnits [data-u="${u}"]`); await p.fill('#miQty', q); await p.click('#miAgain'); }
     await p.click('#matItemSheet .close-x'); await depth(p, 1);
     const t = await p.evaluate(() => { openMatPreview(false); const r = [mlItems.textContent, document.getElementById('printSheet').textContent, buildMatListText(curMatList())]; r.push([1, 4, 12].map(n => qtyUnit(n, 'ماسورة')).join('|')); return r; });
     await p.evaluate(() => closeOverlay()); await depth(p, 1);

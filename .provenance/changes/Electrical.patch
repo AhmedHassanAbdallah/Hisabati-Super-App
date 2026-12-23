@@ -233,7 +233,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
       © 2026 أحمد حسن عبدالله - جميع الحقوق محفوظة.
       ========================================================= */
 -  const APP_VERSION = '2.4.1';
-+  const APP_VERSION = '2.5.1';
++  const APP_VERSION = '2.5.2';
    // النسخة التجريبية (/beta/) تعمل على نسخة مستقلة من البيانات ولا تلمس بيانات التطبيق الأصلي
    const IS_BETA = /\/beta\//.test(location.pathname);
    const KEY_PREFIX = IS_BETA ? 'beta_' : '';
@@ -1188,7 +1188,7 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
   * (أو شغّل: node tools/bump-version.js 2.1.0 "ملاحظة 1" "ملاحظة 2").
   */
 -const SW_VERSION = "2.4.1";
-+const SW_VERSION = "2.5.1";
++const SW_VERSION = "2.5.2";
  
  const APP_PREFIX = "hesabaty-app-";
  const META_CACHE = "hesabaty-meta";
@@ -1255,17 +1255,18 @@ Binary files Electrical/icons/icon-maskable-512.png and Trade-Modules/Electrical
 +});
 --- Electrical/version.json
 +++ Trade-Modules/Electrical/version.json
-@@ -1,10 +1,19 @@
+@@ -1,10 +1,20 @@
  {
 -  "version": "2.4.1",
 -  "date": "2026-11-15",
-+  "version": "2.5.1",
++  "version": "2.5.2",
 +  "date": "2026-12-23",
    "notes": [
 -    "زرار حذف جنب كل فاتورة في قايمة الفواتير وفي الرئيسية",
 -    "زرار حذف جنب كل كشف خامات",
 -    "بيسألك قبل الحذف عشان مفيش حاجة تتمسح بالغلط",
 -    "لو الفاتورة أو الكشف مربوط بعميل، بيتشال من نوتته تلقائي"
++    "«قايمة خاماتي»: أي خامة متسجلة بتبدأ بآخر وحدة اخترتها ليها",
 +    "«قايمة خاماتي»: وإنت بتضيف خامة اختار كذا ماركة مرة واحدة، ومع كذا مقاس كمان — وكل واحدة بتتحفظ خامة لوحدها. ومقاس سلك وكابل 1 مم",
 +    "«قايمة خاماتي»: سجّل خاماتك مرة واحدة بمقاسها وماركتها ووحدتها، وأول ما تكتب اسم خامة في كشف الخامات تطلعلك وتختارها فتتملي كل الخانات — ووحدات العدّ والكمية بتاعة المهنة",
 +    "إصلاحات: اسمك في الترحيب والواتساب بييجي من «بياناتي»، القسم بيبدأ من غير فاتورة فاضية، زرار اللوجو في المعاينة بيشتغل على طول، واتساب بيتفتح على رقم العميل، والبند الإضافي من غير عدد بيتحسب واحد",

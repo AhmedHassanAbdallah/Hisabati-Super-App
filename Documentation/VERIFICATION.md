@@ -835,3 +835,13 @@ add the 1 mm wire size in Electrical.
 * **Published build** (`arzoqi-v3.1.1`): versionCode 30101, same package, permissions and signing certificate as 3.1.0, and its web files are identical to the
   copy that was tested. Updating was simulated with the published files on the same storage in all 14 sections: from 3.1.0 (128 checks — the materials
   list, lists and invoices are unchanged, the old brands appear as choices, the guide does not start again) and from 3.0.12 (the same 193 checks as §45).
+
+## 47. 3.1.1 → 3.1.2 — the ready pipes start with «ماسورة»
+
+Request: in Plumbing, the ready PPR and PVC pipes should start with «ماسورة» instead of «عود».
+
+* `Trade-Modules/Plumbing/trade.js`: «مواسير تغذية PPR» and «مواسير صرف PVC» now start with «ماسورة», both when tapped and when typed. «عود» is still one tap away.
+* `Shared-Assets/brand/materials.js`: a name that is already in the list started with the unit it was **first** saved with, so someone who had saved pipes
+  as «عود» would have kept getting «عود» even after choosing «ماسورة». It now starts with the **last** unit chosen for that name (all 14 sections).
+  Saved materials and lists are not changed.
+* **Tests:** `tests/materials.e2e.js` has 61 checks per section, plus two for Plumbing and one for Electrical.

@@ -298,10 +298,10 @@
 
   /* ---------------- فورم الخامة (في الكشف أو في القايمة) ---------------- */
   const read = () => ({ name: str($('miName').value), spec: str($('miSpec').value), brand: str($('miBrand').value), unit: matItemUnit, note: str($('miNote').value), price: Math.max(0, num('miPrice')) });
-  // أسامي خاماته الأول (الأكتر استخدامًا)، وبعدها خامات المهنة الجاهزة
+  // أسامي خاماته الأول (الأكتر استخدامًا) وكل اسم بآخر وحدة اختارها ليه، وبعدها خامات المهنة الجاهزة
   function chips() {
     const mine = new Map();
-    lib().forEach(m => { const k = norm(m.name), x = mine.get(k) || { n: m.name, u: m.unit, c: 0 }; x.c += 1 + m.n; mine.set(k, x); });
+    lib().forEach(m => { const k = norm(m.name), x = mine.get(k) || { n: m.name, c: 0 }; x.u = m.unit; x.c += 1 + m.n; mine.set(k, x); });
     const html = (p, own) => `<button type="button" class="chip${own ? ' mine' : ''}" data-name="${esc(p.n)}" data-unit="${esc(p.u)}">${esc(p.n)}</button>`;
     $('matChips').innerHTML = [...mine.values()].sort((a, b) => b.c - a.c).slice(0, 12).map(x => html(x, true)).join('') + presets.filter(p => !mine.has(norm(p.n))).map(p => html(p)).join('');
     $('matChips').scrollLeft = 0;

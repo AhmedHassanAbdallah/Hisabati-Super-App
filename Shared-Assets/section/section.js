@@ -11,7 +11,7 @@
  * تصميم وتطوير: أحمد حسن عبدالله | © 2026 جميع الحقوق محفوظة.
  */
 const T = window.AZ_TRADE;
-const SECTION_VERSION = '3.1.1';
+const SECTION_VERSION = '3.1.2';
 // داخل تطبيق أندرويد: الجسر الأصلي متاح باسم HesabatyApp
 const IN_APP = !!(window.HesabatyApp && typeof window.HesabatyApp.versionName === 'function');
 // «قايمة خاماتي» في ملف لوحده (Shared-Assets/brand/materials.js): لو ما اتحملش لأي سبب، الفواتير والكشوفات بتشتغل عادي من غيره

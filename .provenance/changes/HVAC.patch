@@ -319,7 +319,7 @@ Binary files HVAC/icons/icon-maskable-512.png and Trade-Modules/HVAC/icons/icon-
     ========================================================= */
 -const APP_VERSION = '1.0.2';
 -const APP_NAME = 'حساباتي HVAC';
-+const APP_VERSION = '1.1.1';
++const APP_VERSION = '1.1.2';
 +const APP_NAME = 'أرزقي HVAC';
  const IS_BETA = /\/beta\//.test(location.pathname);
 -// كل مفاتيح التخزين تبدأ بهذا البادئ: لا تختلط أبداً ببيانات حساباتي الكهرباء أو النقاشة
@@ -615,7 +615,7 @@ Binary files HVAC/icons/icon-maskable-512.png and Trade-Modules/HVAC/icons/icon-
   * (أو شغّل: node tools/bump-version.js 2.1.0 "ملاحظة 1" "ملاحظة 2").
   */
 -const SW_VERSION = "1.0.2";
-+const SW_VERSION = "1.1.1";
++const SW_VERSION = "1.1.2";
  
  const APP_PREFIX = "hesabati-hvac-app-";
  const META_CACHE = "hesabati-hvac-meta";
@@ -802,13 +802,14 @@ Binary files HVAC/icons/icon-maskable-512.png and Trade-Modules/HVAC/icons/icon-
 +};
 --- HVAC/version.json
 +++ Trade-Modules/HVAC/version.json
-@@ -1,10 +1,19 @@
+@@ -1,10 +1,20 @@
  {
 -  "version": "1.0.2",
 -  "date": "2026-11-15",
-+  "version": "1.1.1",
++  "version": "1.1.2",
 +  "date": "2026-12-23",
    "notes": [
++    "«قايمة خاماتي»: أي خامة متسجلة بتبدأ بآخر وحدة اخترتها ليها",
 +    "«قايمة خاماتي»: وإنت بتضيف خامة اختار كذا ماركة مرة واحدة، ومع كذا مقاس كمان — وكل واحدة بتتحفظ خامة لوحدها",
 +    "«قايمة خاماتي»: سجّل خاماتك مرة واحدة بمقاسها وماركتها ووحدتها، وأول ما تكتب اسم خامة في كشف الخامات تطلعلك وتختارها فتتملي كل الخانات — ووحدات العدّ والكمية بتاعة المهنة",
 +    "القسم بقى بنفس شكل قسم الكهرباء: نفس الصفحات والخطوات والفاتورة والنوتة وكشف الخامات — والمسميات وطرق الحساب بتاعة المهنة. شغلك القديم بيتنقل لوحده، والشكل القديم وكل أدواته موجودين في «المزيد»",
